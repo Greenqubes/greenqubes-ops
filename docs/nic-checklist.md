@@ -191,6 +191,8 @@ _Checklist page (your ticks and notes are saved there): https://claude.ai/artifa
 - [ ] Get the team to tap profile picture → **Connect Summary** (Firoz, Aroze, Halim and CK need Connect Telegram first); watch Vercel logs for `chat not found`
 - [ ] Watch the Monday digest; tell Claude about any wrong pick
 - [ ] Every January: HR adds that year's public holidays from the Leave page
+- [ ] **Warehouse app:** save the new sign-in somewhere safe (name `admin`; the password was shown once on 1 Dec and is not stored anywhere). Change it in the app under More → Password if you want an easier one.
+- [ ] **Warehouse app:** open it once around 10 Dec. If it signs in, the keep-awake is working. If it doesn't, tell Claude — the database has paused again and the ping needs the stronger version.
 
 ### Parked
 - [ ] **Voice PA** — needs your OK on adding a voice company before it can restart
@@ -207,6 +209,13 @@ _Checklist page (your ticks and notes are saved there): https://claude.ai/artifa
 - FCFS extra views (Week / Month / By Project / By Installer)
 - Schedule page visual overhaul
 - Smarter automatic corner-finding for the DO scanner (only if dragging becomes a complaint)
+
+## Done This Session ✓ (2026-12-01, infra-config — Warehouse Database Keep-Awake, LIVE)
+
+- [x] **[Nic] Restored the paused warehouse database** from the Supabase dashboard.
+- [x] **[Nic] Warehouse admin sign-in renamed to `admin`** with a new password, tested by signing in.
+- [x] **[Nic] Chose a daily keep-awake over merging the warehouse database into Ops**, to stay on Supabase's free plan. Live on production; ran once there and reached the database.
+- [x] **[Nic] Session startup skipped** this session (your call), including the AI importance question.
 
 ## Done This Session ✓ (2026-11-18 → 19, feat-jobs — Chat on Ongoing Jobs, Multi-File Chat, Gallery Batch Download, Multi-Day Jobs Not Red, LIVE)
 
