@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { createServiceClient } from '@/lib/supabase/service'
 import { scoreDesignJob } from '@/lib/ai/design-score'
 import { reminderDue } from '@/lib/utils/design-reminder'
+import { DRAFT_STATUSES } from '@/lib/utils/job-stage'
 
 // Called by Vercel cron daily at 08:30 SGT (see vercel.json). Manual run:
 // GET with Authorization: Bearer <CRON_SECRET>.
@@ -55,7 +56,8 @@ export async function GET(req: NextRequest) {
     .from('jobs')
     .select('id, project_title')
     .is('design_completed_at', null)
-    .neq('status', 'completed') as { data: ReminderJob[] | null; error: unknown }
+    // Designers picked on a Draft are not told about it until it leaves Drafts.
+    .not('status', 'in', `(completed,${DRAFT_STATUSES.join(',')})`) as { data: ReminderJob[] | null; error: unknown }
 
   const reminderJobs = await withAssignedDesigners(db, reminderCandidates ?? [])
   const jobIds = reminderJobs.map(j => j.id)

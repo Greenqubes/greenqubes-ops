@@ -6,6 +6,8 @@ import { arrangeClearPatch, blocksPush, parseArrangeState } from '@/lib/utils/ar
 import { getSchedulers, getJobNotifData } from '@/lib/supabase/queries/notifications'
 import { sendTelegram } from '@/lib/telegram/bot'
 import { tplNewJobCreated } from '@/lib/telegram/templates'
+import { notifyDesignersAssigned } from '@/lib/telegram/notify-design-assigned'
+import { stageOf } from '@/lib/utils/job-stage'
 import type { Role } from '@/lib/supabase/types'
 
 const APP_URL = process.env.NEXT_PUBLIC_APP_URL ?? 'https://greenqubes-ops.vercel.app'
@@ -94,6 +96,10 @@ export async function POST(
   if (!updated || updated.length === 0) {
     return NextResponse.json({ error: 'not_permitted' }, { status: 403 })
   }
+
+  // Designers picked while it was a Draft were never told (Nic, 2026-11-24).
+  // Not part of the quiet push — that only spares the schedulers.
+  if (stageOf(current.status) === 'draft') await notifyDesignersAssigned(jobId, profile.name)
 
   // The job IS on the schedule either way — a quiet push only skips the
   // message, so there is nothing left to do once the row is updated.

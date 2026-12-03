@@ -11,14 +11,13 @@ import type { Translations } from '@/lib/i18n/en'
  * the ONE bell card a batch sends schedulers.
  */
 
-export type BulkFailReason = 'designer_on_job' | 'not_yours' | 'changed' | 'no_connection' | 'other'
+export type BulkFailReason = 'not_yours' | 'changed' | 'no_connection' | 'other'
 export type BulkOutcome = { id: string; ok: boolean; reason?: BulkFailReason }
 
 /** The most jobs one bulk request may carry. */
 export const BULK_MAX = 200
 
 export const BULK_REASON_KEY: Record<BulkFailReason, keyof Translations> = {
-  designer_on_job: 'bulkWhyDesigner',
   not_yours:       'bulkWhyNotYours',
   changed:         'bulkWhyChanged',
   no_connection:   'bulkWhyOffline',
@@ -31,7 +30,6 @@ const CHANGED = new Set(['state_changed', 'invalid_move', 'not_ongoing'])
 
 /** status 0 = the request never reached the server. */
 export function bulkFailReason(status: number, error: string | undefined): BulkFailReason {
-  if (error === 'designers_assigned') return 'designer_on_job'
   if (status === 403 || error === 'not_permitted') return 'not_yours'
   if (status === 404 || (error !== undefined && CHANGED.has(error))) return 'changed'
   if (status === 0) return 'no_connection'

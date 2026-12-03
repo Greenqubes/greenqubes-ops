@@ -19,7 +19,7 @@ const fieldBorder = (error?: boolean) =>
   error ? 'border-bad focus:border-bad' : 'border-line focus:border-terracotta'
 
 // Interfaces per the Task 6 brief list `jobId/lang/readOnly/briefText/onBriefText/
-// dueDate/dueManual/onDueDate/briefError`; `canManage`, `userId` and `files` were
+// dueDate/dueManual/onDueDate`; `canManage`, `userId` and `files` were
 // added — the brief's own text needs an uploader id for the files insert and a
 // "manager vs everyone-else" split (brief TEXT + due date are sales/scheduler/
 // coordinator/admin-only, but the attachment strip stays open to designers too,
@@ -37,7 +37,6 @@ export interface DesignBriefSectionProps {
   dueDate:     string | null
   dueManual:   boolean
   onDueDate:   (v: string | null) => void
-  briefError:  boolean
   files:       JobFile[]
   // Edit 14 (smoke feedback, 2026-08-28): the Designers grid relocates here
   // from the Team tab. State stays owned by the shells (JobDetailShell /
@@ -46,9 +45,6 @@ export interface DesignBriefSectionProps {
   // Gating reuses `readOnly`/`canManage` (textLocked below) — identical to
   // the `(readOnly || !canEditCore)` / `canEditDesigners` checks the Team
   // tab used to apply to this same grid.
-  /** Shown at the top of the card when it is locked, so the grey fields
-   *  explain themselves instead of looking broken. */
-  lockedNote?:         string
   designerOptions:     DesignerOption[]
   selectedDesignerIds: string[]
   onToggleDesigner:    (id: string) => void
@@ -57,7 +53,7 @@ export interface DesignBriefSectionProps {
 export const DesignBriefSection = forwardRef<HTMLDivElement, DesignBriefSectionProps>(
   function DesignBriefSection(
     {
-      jobId, lang, readOnly, canManage, userId, briefText, onBriefText, dueDate, dueManual, onDueDate, briefError, files, lockedNote,
+      jobId, lang, readOnly, canManage, userId, briefText, onBriefText, dueDate, dueManual, onDueDate, files,
       designerOptions, selectedDesignerIds, onToggleDesigner,
     },
     ref,
@@ -152,15 +148,6 @@ export const DesignBriefSection = forwardRef<HTMLDivElement, DesignBriefSectionP
         <CollapseCard title={t(lang, 'designBriefTitle')} storageKey="gq-jobcard-designbrief">
           <div className="space-y-4">
 
-            {/* Why the fields below are grey. Without this the card just looks
-                broken (Nic, 2026-09-15). */}
-            {lockedNote && (
-              <div className="flex items-start gap-2 rounded-lg border border-line bg-bg px-3 py-2.5 text-xs text-muted">
-                <Lock size={13} className="mt-[1px] shrink-0" />
-                <span>{lockedNote}</span>
-              </div>
-            )}
-
             {/* 1. Brief text */}
             <div>
               <textarea
@@ -169,11 +156,8 @@ export const DesignBriefSection = forwardRef<HTMLDivElement, DesignBriefSectionP
                 disabled={textLocked}
                 placeholder={t(lang, 'designBriefPlaceholder')}
                 rows={3}
-                className={cn(FIELD_BASE, 'resize-none', fieldBorder(briefError))}
+                className={cn(FIELD_BASE, 'resize-none', fieldBorder(false))}
               />
-              {briefError && (
-                <p className="text-xs text-terracotta mt-1">{t(lang, 'designBriefRequired')}</p>
-              )}
             </div>
 
             {/* 2. Attachments */}

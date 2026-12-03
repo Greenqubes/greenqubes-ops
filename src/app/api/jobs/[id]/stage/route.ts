@@ -3,11 +3,12 @@ import { createClient } from '@/lib/supabase/server'
 import { createServiceClient } from '@/lib/supabase/service'
 import { getEffectiveRole } from '@/lib/utils/role-override'
 import { stageOf, STAGE_STATUS, type Stage } from '@/lib/utils/job-stage'
-import { canMoveStage, isStageMoveValid, missingForStage, postponeNotifyNow, stageWriteVia, stageMoveBlocked } from '@/lib/utils/job-stage-rules'
+import { canMoveStage, isStageMoveValid, missingForStage, postponeNotifyNow, stageWriteVia } from '@/lib/utils/job-stage-rules'
 import { arrangeClearPatch } from '@/lib/utils/arrange-rules'
 import { recordCrewChange } from '@/lib/supabase/queries/notifications'
 import { sendTelegram } from '@/lib/telegram/bot'
 import { tplJobPostponed } from '@/lib/telegram/templates'
+import { notifyDesignersAssigned } from '@/lib/telegram/notify-design-assigned'
 import type { Role } from '@/lib/supabase/types'
 
 const APP_URL = process.env.NEXT_PUBLIC_APP_URL ?? 'https://greenqubes-ops.vercel.app'
@@ -28,8 +29,8 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
-  type ProfileRow = { id: string; role: Role }
-  const { data: profile } = await supabase.from('users').select('id, role')
+  type ProfileRow = { id: string; role: Role; name: string | null; email: string | null }
+  const { data: profile } = await supabase.from('users').select('id, role, name, email')
     .eq('auth_id', user.id).maybeSingle() as { data: ProfileRow | null; error: unknown }
   if (!profile) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   const role = await getEffectiveRole(profile.role)
@@ -59,11 +60,6 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
   if (!canMoveStage({ id: profile.id, role, isAdmin: profile.role === 'admin' }, rulesJob, to)) {
     return NextResponse.json({ error: 'not_permitted' }, { status: 403 })
   }
-
-  // Designers cannot see a Draft (0062), yet design-daily would keep
-  // reminding them about it — take them off first (review fix, 2026-10-09).
-  const blocked = stageMoveBlocked(to, job.job_designers.length)
-  if (blocked) return NextResponse.json({ error: blocked }, { status: 409 })
 
   if (to === 'ongoing') {
     const missing = missingForStage('ongoing', job)
@@ -151,6 +147,11 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
     await recordCrewChange(jobId,
       removed.map(r => ({ userId: r.user_id, action: 'removed' as const, asSupport: r.is_sub_installer })),
       profile.id, now)
+  }
+
+  // Designers picked while it was a Draft were never told (Nic, 2026-11-24).
+  if (from === 'draft' && job.job_designers.length > 0) {
+    await notifyDesignersAssigned(jobId, profile.name?.trim() || profile.email || 'Someone')
   }
 
   return NextResponse.json({ ok: true, status: patch.status })

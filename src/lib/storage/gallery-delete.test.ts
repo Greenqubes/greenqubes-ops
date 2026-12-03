@@ -73,7 +73,7 @@ check('ongoing, sales PIC → not locked',         pageFileGates({ role: 'sales'
 check('ongoing, any designer → not locked',      pageFileGates({ role: 'designer', isAdmin: false, viewerId: 'x', job: job('awaiting_date') }).filesLocked, false)
 check('scheduled, sales non-sharer → not locked', pageFileGates({ role: 'sales', isAdmin: false, viewerId: 'x', job: job('scheduled') }).filesLocked, false)
 check('brief editable on scheduled job',        pageFileGates({ role: 'sales', isAdmin: false, viewerId: 's1', job: job('scheduled') }).designBriefEditable, true)
-check('brief locked on a draft',                pageFileGates({ role: 'sales', isAdmin: false, viewerId: 's1', job: job('pending') }).designBriefEditable, false)
+check('brief editable on a sharer draft',       pageFileGates({ role: 'sales', isAdmin: false, viewerId: 's1', job: job('pending') }).designBriefEditable, true)
 check('brief locked when completed',            pageFileGates({ role: 'sales', isAdmin: false, viewerId: 's1', job: job('completed') }).designBriefEditable, false)
 check('brief locked for hr',                    pageFileGates({ role: 'hr', isAdmin: false, viewerId: 'h', job: job('scheduled') }).designBriefEditable, false)
 

@@ -14,7 +14,6 @@ function check(name: string, actual: unknown, expected: unknown) {
 }
 
 // ── Why a job could not move ────────────────────────────────────────────────
-check('designers block → designer_on_job', bulkFailReason(409, 'designers_assigned'), 'designer_on_job')
 check('403 not_permitted → not_yours',      bulkFailReason(403, 'not_permitted'), 'not_yours')
 check('stale seen → changed',               bulkFailReason(409, 'state_changed'), 'changed')
 check('invalid_move → changed',             bulkFailReason(409, 'invalid_move'), 'changed')

@@ -1,10 +1,10 @@
 /**
- * Standalone test for two-stage design brief requirement rule (no test framework).
+ * Standalone test for the soft design-brief nudge (no test framework).
  * Run: npx tsx src/lib/utils/design-brief-rules.test.ts
  * Exits 1 on any failure.
  */
 
-import { briefRequiredError } from './design-brief-rules'
+import { briefNudgeNeeded } from './design-brief-rules'
 
 let failures = 0
 
@@ -19,17 +19,18 @@ function check(name: string, actual: unknown, expected: unknown) {
   }
 }
 
-// pre-booking exempt: the New Job form NEVER requires a brief
-check('new job, designer, no brief → allowed', briefRequiredError({ isNewJob: true, status: 'pending', designerCount: 1, briefText: '' }), false)
-// edit form: scheduled + designer + empty text → blocked
-check('edit scheduled + designer + empty → blocked', briefRequiredError({ isNewJob: false, status: 'scheduled', designerCount: 1, briefText: '' }), true)
-check('whitespace does not count as text', briefRequiredError({ isNewJob: false, status: 'scheduled', designerCount: 1, briefText: '   ' }), true)
-// any brief text satisfies it
-check('brief text present → allowed', briefRequiredError({ isNewJob: false, status: 'scheduled', designerCount: 2, briefText: 'L3 atrium decals only' }), false)
-// no designer → never required
-check('no designer → allowed', briefRequiredError({ isNewJob: false, status: 'scheduled', designerCount: 0, briefText: '' }), false)
-// pending edit (not yet scheduled) → not required
-check('pending job → allowed', briefRequiredError({ isNewJob: false, status: 'pending', designerCount: 1, briefText: '' }), false)
+const nudge = (selected: string[], saved: string[], briefText: string) =>
+  briefNudgeNeeded({ selectedDesignerIds: selected, savedDesignerIds: saved, briefText })
+
+// OLD RULE (2026-08-18 → 2026-11-24): a hard block on scheduled jobs only.
+check('adding a designer with no brief → ask', nudge(['d1'], [], ''), true)
+check('whitespace does not count as a brief', nudge(['d1'], [], '   '), true)
+check('brief written → no ask', nudge(['d1'], [], 'L3 atrium decals only'), false)
+check('no designer → no ask', nudge([], [], ''), false)
+// Briefed in person: once saved, later saves of the job do not ask again.
+check('designer already on the job → no ask', nudge(['d1'], ['d1'], ''), false)
+check('a second designer added → ask', nudge(['d1', 'd2'], ['d1'], ''), true)
+check('removing a designer → no ask', nudge(['d1'], ['d1', 'd2'], ''), false)
 
 if (failures) {
   console.error(`\n${failures} test(s) FAILED`)

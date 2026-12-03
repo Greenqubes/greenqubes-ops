@@ -22,10 +22,11 @@ import { awayIdsFor, type AwayTrip } from '@/lib/utils/away-overlap'
 import { AttachmentBuckets } from './AttachmentBuckets'
 import { DesignRatingSlider } from './DesignRatingSlider'
 import { DesignBriefSection } from './DesignBriefSection'
+import { useBriefNudge } from './useBriefNudge'
 import { JobFormLayout } from './JobFormLayout'
 import { CollapseCard } from './CollapseCard'
 import { useRequiredFields } from './useRequiredFields'
-import { designBriefEditable, pendingPicHandover, toDbDate } from '@/lib/utils/job-form-rules'
+import { pendingPicHandover, toDbDate } from '@/lib/utils/job-form-rules'
 import { rememberPreviousLocation, readPreviousLocation, forgetPreviousLocation } from './previous-location'
 import { useUnsavedWork } from '@/features/app-version/unsaved-work'
 import { ChatSection } from './ChatSection'
@@ -40,7 +41,6 @@ import { ClashResolutionModal } from '@/features/approvals/ClashResolutionModal'
 import { EditClashModal, type CheckClash, type LeaveCheckClash, type AwayCheckClash } from './EditClashModal'
 import { Modal } from '@/components/Modal'
 import { CompanyBar } from '@/components/CompanyBar'
-import { briefRequiredError } from '@/lib/utils/design-brief-rules'
 import { installerCompleteState } from '@/lib/utils/completion-rules'
 import { daysBetween, addDaysISO, todaySGT } from '@/lib/utils/design-urgency'
 import { designPatchBody } from '@/lib/utils/design-date-change'
@@ -305,11 +305,10 @@ export function JobDetailShell({
   const dirtyRef         = useRef(false)
 
   // Design brief card (Task 6) — parent-owned state per the brief's props
-  // contract; briefError drives the red field state + phone tab jump below.
+  // contract.
   const [briefText,  setBriefText]  = useState(job.design_brief ?? '')
   const [dueDate,    setDueDate]    = useState<string | null>(job.design_due_date ?? null)
   const [dueManual,  setDueManual]  = useState(job.design_due_manual ?? false)
-  const [briefError, setBriefError] = useState(false)
   const [jumpToDetails, setJumpToDetails] = useState(0)
   // Required-field gate on Push to Schedule (Nic, 2026-09-10). Saving stays
   // ungated — only putting a job on the schedule demands the six fields.
@@ -350,9 +349,14 @@ export function JobDetailShell({
   // reset.
   const dueEditedThisSessionRef = useRef(false)
   const handleDueDate = (v: string | null) => { setDueDate(v); setDueManual(true); dueEditedThisSessionRef.current = true }
-  const handleBriefText = (v: string) => {
-    setBriefText(v)
-    if (briefError && v.trim().length > 0) setBriefError(false)
+  // Soft brief check (Nic, 2026-11-24): adding a designer with no brief asks
+  // first, on Save (the push does not write designer picks). "Write brief" brings the card into view.
+  const { confirmBrief, briefNudgeModal } = useBriefNudge(lang)
+  const briefConfirmed = async (): Promise<boolean> => {
+    if (!canEditCore) return true
+    if (await confirmBrief({ selectedDesignerIds, savedDesignerIds: initialDesignerIds, briefText })) return true
+    requestAnimationFrame(() => briefCardRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' }))
+    return false
   }
 
   // Static-English date display for the conflict modal — never
@@ -690,27 +694,7 @@ export function JobDetailShell({
       return
     }
 
-    // Smoke feedback edit 1 (Nic, 2026-08-27): scheduler bypasses the brief-
-    // required rule entirely — the habit nudge is aimed at sales/coordinator,
-    // who stay forced. `role` is already the effective role (getEffectiveRole
-    // never returns 'admin' — admin previewing as scheduler is covered too;
-    // admin with no override defaults to 'scheduler' as well).
-    // Push-to-schedule (below) never needs the same guard: it only runs while
-    // `status` is still 'pending', and briefRequiredError already exempts any
-    // non-'scheduled' status — so it's a no-op there for every role already.
-    const briefBlocked = role !== 'scheduler' && briefRequiredError({
-      isNewJob:      false,
-      status,
-      designerCount: selectedDesignerIds.length,
-      briefText,
-    })
-    if (briefBlocked) {
-      setBriefError(true)
-      setJumpToDetails(n => n + 1)   // phone: the Details tab holds the card
-      showError(t(lang, 'designBriefRequired'))
-      requestAnimationFrame(() => briefCardRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' }))
-      return
-    }
+    if (!(await briefConfirmed())) return
 
     // Same-save due-date conflict (Task 14 addendum §1) — detected before
     // ANY save path runs (including the installer clash check below), so
@@ -1034,7 +1018,6 @@ export function JobDetailShell({
       showError(t(lang, 'requiredFieldsMissing'))
       return
     }
-
     // Same due-date-conflict detection as onSubmit, before touching saving
     // state — this path shares saveDesignBriefFields (Task 14 addendum §1).
     const keepManualDue  = await resolveDueConflict(getValues().date)
@@ -1443,7 +1426,6 @@ export function JobDetailShell({
     setDueDate(job.design_due_date ?? null)
     setDueDateBaseline(job.design_due_date ?? null)
     setDueManual(job.design_due_manual ?? false)
-    setBriefError(false)
     setStaleBanner(false)
     setDesignCompletedAt(job.design_completed_at ?? null)
   }, [job])  // eslint-disable-line react-hooks/exhaustive-deps
@@ -1677,22 +1659,16 @@ export function JobDetailShell({
             ref={briefCardRef}
             jobId={job.id}
             lang={lang}
-            /* Locked on a Draft, open once Ongoing or Scheduled (spec
-               2026-10-09): designers cannot see drafts (0062), so a brief —
-               or a designer picked here — would be invisible to them. The
-               lock also locks the designer picker inside this card. */
-            readOnly={!designBriefEditable({ status, readOnly: formReadOnly })}
-            lockedNote={designBriefEditable({ status, readOnly: formReadOnly }) || formReadOnly
-              ? undefined
-              : t(lang, 'briefLockedUntilScheduled')}
+            /* Open at every stage, Drafts included (Nic, 2026-11-24). A
+               designer picked on a Draft is told when it leaves Drafts. */
+            readOnly={formReadOnly}
             canManage={canEditCore}
             userId={userId}
             briefText={briefText}
-            onBriefText={handleBriefText}
+            onBriefText={setBriefText}
             dueDate={dueDate}
             dueManual={dueManual}
             onDueDate={handleDueDate}
-            briefError={briefError}
             files={job.files.filter(f => f.kind === 'design_brief')}
             designerOptions={designerOptions}
             selectedDesignerIds={selectedDesignerIds}
@@ -2330,6 +2306,8 @@ export function JobDetailShell({
           </div>
         </div>
       </Modal>
+
+      {briefNudgeModal}
 
       {/* Same-save due-date conflict (Task 14 addendum §1). Dismiss (X /
           backdrop) resolves via Modal's onClose — routed to "use shifted",

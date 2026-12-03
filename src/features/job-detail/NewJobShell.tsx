@@ -14,6 +14,7 @@ import { CoreSection } from './CoreSection'
 import { InstallerGrid } from './InstallerGrid'
 import { SubInstallerBucket } from './SubInstallerBucket'
 import { DesignBriefSection } from './DesignBriefSection'
+import { useBriefNudge } from './useBriefNudge'
 import { NewJobAttachments, discardPendingUploads, type PendingAttachment } from './NewJobAttachments'
 import { DEFAULT_BUCKET_NAMES } from '@/lib/storage/new-job-attachments'
 import { JobFormLayout } from './JobFormLayout'
@@ -68,7 +69,7 @@ export function NewJobShell({ userId, lang, salesPocOptions, allInstallers, supp
   const [selectedSubIds,        setSelectedSubIds]       = useState<string[]>([])
   const [selectedCoordIds,      setSelectedCoordIds]     = useState<string[]>([])
   const [selectedDesignerIds,   setSelectedDesignerIds]  = useState<string[]>([])
-  // Design brief card (Task 6) — pre-book is exempt from the required rule.
+  // Design brief card (Task 6).
   // Brief text, and a picked due date (with dueManual, per handleDueDate
   // below), all ride into the create payload; dueManual is only ever true
   // once the user has actually touched the date field, so an untouched due
@@ -77,6 +78,7 @@ export function NewJobShell({ userId, lang, salesPocOptions, allInstallers, supp
   const [dueDate,                setDueDate]             = useState<string | null>(null)
   const [dueManual,              setDueManual]           = useState(false)
   const handleDueDate = (v: string | null) => { setDueDate(v); setDueManual(true) }
+  const { confirmBrief, briefNudgeModal } = useBriefNudge(lang)
   const [showPushedModal,       setShowPushedModal]      = useState(false)
   const [clashData,             setClashData]            = useState<ClashesResponse | null>(null)
   const [pushJobId,             setPushJobId]            = useState<string | null>(null)
@@ -176,12 +178,9 @@ export function NewJobShell({ userId, lang, salesPocOptions, allInstallers, supp
       showError(t(lang, target === 'ongoing' ? 'requiredFieldsMissingOngoing' : 'requiredFieldsMissing'))
       return
     }
-    // A designer on a Draft could not see it, yet would be Telegrammed
-    // (spec 2026-10-09). The route refuses it too.
-    if (mode === 'draft' && selectedDesignerIds.length > 0) {
-      showError(t(lang, 'designersNeedOngoing'))
-      return
-    }
+    // Designers may be picked at every stage (Nic, 2026-11-24); with no
+    // brief written the form asks first, and can always be told to carry on.
+    if (!(await confirmBrief({ selectedDesignerIds, savedDesignerIds: [], briefText }))) return
     // A Ongoing job takes no confirmed crew — only suggestions — so no
     // installer can ever see it. Push and Draft keep the role's usual rule.
     const plan = newJobPlan(mode, suggestMode)
@@ -304,10 +303,10 @@ export function NewJobShell({ userId, lang, salesPocOptions, allInstallers, supp
         })
       }
 
-      // Attach selected designers — the route itself notifies each one
-      // (bell + Telegram). A push inserts a Draft, which the designers route
-      // refuses, so for a push they are attached AFTER /submit succeeds
-      // (review fix, 2026-10-09 — they used to be dropped silently).
+      // Attach selected designers — the route notifies each one (bell +
+      // Telegram) unless the job is a Draft, where the pick is silent. A push
+      // inserts a Draft, so for a push they are attached AFTER /submit
+      // succeeds and are told there and then.
       if (!plan.designersAfterPush) await attachDesigners(job.id)
 
       // Push onto the schedule — but first check for installer
@@ -420,9 +419,9 @@ export function NewJobShell({ userId, lang, salesPocOptions, allInstallers, supp
       })
       if (!res.ok) throw new Error()
       setClashData(null)
-      // The job stays a Draft, which designers cannot see — say so rather
-      // than drop the picks silently.
-      if (selectedDesignerIds.length > 0) showError(t(lang, 'designersNeedOngoing'))
+      // The job stays a Draft: the designers go on it silently and are told
+      // when it leaves Drafts.
+      await attachDesigners(pushJobId)
       showSuccess('Scheduler notified — job kept as a draft')
       router.push('/schedule')
     } catch {
@@ -499,13 +498,12 @@ export function NewJobShell({ userId, lang, salesPocOptions, allInstallers, supp
         team={
           <div className="flex flex-col gap-4">
           {/* Design brief leads the Team group (Nic, 2026-09-15) — on a phone
-              that is the Team tab, above Team. Locked here because the job
-              does not exist yet; it unlocks on the edit form once pushed. */}
+              that is the Team tab, above Team. Open at every stage (Nic,
+              2026-11-24); only its attachments wait for the job to exist. */}
           <DesignBriefSection
             jobId={null}
             lang={lang}
-            readOnly
-            lockedNote={t(lang, 'briefLockedUntilScheduled')}
+            readOnly={false}
             canManage={canEditDesigners}
             userId={userId}
             briefText={briefText}
@@ -513,7 +511,6 @@ export function NewJobShell({ userId, lang, salesPocOptions, allInstallers, supp
             dueDate={dueDate}
             dueManual={dueManual}
             onDueDate={handleDueDate}
-            briefError={false}
             files={[]}
             designerOptions={designerOptions}
             selectedDesignerIds={selectedDesignerIds}
@@ -718,6 +715,8 @@ export function NewJobShell({ userId, lang, salesPocOptions, allInstallers, supp
           }}
         />
       )}
+
+      {briefNudgeModal}
 
       <Modal isOpen={showPushedModal} onClose={() => { setShowPushedModal(false); router.push('/schedule') }}>
         <div className="space-y-4 text-center">

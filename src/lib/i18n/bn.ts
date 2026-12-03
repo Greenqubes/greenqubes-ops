@@ -315,7 +315,6 @@ export const bn: Partial<Translations> = {
   bulkMovedOngoing: "{n} job(s) moved back to Ongoing.",
   bulkMovedDrafts: "{n} job(s) moved back to Drafts.",
   bulkMoveFailed: "{n} couldn’t move. The reason is under each one.",
-  bulkWhyDesigner: "A designer is still on this job",
   bulkWhyNotYours: "Not yours to move",
   bulkWhyChanged: "This job changed. Refresh and try again",
   bulkWhyOffline: "No connection. Try again",

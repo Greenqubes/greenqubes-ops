@@ -6,8 +6,8 @@
 import {
   REQUIRED_FOR_STAGE, missingForStage, clearedForStage,
   isStageMoveValid, canMoveStage, canEditAtStage,
-  designersAllowed, formalCrewAllowed, postponeNotifyNow,
-  pendingLocks, canDeleteAtStage, stageWriteVia, stageMoveBlocked, newJobPlan,
+  formalCrewAllowed, postponeNotifyNow,
+  pendingLocks, canDeleteAtStage, stageWriteVia, newJobPlan,
   schedulerCanPush, pushCrewPlan, externalLinkMode, externalSuggestionTap,
   chatOpenAtStage,
 } from './job-stage-rules'
@@ -74,9 +74,6 @@ check('a scheduler edits it', canEditAtStage({ id: OTHER, role: 'scheduler' }, p
 check('hr never edits', canEditAtStage({ id: OTHER, role: 'hr' }, pending), false)
 
 console.log('guards:')
-check('no designer on a Draft (they could not see it)', designersAllowed('pending'), false)
-check('designer on a Ongoing job', designersAllowed('awaiting_date'), true)
-check('designer on a Scheduled job', designersAllowed('scheduled'), true)
 check('no formal crew on a Ongoing job (installers must never see one)', formalCrewAllowed('awaiting_date'), false)
 check('formal crew on a Draft is unchanged (0062 hides drafts)', formalCrewAllowed('pending'), true)
 
@@ -138,11 +135,6 @@ check('Ongoing → Draft is written on the service key', stageWriteVia('ongoing'
 check('Draft → Ongoing stays on the session (RLS decides)', stageWriteVia('draft', 'ongoing'), 'session')
 check('Scheduled → Ongoing stays on the session', stageWriteVia('scheduled', 'ongoing'), 'session')
 
-// #6: a designer on a Draft cannot see it, so a job may not go back to
-// Drafts while designers are on it.
-check('Ongoing → Draft refused while a designer is on it', stageMoveBlocked('draft', 1), 'designers_assigned')
-check('Ongoing → Draft fine with no designers', stageMoveBlocked('draft', 0), null)
-check('other moves are not blocked by designers', stageMoveBlocked('ongoing', 2), null)
 
 // #3: a New Job push inserts a Draft and /submit flips it, so designers must
 // be attached AFTER the push — on the Draft the route refuses them (409) and

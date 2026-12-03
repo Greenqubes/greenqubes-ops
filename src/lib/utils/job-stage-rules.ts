@@ -92,8 +92,10 @@ export function pushCrewPlan(input: {
   return { confirmCrew, checkPicks: confirmCrew && input.installerCount > 0 }
 }
 
-/** A designer on a Draft could not see it (0062) yet would be Telegrammed. */
-export function designersAllowed(status: string): boolean {
+/** Designers may be picked at every stage (Nic, 2026-11-24), but a designer
+ *  cannot see a Draft (0062) — so they are told only once the job is past
+ *  Draft: at assignment if it already is, else when it leaves Drafts. */
+export function designersToldNow(status: string): boolean {
   return stageOf(status) !== 'draft'
 }
 
@@ -172,15 +174,9 @@ export function stageWriteVia(from: Stage, to: Stage): 'session' | 'service' {
   return to === 'draft' ? 'service' : 'session'
 }
 
-/** A job may not go back to Drafts while designers are on it: they could
- *  not see it, yet the nightly reminders would keep finding it. */
-export function stageMoveBlocked(to: Stage, designerCount: number): 'designers_assigned' | null {
-  return to === 'draft' && designerCount > 0 ? 'designers_assigned' : null
-}
-
 /** How the New Job form saves each button. A push inserts a Draft that
- *  /submit flips, so designers are attached AFTER it — on the Draft the
- *  designers route refuses them. */
+ *  /submit flips, so designers are attached AFTER it — attached to the
+ *  Draft they would be told by nobody (designersToldNow). */
 export function newJobPlan(
   mode: 'draft' | 'ongoing' | 'push_to_schedule',
   roleSuggests: boolean,

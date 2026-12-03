@@ -4,6 +4,7 @@ import { createServiceClient } from '@/lib/supabase/service'
 import { getEffectiveRole } from '@/lib/utils/role-override'
 import { daysBetween, addDaysISO } from '@/lib/utils/design-urgency'
 import { designDateChange } from '@/lib/utils/design-date-change'
+import { stageOf } from '@/lib/utils/job-stage'
 import { sendTelegram } from '@/lib/telegram/bot'
 import { tplDesignDueShift, tplDesignInstallShift, tplDesignDueRemoved, tplDesignDueSet } from '@/lib/telegram/templates'
 import { scoreDesignJob } from '@/lib/ai/design-score'
@@ -149,10 +150,10 @@ export async function PATCH(
     return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
   }
 
-  type JobRow = { date: string | null; design_due_date: string | null; project_title: string | null; design_brief: string | null; client: string }
+  type JobRow = { status: string; date: string | null; design_due_date: string | null; project_title: string | null; design_brief: string | null; client: string }
   const { data: job } = await supabase
     .from('jobs')
-    .select('date, design_due_date, project_title, design_brief, client')
+    .select('status, date, design_due_date, project_title, design_brief, client')
     .eq('id', jobId)
     .maybeSingle() as { data: JobRow | null; error: unknown }
   if (!job) return NextResponse.json({ error: 'Not found' }, { status: 404 })
@@ -262,7 +263,8 @@ export async function PATCH(
   }
 
   // ── Notify assigned designers of the shift (best-effort) ──────────────────
-  if (notify) {
+  // A Draft is invisible to its designers (0062) — nothing to tell them yet.
+  if (notify && stageOf(job.status) !== 'draft') {
     try {
       const svc = createServiceClient()
 

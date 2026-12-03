@@ -1,7 +1,6 @@
 import { canManageJobFiles, canDeleteJobFile } from './job-file-permissions'
 import { stageOf } from '@/lib/utils/job-stage'
 import { canEditAtStage, pendingLocks, type StageJob4Rules } from '@/lib/utils/job-stage-rules'
-import { designBriefEditable } from '@/lib/utils/job-form-rules'
 import { isReadOnlyOfficeRole } from '@/lib/auth/capabilities'
 import type { GallerySource } from '@/lib/utils/gallery'
 import type { Role } from '@/lib/supabase/types'
@@ -19,7 +18,7 @@ export function pageFileGates(input: {
     stage, canEdit: canEditAtStage({ id: viewerId, role, isAdmin }, job), isDesigner: role === 'designer',
   })
   const formReadOnly = stage === 'completed' || isReadOnlyOfficeRole(role) || lock.form
-  return { filesLocked: lock.files, designBriefEditable: designBriefEditable({ status: job.status, readOnly: formReadOnly }) }
+  return { filesLocked: lock.files, designBriefEditable: !formReadOnly }
 }
 
 /**
@@ -55,7 +54,7 @@ export type DeleteForEveryoneInput = {
   otherCompletionFiles: number
   /** pendingLocks(...).files, as the job page computes it. */
   filesLocked: boolean
-  /** designBriefEditable({ status, readOnly: formReadOnly }), as the page passes it. */
+  /** !formReadOnly, as the page passes it — the brief is open at every stage (2026-11-24). */
   designBriefEditable: boolean
   /** When the item was sent or uploaded (files.ts / messages.ts). */
   sentAt: string | null

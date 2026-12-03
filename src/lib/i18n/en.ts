@@ -26,7 +26,6 @@ export const en = {
   viewWeek: 'Week',
   viewMonth: 'Month',
   columnsLabel: 'Cards per row',
-  briefLockedUntilScheduled: "Save this job as Ongoing first — designers cannot see drafts.",
   oneColumn: '1 per row',
   twoColumns: '2 per row',
   threeColumns: '3 per row',
@@ -49,7 +48,6 @@ export const en = {
   newJobAttachmentNote: 'Files are attached to the job when you save it. Discard the job and they go too.',
   designBriefTitle: 'Design brief',
   designBriefPlaceholder: 'What exactly does the designer need to produce? Which area / items?',
-  designBriefRequired: 'Design brief is required once a designer is assigned',
   designDueDateLabel: 'Design due date',
   designDueAiSuggested: 'AI suggested',
   whiteboardSoon: 'Whiteboard — coming soon',
@@ -59,6 +57,10 @@ export const en = {
   dueConflictBody: 'Keep your typed due date ({typed}), or let it shift to {shifted}?',
   dueConflictKeep: 'Keep my date',
   dueConflictShift: 'Use shifted date',
+  briefNudgeTitle: 'No design brief yet',
+  briefNudgeBody: 'You picked a designer but the design brief is empty. If you have already briefed them in person, save anyway.',
+  briefNudgeWrite: 'Write brief',
+  briefNudgeSave: 'Save anyway',
 
   // ── Design completed flow (Task 8) ────────────────────────────────────────
   designCompletedBtn: 'Design completed',
@@ -690,7 +692,6 @@ export const en = {
   stageSearch: "Search",
   saveDraftBtn: "Save draft",
   saveAsOngoingBtn: "Save as Ongoing",
-  designersNeedOngoing: "Designers can be added once the job is Ongoing",
   crewNeedsSchedule: "Crew is confirmed once the job is on the schedule",
   requiredFieldsMissingOngoing: "Fill in the required fields before saving as Ongoing",
   moveBackToDrafts: "Move back to Drafts",
@@ -705,7 +706,6 @@ export const en = {
   myJobsEmpty: "No jobs of yours yet",
   saveChangesFirst: 'Save your changes first',
   designersNotSaved: 'The job saved, but the designers did not — add them on the job page',
-  moveToDraftsDesigners: 'Remove the designers first — designers cannot see drafts',
   // Away — courses & business trips (2026-10-09)
   awayLabel: 'Away',
   awayChip: 'Away',
@@ -839,7 +839,6 @@ export const en = {
   allJobsNone: "No confirmed jobs on this day.",
 
   // ── Jobs tab bulk move back (Nic, 2026-11-11): why a ticked job didn't move ─
-  bulkWhyDesigner: "A designer is still on this job",
   bulkWhyNotYours: "Not yours to move",
   bulkWhyChanged: "This job changed. Refresh and try again",
   bulkWhyOffline: "No connection. Try again",
