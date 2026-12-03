@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { Fraunces, IBM_Plex_Sans } from 'next/font/google'
+import { Barlow, Barlow_Semi_Condensed } from 'next/font/google'
 import { Suspense } from 'react'
 import { ThemeProvider }       from '@/components/ThemeProvider'
 import { ToastProvider }       from '@/components/Toast'
@@ -8,17 +8,20 @@ import { FloatingChatWrapper } from '@/components/FloatingChatWrapper'
 import { BugReportButton }     from '@/components/BugReportButton'
 import './globals.css'
 
-const fraunces = Fraunces({
+// Barlow is modelled on highway and road signage, which suits a signage
+// company. Semi Condensed for headings so titles fit on a phone, regular
+// width for body text. (Replaced Fraunces + IBM Plex Sans, 2026-12-03.)
+const display = Barlow_Semi_Condensed({
   subsets: ['latin'],
-  variable: '--font-fraunces',
+  weight: ['500', '600', '700'],
+  variable: '--font-display',
   display: 'swap',
-  axes: ['opsz'],  // variable font — weight range 100–900 available via CSS
 })
 
-const ibmPlexSans = IBM_Plex_Sans({
+const body = Barlow({
   subsets: ['latin'],
-  weight: ['400', '500', '600'],
-  variable: '--font-ibm-plex-sans',
+  weight: ['400', '500', '600', '700'],
+  variable: '--font-body',
   display: 'swap',
 })
 
@@ -29,7 +32,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${fraunces.variable} ${ibmPlexSans.variable}`} suppressHydrationWarning>
+    <html lang="en" className={`${display.variable} ${body.variable}`} suppressHydrationWarning>
       <head>
         {/* CJK + Bengali: system fonts handle these on all target devices */}
       </head>

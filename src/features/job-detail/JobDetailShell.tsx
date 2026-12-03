@@ -2097,7 +2097,13 @@ export function JobDetailShell({
                     onClick={handleSubmit(onSubmit)}
                     disabled={saving || (!isDirty && !isInstallerDirty && !isCoordDirty && !isDesignerDirty && !isBriefDirty)}
                     className={cn(
-                      'flex items-center justify-center gap-2 px-4 py-3 rounded-[10px] border border-amber-400 bg-amber-50 text-sm font-semibold text-amber-800 disabled:opacity-40 disabled:cursor-not-allowed',
+                      // The old pale amber looked disabled even when it wasn't (2026-12-03).
+                      // Solid when Save is the main action; a firm outline when Push to
+                      // Schedule sits beside it, so the two don't compete.
+                      'flex items-center justify-center gap-2 px-4 py-3 rounded-[10px] text-sm font-semibold disabled:opacity-40 disabled:cursor-not-allowed',
+                      status === 'scheduled' || blocksPush(arrangeState)
+                        ? 'bg-terracotta text-white'
+                        : 'border border-ink bg-paper text-ink',
                       status === 'scheduled' && !markCompleteBtn ? 'w-full' : 'flex-1',
                     )}
                   >

@@ -48,8 +48,8 @@ const config: Config = {
         },
       },
       fontFamily: {
-        display: ['var(--font-fraunces)', ...defaultTheme.fontFamily.serif],
-        body: ['var(--font-ibm-plex-sans)', ...defaultTheme.fontFamily.sans],
+        display: ['var(--font-display)', ...defaultTheme.fontFamily.sans],
+        body: ['var(--font-body)', ...defaultTheme.fontFamily.sans],
       },
       borderRadius: {
         card: '14px',
