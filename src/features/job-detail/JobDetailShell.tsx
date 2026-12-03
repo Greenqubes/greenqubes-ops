@@ -1353,8 +1353,8 @@ export function JobDetailShell({
   useUnsavedWork('job-form', isAnyDirty || saving)
 
   // Leave guard (Task 6): native "leave page?" prompt on refresh/close while
-  // anything is unsaved. The in-app back arrow already goes through
-  // router.back() untouched — this only covers refresh/close, per spec.
+  // anything is unsaved. The in-app back arrow is an in-app move and goes
+  // untouched — this only covers refresh/close, per spec.
   useEffect(() => {
     if (!isAnyDirty) return
     const handler = (e: BeforeUnloadEvent) => { e.preventDefault() }
@@ -1562,7 +1562,9 @@ export function JobDetailShell({
       <div className="max-w-2xl lg:max-w-6xl mx-auto px-4 pt-5 pb-1">
         <button
           type="button"
-          onClick={() => router.back()}
+          // Go to the list the label names, not one step back — after Duplicate
+          // or a job-to-job hop, "back" was just the previous job.
+          onClick={() => router.push(backHref)}
           className="flex items-center gap-1.5 text-sm text-ink2 hover:text-ink mb-2"
         >
           <ArrowLeft size={14} />
