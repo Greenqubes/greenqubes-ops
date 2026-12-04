@@ -1314,10 +1314,10 @@ export function JobDetailShell({
     return false
   }, [selectedDesignerIds, initialDesignerIds, noDesigner, job.no_designer])
 
-  // Leaving Drafts needs a designer or None (Nic, 2026-12-04). The server
-  // reads what is SAVED, so unsaved picks are sent to Save first.
+  // Leaving Drafts, and every Push to Schedule, needs a designer or None
+  // (Nic, 2026-12-04). The server reads what is SAVED, so unsaved picks are
+  // sent to Save first.
   const designerChoiceOk = (): boolean => {
-    if (stage !== 'draft') return true
     if (isDesignerDirty) { showError(t(lang, 'saveChangesFirst')); return false }
     if (designerChoiceMade(selectedDesignerIds.length, noDesigner)) return true
     showError(t(lang, 'designerChoiceNeeded'))
@@ -1352,7 +1352,7 @@ export function JobDetailShell({
       showError(t(lang, 'requiredFieldsMissingOngoing'))
       return false
     }
-    if (to === 'ongoing' && !designerChoiceOk()) return false
+    if (to === 'ongoing' && stage === 'draft' && !designerChoiceOk()) return false
     return true
   }
 

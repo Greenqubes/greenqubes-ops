@@ -2,6 +2,7 @@ import { createServiceClient } from '@/lib/supabase/service'
 import { getJobNotifData } from '@/lib/supabase/queries/notifications'
 import { computeCrewClashes } from '@/lib/supabase/queries/crew-clash'
 import { missingForStage } from '@/lib/utils/job-stage-rules'
+import { designerChoiceMade } from '@/lib/utils/design-brief-rules'
 import {
   validateGuide, guideJobPatch, validateOffer, hhmm, clashKeys, newClashKeys,
   offerMatchesJob, offerHasCrew, clientOkSchedulerMessage, arrangeClearPatch,
@@ -31,7 +32,7 @@ const APP_URL = process.env.NEXT_PUBLIC_APP_URL ?? 'https://greenqubes-ops.verce
 
 export const ARRANGE_JOB_SELECT =
   'id, status, date, date_end, time_start, time_end, punctuality, project_title, client, client_poc_name, ' +
-  'client_poc_phone, location, created_by, sales_poc_id, scheduled_at, updated_at, arrange_state, arrangement, job_coordinators(user_id)'
+  'client_poc_phone, location, created_by, sales_poc_id, scheduled_at, updated_at, arrange_state, arrangement, no_designer, job_coordinators(user_id), job_designers(user_id)'
 
 export type ArrangeJobRow = {
   id: string; status: string; date: string | null; date_end: string | null
@@ -43,6 +44,7 @@ export type ArrangeJobRow = {
   updated_at: string
   arrange_state: string | null; arrangement: Json | null
   job_coordinators: Array<{ user_id: string }>
+  no_designer: boolean; job_designers: Array<{ user_id: string }>
 }
 
 export type ArrangeCtx = {
@@ -98,6 +100,8 @@ async function ready(ctx: ArrangeCtx, body: Record<string, unknown>): Promise<Ar
   if (bad) return fail(400, `bad_guide:${bad}`)
   const missing = missingForStage('ongoing', ctx.job)
   if (missing.length) return fail(422, 'missing_fields', { fields: missing })
+  // The road to the schedule starts here: a designer or None first (2026-12-04).
+  if (!designerChoiceMade(ctx.job.job_designers.length, ctx.job.no_designer)) return fail(422, 'designer_choice')
 
   const arrangement: Arrangement = {
     readyBy: ctx.viewer.id, readyByName: ctx.viewer.name, readyAt: nowISO(),

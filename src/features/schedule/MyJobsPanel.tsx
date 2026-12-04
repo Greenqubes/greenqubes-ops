@@ -267,7 +267,8 @@ export function MyJobsPanel({ jobs, userId, lang, mode = 'mine', salesPeople, on
         aria-label={t(lang, open ? 'myJobsHide' : 'myJobsShow')}
         className={cn(
           'fixed top-1/2 -translate-y-1/2 z-[61] lg:z-[26] rounded-l-lg border border-r-0 border-line bg-paper px-1 py-3 text-ink2 shadow',
-          open ? 'right-72' : 'right-0',
+          // Open on a phone the panel covers the whole screen and has its own ✕.
+          open ? 'right-72 hidden lg:block' : 'right-0',
         )}>
         {open ? <ChevronRight size={16} /> : <ChevronLeft size={16} />}
       </button>
@@ -280,11 +281,19 @@ export function MyJobsPanel({ jobs, userId, lang, mode = 'mine', salesPeople, on
       {open && (
         <aside
           style={isDesktop && box ? { top: box.top, bottom: box.bottom, height: 'auto' } : undefined}
-          className="fixed right-0 top-0 z-[60] lg:z-[25] h-dvh w-72 max-w-[85vw] bg-paper border-l border-line overflow-y-auto shadow-xl lg:shadow-none">
-          {/* The search box replaced the ✕ (Nic, 2026-10-26) — the arrow tab
-              on the panel's edge opens and closes it. */}
+          className="fixed right-0 top-0 z-[60] lg:z-[25] h-dvh w-full lg:w-72 bg-paper border-l border-line overflow-y-auto shadow-xl lg:shadow-none">
+          {/* PC: the search box replaced the ✕ (Nic, 2026-10-26) — the arrow
+              tab on the panel's edge opens and closes it. Phone: the panel
+              covers the whole screen (Nic, 2026-12-04: a strip was "too
+              crampy"), so it gets a ✕ of its own. */}
           <div className="px-3 py-3 border-b border-line">
-            <h2 className="font-display text-sm font-semibold text-ink">{t(lang, 'myJobsTitle')}</h2>
+            <div className="flex items-center justify-between">
+              <h2 className="font-display text-sm font-semibold text-ink">{t(lang, 'myJobsTitle')}</h2>
+              <button type="button" onClick={() => toggle(false)} aria-label={t(lang, 'myJobsHide')}
+                className="lg:hidden -m-2 p-2 text-ink2 hover:text-ink">
+                <X size={18} />
+              </button>
+            </div>
             <div className="relative mt-2">
               <Search size={14} className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-muted" />
               <input type="search" value={query} onChange={e => setQuery(e.target.value)}
@@ -308,8 +317,9 @@ export function MyJobsPanel({ jobs, userId, lang, mode = 'mine', salesPeople, on
               ] as const).map(([tab, label, n]) => (
                 <button key={tab} type="button" onClick={() => chooseTab(tab)} aria-pressed={schedTab === tab}
                   className={cn(
-                    // min-w-0 + leading-tight: three tabs share 264px, so a long label wraps.
-                    'flex-1 min-w-0 flex items-center justify-center gap-1 rounded-lg px-1.5 py-1.5 text-[11px] leading-tight font-semibold transition-colors',
+                    // flex-auto: three tabs share 264px on a PC — each takes what its
+                    // label needs and "Not scheduled" wraps, so none is clipped.
+                    'flex-auto flex items-center justify-center gap-1 rounded-lg px-1.5 py-1.5 text-[11px] leading-tight font-semibold transition-colors',
                     schedTab === tab ? 'bg-ink text-paper' : 'border border-line text-ink2 hover:bg-bg',
                   )}>
                   {label}

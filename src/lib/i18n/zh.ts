@@ -599,7 +599,7 @@ export const zh: Partial<Translations> = {
   designersNotSaved: '工作已保存，但设计师未保存 — 请在工作页面重新添加',
   designerNone: '无',
   designerNoneHint: '不需要设计师',
-  designerChoiceNeeded: '请先选择设计师或"无"，才能将工作移出草稿',
+  designerChoiceNeeded: '请先在设计说明中选择设计师或"无"',
   myJobsTabUnassigned: '未分配',
   myJobsNoPic: '无负责人',
   // 外出 — 培训与出差 (2026-10-09)

@@ -73,8 +73,9 @@ export async function POST(
   if (blocksPush(parseArrangeState(current.arrange_state))) {
     return NextResponse.json({ error: 'offer_with_client' }, { status: 409 })
   }
-  // Leaving Drafts needs a designer or None (Nic, 2026-12-04).
-  if (stageOf(current.status) === 'draft' && !designerChoiceMade(current.job_designers.length, current.no_designer)) {
+  // Nothing goes on the schedule without a designer or None — from Drafts or
+  // from Ongoing, so a job moved back and pushed again is asked too (Nic, 2026-12-04).
+  if (!designerChoiceMade(current.job_designers.length, current.no_designer)) {
     return NextResponse.json({ error: 'designer_choice' }, { status: 422 })
   }
   // A Ongoing job may have no date; the schedule needs one (spec 2026-10-09).
