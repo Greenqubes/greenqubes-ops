@@ -11,6 +11,7 @@ import {
 } from 'lucide-react'
 import { MoveFileModal } from './MoveFileModal'
 import { holdUnsavedWork } from '@/features/app-version/unsaved-work'
+import { uploadToR2 } from './upload-to-r2'
 import { cn } from '@/lib/utils/cn'
 import type { AttachmentBucket, BucketFile } from '@/lib/supabase/queries/jobs'
 import { t } from '@/lib/i18n'
@@ -134,39 +135,13 @@ export function AttachmentBuckets({ jobId, userId, lang, readOnly = false, canUp
 
     const contentType = file.type || 'application/octet-stream'
 
-    // Step 1 — get a signed upload URL from our server.
-    let url: string, key: string
+    // Steps 1–2 — the bytes reach storage (in pieces when the file is heavy).
+    let key: string
     try {
-      const res = await fetch('/api/r2/upload-url', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ jobId, kind: 'attachment', filename: file.name, contentType }),
-      })
-      if (!res.ok) {
-        const detail = await res.text().catch(() => '')
-        console.error('[upload] step 1 (upload-url) failed', res.status, detail)
-        showError(`Upload failed — couldn't get an upload link (server ${res.status}).`)
-        return
-      }
-      ;({ url, key } = await res.json() as { url: string; key: string })
+      ;({ key } = await uploadToR2({ target: { jobId, kind: 'attachment' }, file, filename: file.name, contentType }))
     } catch (e) {
-      console.error('[upload] step 1 (upload-url) threw', e)
-      showError('Upload failed — could not reach the upload service.')
-      return
-    }
-
-    // Step 2 — PUT the file straight to R2. A CORS block (e.g. this preview URL
-    // not allowed on the bucket) surfaces as a thrown TypeError here.
-    try {
-      const putRes = await fetch(url, { method: 'PUT', body: file, headers: { 'Content-Type': contentType } })
-      if (!putRes.ok) {
-        console.error('[upload] step 2 (R2 PUT) non-ok', putRes.status)
-        showError(`Upload failed — file storage rejected it (status ${putRes.status}).`)
-        return
-      }
-    } catch (e) {
-      console.error('[upload] step 2 (R2 PUT) threw — likely CORS on this preview URL', e)
-      showError('Upload failed — storage blocked the file (likely a CORS setting for this preview URL).')
+      console.error('[upload] failed', e)
+      showError(`Upload failed — ${e instanceof Error ? e.message : 'no connection'}.`)
       return
     }
 

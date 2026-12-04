@@ -4,6 +4,7 @@ import { useRef, useState } from 'react'
 import { Paperclip, Trash2, Loader2 } from 'lucide-react'
 import { Card } from '@/components/Card'
 import { useToast } from '@/components/Toast'
+import { uploadToR2 } from './upload-to-r2'
 import { t } from '@/lib/i18n'
 import { DEFAULT_BUCKET_NAMES, type DefaultBucketName } from '@/lib/storage/new-job-attachments'
 import type { LangCode } from '@/lib/i18n'
@@ -60,32 +61,17 @@ export function NewJobAttachments({ lang, files, onChange }: Props) {
     const added: PendingAttachment[] = []
     try {
       for (const file of Array.from(list)) {
-        const res = await fetch('/api/jobs/new-attachment/upload-url', {
-          method:  'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body:    JSON.stringify({
-            filename:    file.name,
-            contentType: file.type || 'application/octet-stream',
-            size:        file.size,
-          }),
-        })
-        if (!res.ok) {
+        let key: string
+        try {
+          ;({ key } = await uploadToR2({
+            target: { newJob: true }, file, filename: file.name, contentType: file.type || 'application/octet-stream',
+          }))
+        } catch (e) {
           // The real reason, not a catch-all: a generic "upload failed" is
           // what hid the video-upload bug for weeks (2026-09-14).
-          const body = await res.json().catch(() => ({})) as { error?: string }
-          showError(body.error ?? t(lang, 'saveError'))
+          showError(e instanceof Error && e.message ? t(lang, 'uploadFailed').replace('{reason}', e.message) : t(lang, 'saveError'))
           continue
         }
-        const { url, key } = await res.json() as { url: string; key: string }
-
-        const put = await fetch(url, {
-          method:  'PUT',
-          headers: { 'Content-Type': file.type || 'application/octet-stream' },
-          body:    file,
-        })
-        // fetch only rejects on network failure, so an unchecked HTTP error
-        // would pass as success and leave a file that opens to nothing.
-        if (!put.ok) { showError(t(lang, 'saveError')); continue }
 
         added.push({ key, name: file.name, bucket })
       }

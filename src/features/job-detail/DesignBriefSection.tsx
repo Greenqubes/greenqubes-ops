@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { useToast } from '@/components/Toast'
 import { startDownload } from '@/lib/storage/start-download'
+import { uploadToR2 } from './upload-to-r2'
 import { Btn } from '@/components/Btn'
 import { CollapseCard } from './CollapseCard'
 import { useCardCollapse } from './useCardCollapse'
@@ -80,16 +81,7 @@ export const DesignBriefSection = forwardRef<HTMLDivElement, DesignBriefSectionP
       try {
         for (const file of selected) {
           const contentType = file.type || 'application/octet-stream'
-          const urlRes = await fetch('/api/r2/upload-url', {
-            method:  'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body:    JSON.stringify({ jobId, kind: 'design_brief', filename: file.name, contentType }),
-          })
-          if (!urlRes.ok) throw new Error()
-          const { url, key } = await urlRes.json() as { url: string; key: string }
-
-          const putRes = await fetch(url, { method: 'PUT', body: file, headers: { 'Content-Type': contentType } })
-          if (!putRes.ok) throw new Error()
+          const { key } = await uploadToR2({ target: { jobId, kind: 'design_brief' }, file, filename: file.name, contentType })
 
           await supabase.from('files').insert({
             job_id:      jobId,
@@ -111,8 +103,9 @@ export const DesignBriefSection = forwardRef<HTMLDivElement, DesignBriefSectionP
           headers: { 'Content-Type': 'application/json' },
           body:    JSON.stringify({ rescore: true }),
         })
-      } catch {
-        showError(t(lang, 'saveError'))
+      } catch (e) {
+        // The real reason when there is one (too large, storage refused it).
+        showError(e instanceof Error && e.message ? t(lang, 'uploadFailed').replace('{reason}', e.message) : t(lang, 'saveError'))
       } finally {
         setUploading(false)
       }

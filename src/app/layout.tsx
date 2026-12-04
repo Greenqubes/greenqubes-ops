@@ -3,6 +3,7 @@ import { Fraunces, IBM_Plex_Sans } from 'next/font/google'
 import { Suspense } from 'react'
 import { ThemeProvider }       from '@/components/ThemeProvider'
 import { ToastProvider }       from '@/components/Toast'
+import { UploadProgress }      from '@/components/UploadProgress'
 import { ErrorBoundary }       from '@/components/ErrorBoundary'
 import { FloatingChatWrapper } from '@/components/FloatingChatWrapper'
 import { BugReportButton }     from '@/components/BugReportButton'
@@ -39,6 +40,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <ToastProvider>
               {children}
               <BugReportButton />
+              <UploadProgress />
             </ToastProvider>
             <Suspense fallback={null}>
               <FloatingChatWrapper />

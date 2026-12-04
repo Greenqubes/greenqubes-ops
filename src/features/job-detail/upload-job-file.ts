@@ -11,8 +11,9 @@
 // anyway — a file in the list that opened to nothing.
 
 import type { createClient } from '@/lib/supabase/client'
+import { uploadToR2 } from './upload-to-r2'
 
-export async function uploadJobFile({ supabase, jobId, userId, kind, body, filename, contentType }: {
+export async function uploadJobFile({ supabase, jobId, userId, kind, body, filename, contentType, onProgress }: {
   supabase: ReturnType<typeof createClient>
   jobId: string
   userId: string
@@ -21,20 +22,10 @@ export async function uploadJobFile({ supabase, jobId, userId, kind, body, filen
   body: Blob
   filename: string
   contentType: string
+  /** 0..1, for a file big enough to go up in pieces. */
+  onProgress?: (fraction: number) => void
 }): Promise<void> {
-  const urlRes = await fetch('/api/r2/upload-url', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ jobId, kind, filename, contentType }),
-  })
-  if (!urlRes.ok) {
-    const { error } = await urlRes.json().catch(() => ({ error: '' })) as { error?: string }
-    throw new Error(error || `${urlRes.status}`)
-  }
-  const { url, key } = await urlRes.json() as { url: string; key: string }
-
-  const putRes = await fetch(url, { method: 'PUT', headers: { 'Content-Type': contentType }, body })
-  if (!putRes.ok) throw new Error(`storage ${putRes.status}`)
+  const { key } = await uploadToR2({ target: { jobId, kind }, file: body, filename, contentType, onProgress })
 
   await supabase.from('files').insert({
     job_id: jobId, kind, r2_key: key, name: filename, uploader_id: userId, visibility: ['public-internal'],
