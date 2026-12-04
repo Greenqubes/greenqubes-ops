@@ -336,7 +336,7 @@ export function StageListShell({ ongoing, drafts, arrange, groups, canCreate, pa
   return (
     <div className="min-h-screen bg-bg pb-24">
       <CompanyBar lang={lang} role={role} navRole={navRole} />
-      <div className={cn(panelOpen && 'lg:pr-72')}>
+      <div className={cn(panelOpen && 'lg:pr-80')}>
       <div className="mx-auto max-w-3xl px-4 pt-4 space-y-4">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">

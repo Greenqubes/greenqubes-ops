@@ -401,7 +401,7 @@ export function ScheduleShell({ jobs, lang, role, navRole, pageMode = 'schedule'
 
       {/* Only the schedule itself makes room for an open My Jobs panel — the
           top bar and bottom menu stay full width (Nic, 2026-10-14). */}
-      <div className={cn(panelOpen && 'lg:pr-72')}>
+      <div className={cn(panelOpen && 'lg:pr-80')}>
 
       {/* ── Schedule | Completed ── replaced the "Company schedule" caption and
           every role's Completed tab (Nic's pick A, 2026-10-27). */}
@@ -638,7 +638,7 @@ export function ScheduleShell({ jobs, lang, role, navRole, pageMode = 'schedule'
           "fixed bottom-0 lg:bottom-[57px] left-0 right-0 z-20 bg-paper border-t border-line px-4 py-3 flex items-center justify-between gap-3",
           // Its buttons sit at the right end — keep them clear of an open
           // My Jobs panel on a PC (2026-10-14).
-          panelOpen && "lg:right-72",
+          panelOpen && "lg:right-80",
         )}>
           {confirmBulk ? (
             <>
