@@ -48,13 +48,16 @@ export interface DesignBriefSectionProps {
   designerOptions:     DesignerOption[]
   selectedDesignerIds: string[]
   onToggleDesigner:    (id: string) => void
+  // "None" tile (Nic, 2026-12-04) — state owned by the shells like the rest.
+  noDesigner:          boolean
+  onToggleNoDesigner:  () => void
 }
 
 export const DesignBriefSection = forwardRef<HTMLDivElement, DesignBriefSectionProps>(
   function DesignBriefSection(
     {
       jobId, lang, readOnly, canManage, userId, briefText, onBriefText, dueDate, dueManual, onDueDate, files,
-      designerOptions, selectedDesignerIds, onToggleDesigner,
+      designerOptions, selectedDesignerIds, onToggleDesigner, noDesigner, onToggleNoDesigner,
     },
     ref,
   ) {
@@ -250,15 +253,21 @@ export const DesignBriefSection = forwardRef<HTMLDivElement, DesignBriefSectionP
                 </button>
               </div>
               <div className={cn(!designersOpen && 'lg:hidden')}>
-                {designerOptions.length === 0 ? (
-                  <p className="text-sm text-muted">{t(lang, 'noDesigners')}</p>
-                ) : (
-                  <DesignerGrid
-                    designers={designerOptions}
-                    selectedIds={selectedDesignerIds}
-                    onToggle={textLocked ? undefined : onToggleDesigner}
-                  />
+                {designerOptions.length === 0 && (
+                  <p className="text-sm text-muted mb-2">{t(lang, 'noDesigners')}</p>
                 )}
+                {/* Always drawn: None must be reachable even with no designers. */}
+                <DesignerGrid
+                  designers={designerOptions}
+                  selectedIds={selectedDesignerIds}
+                  onToggle={textLocked ? undefined : onToggleDesigner}
+                  none={{
+                    selected: noDesigner,
+                    label:    t(lang, 'designerNone'),
+                    hint:     t(lang, 'designerNoneHint'),
+                    onToggle: textLocked ? undefined : onToggleNoDesigner,
+                  }}
+                />
               </div>
             </div>
 

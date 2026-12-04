@@ -32,7 +32,7 @@ import { MyJobsPanel } from './MyJobsPanel'
 import { ScheduleSearchResults } from './ScheduleSearchResults'
 import { scheduleSearchResults } from '@/lib/utils/schedule-search'
 import { viewAfterPick, blinkJobCards, parseScheduleJump } from './job-jump'
-import type { MyJobsMode } from '@/lib/utils/my-jobs'
+import type { MyJobsMode, SalesPerson } from '@/lib/utils/my-jobs'
 import type { Holiday, CompanyEvent } from '@/lib/supabase/queries/leave'
 import type { LeaveRecord } from '@/lib/utils/leave-overlap'
 import { buildAwayByDate, type AwayTrip } from '@/lib/utils/away-overlap'
@@ -68,10 +68,12 @@ interface ScheduleShellProps {
    *  passes these, and only for sales / coordinator / scheduler. */
   myJobsSource?: StageJob[]
   myJobsMode?:   MyJobsMode
+  /** Headings of the scheduler's Unassigned tab in the panel. */
+  salesPeople?:  SalesPerson[]
   userId?:       string
 }
 
-export function ScheduleShell({ jobs, lang, role, navRole, pageMode = 'schedule', drivers = [], supportPool = [], leaves = [], holidays = [], events = [], awayTrips = [], myJobsSource, myJobsMode = 'mine', userId }: ScheduleShellProps) {
+export function ScheduleShell({ jobs, lang, role, navRole, pageMode = 'schedule', drivers = [], supportPool = [], leaves = [], holidays = [], events = [], awayTrips = [], myJobsSource, myJobsMode = 'mine', salesPeople, userId }: ScheduleShellProps) {
   // On a PC the open My Jobs panel takes the right edge; the page makes room.
   const [panelOpen, setPanelOpen] = useState(false)
   const today  = toISO(new Date())
@@ -718,7 +720,7 @@ export function ScheduleShell({ jobs, lang, role, navRole, pageMode = 'schedule'
       </div>
 
       {pageMode === 'schedule' && userId && myJobsSource && (
-        <MyJobsPanel jobs={myJobsSource} userId={userId} lang={lang} mode={myJobsMode}
+        <MyJobsPanel jobs={myJobsSource} userId={userId} lang={lang} mode={myJobsMode} salesPeople={salesPeople}
           onPickJob={pickJob} onOpenChange={setPanelOpen} />
       )}
 

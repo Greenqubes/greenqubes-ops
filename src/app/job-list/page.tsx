@@ -1,7 +1,7 @@
 import { Suspense } from 'react'
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
-import { getStageJobs } from '@/lib/supabase/queries/jobs'
+import { getStageJobs, getSalesPeople } from '@/lib/supabase/queries/jobs'
 import { getJobGroups } from '@/lib/supabase/queries/job-groups'
 import { StageListShell } from '@/features/stages/StageListShell'
 import { getEffectiveRole, getNavRole } from '@/lib/utils/role-override'
@@ -49,11 +49,12 @@ export default async function JobListPage() {
   // jobs rather than after them (final review, Nic 2026-11-13).
   const groupsP  = Promise.all([ongoingP, draftsP]).then(([o, d]) =>
     getJobGroups([...new Set([...o, ...(d ?? [])].map(j => j.group_id).filter((g): g is string => !!g))]))
-  const [allOngoing, drafts, scheduledJobs, groups] = await Promise.all([
+  const [allOngoing, drafts, scheduledJobs, groups, salesPeople] = await Promise.all([
     ongoingP,
     draftsP,
     hasDrafts || isDesigner ? getStageJobs(['scheduled']) : Promise.resolve(null),     // for the panel only
     groupsP,
+    effectiveRole === 'scheduler' ? getSalesPeople() : Promise.resolve(undefined),     // Unassigned tab headings
   ])
   // To arrange (2026-11-04): Ongoing jobs sales has marked ready live in their
   // own list, never in both.
@@ -65,7 +66,7 @@ export default async function JobListPage() {
     <Suspense>
       <StageListShell ongoing={ongoing} drafts={drafts} arrange={arrange} groups={groups} canCreate={hasDrafts}
         panelJobs={panelJobs} panelMode={isDesigner ? 'designer' : effectiveRole === 'scheduler' ? 'scheduler' : 'mine'} userId={profile.id}
-        isAdmin={profile.role === 'admin'}
+        isAdmin={profile.role === 'admin'} salesPeople={salesPeople}
         lang={(profile.lang as LangCode) ?? 'en'} role={effectiveRole} navRole={navRole} />
     </Suspense>
   )

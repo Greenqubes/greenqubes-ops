@@ -4,7 +4,7 @@
  * Exits 1 on any failure.
  */
 
-import { briefNudgeNeeded } from './design-brief-rules'
+import { briefNudgeNeeded, designerChoiceMade } from './design-brief-rules'
 
 let failures = 0
 
@@ -31,6 +31,11 @@ check('no designer → no ask', nudge([], [], ''), false)
 check('designer already on the job → no ask', nudge(['d1'], ['d1'], ''), false)
 check('a second designer added → ask', nudge(['d1', 'd2'], ['d1'], ''), true)
 check('removing a designer → no ask', nudge(['d1'], ['d1', 'd2'], ''), false)
+
+// Leaving Drafts needs a designer or None (Nic, 2026-12-04).
+check('nobody picked, None not tapped → blocked', designerChoiceMade(0, false), false)
+check('a designer picked → ok', designerChoiceMade(1, false), true)
+check('None tapped → ok', designerChoiceMade(0, true), true)
 
 if (failures) {
   console.error(`\n${failures} test(s) FAILED`)

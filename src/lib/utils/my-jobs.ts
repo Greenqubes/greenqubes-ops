@@ -57,3 +57,28 @@ export function myJobs<T extends MyJobInput>(
   out.draft.sort(byDate); out.ongoing.sort(byDate); out.arrange.sort(byDate); out.scheduled.sort(byDate)
   return out
 }
+
+/** The scheduler's "Unassigned" list (Nic, 2026-12-04): jobs on the schedule
+ *  with no confirmed driver yet — the 4pm "jobs still to arrange" rule — from
+ *  today on, under their sales person-in-charge. Every sales person gets a
+ *  heading even with nothing under it; a PIC who is not sales, or no PIC at
+ *  all (name null), is added after them only when they have a job. */
+export type SalesPerson = { id: string; name: string }
+export type UnassignedInput = {
+  status: string; date: string | null; date_end?: string | null
+  sales_poc_id: string | null; salesName?: string | null; hasDriver?: boolean
+}
+export function unassignedBySales<T extends UnassignedInput>(
+  jobs: T[], sales: SalesPerson[], todayISO: string,
+): Array<{ id: string | null; name: string | null; jobs: T[] }> {
+  const out: Array<{ id: string | null; name: string | null; jobs: T[] }> = sales.map(s => ({ ...s, jobs: [] }))
+  for (const job of jobs) {
+    const lastDay = job.date_end && job.date && job.date_end > job.date ? job.date_end : job.date
+    if (stageOf(job.status) !== 'scheduled' || job.hasDriver || !lastDay || lastDay < todayISO) continue
+    let group = out.find(g => g.id === job.sales_poc_id)
+    if (!group) out.push(group = { id: job.sales_poc_id, name: job.sales_poc_id ? job.salesName ?? null : null, jobs: [] })
+    group.jobs.push(job)
+  }
+  for (const g of out) g.jobs.sort(byDate)
+  return out
+}

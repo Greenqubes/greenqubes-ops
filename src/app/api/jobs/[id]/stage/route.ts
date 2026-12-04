@@ -5,6 +5,7 @@ import { getEffectiveRole } from '@/lib/utils/role-override'
 import { stageOf, STAGE_STATUS, type Stage } from '@/lib/utils/job-stage'
 import { canMoveStage, isStageMoveValid, missingForStage, postponeNotifyNow, stageWriteVia } from '@/lib/utils/job-stage-rules'
 import { arrangeClearPatch } from '@/lib/utils/arrange-rules'
+import { designerChoiceMade } from '@/lib/utils/design-brief-rules'
 import { recordCrewChange } from '@/lib/supabase/queries/notifications'
 import { sendTelegram } from '@/lib/telegram/bot'
 import { tplJobPostponed } from '@/lib/telegram/templates'
@@ -45,9 +46,10 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
     client_poc_phone: string | null; location: string
     job_coordinators: Array<{ user_id: string }>
     job_designers:    Array<{ user_id: string }>
+    no_designer:      boolean
   }
   const { data: job } = await supabase.from('jobs')
-    .select('id, status, date, scheduled_at, created_by, sales_poc_id, project_title, client, client_poc_name, client_poc_phone, location, job_coordinators(user_id), job_designers(user_id)')
+    .select('id, status, date, scheduled_at, created_by, sales_poc_id, project_title, client, client_poc_name, client_poc_phone, location, no_designer, job_coordinators(user_id), job_designers(user_id)')
     .eq('id', jobId).maybeSingle() as { data: JobRow | null; error: unknown }
   if (!job) return NextResponse.json({ error: 'Not found' }, { status: 404 })
 
@@ -64,6 +66,10 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
   if (to === 'ongoing') {
     const missing = missingForStage('ongoing', job)
     if (missing.length) return NextResponse.json({ error: 'missing_fields', fields: missing }, { status: 422 })
+    // Leaving Drafts needs a designer or None (Nic, 2026-12-04).
+    if (from === 'draft' && !designerChoiceMade(job.job_designers.length, job.no_designer)) {
+      return NextResponse.json({ error: 'designer_choice' }, { status: 422 })
+    }
   }
 
   const postponing = from === 'scheduled' && to === 'ongoing'

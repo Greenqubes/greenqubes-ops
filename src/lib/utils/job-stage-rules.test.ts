@@ -136,15 +136,14 @@ check('Draft → Ongoing stays on the session (RLS decides)', stageWriteVia('dra
 check('Scheduled → Ongoing stays on the session', stageWriteVia('scheduled', 'ongoing'), 'session')
 
 
-// #3: a New Job push inserts a Draft and /submit flips it, so designers must
-// be attached AFTER the push — on the Draft the route refuses them (409) and
-// the form never checked, silently dropping them.
-check('push: insert a Draft, designers after the push', newJobPlan('push_to_schedule', false),
-  { status: 'pending', crewAsSuggestion: false, designersAfterPush: true })
-check('save as Ongoing: office stage, crew as suggestions, designers now', newJobPlan('ongoing', false),
-  { status: 'awaiting_date', crewAsSuggestion: true, designersAfterPush: false })
-check('draft: private, role decides crew, designers now (form refuses them)', newJobPlan('draft', true),
-  { status: 'pending', crewAsSuggestion: true, designersAfterPush: false })
+// A New Job push inserts a Draft and /submit flips it. Designers go on right
+// after the insert in every mode (2026-12-04), so the plan no longer says when.
+check('push: insert a Draft', newJobPlan('push_to_schedule', false),
+  { status: 'pending', crewAsSuggestion: false })
+check('save as Ongoing: office stage, crew as suggestions', newJobPlan('ongoing', false),
+  { status: 'awaiting_date', crewAsSuggestion: true })
+check('draft: private, role decides crew', newJobPlan('draft', true),
+  { status: 'pending', crewAsSuggestion: true })
 
 console.log('schedulers push forward; only their own jobs back to Drafts (Nic, 2026-10-21):')
 // THE OLD RULES, kept first: only admin had Push to Schedule on the job page,

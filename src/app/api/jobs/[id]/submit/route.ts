@@ -8,6 +8,7 @@ import { sendTelegram } from '@/lib/telegram/bot'
 import { tplNewJobCreated } from '@/lib/telegram/templates'
 import { notifyDesignersAssigned } from '@/lib/telegram/notify-design-assigned'
 import { stageOf } from '@/lib/utils/job-stage'
+import { designerChoiceMade } from '@/lib/utils/design-brief-rules'
 import type { Role } from '@/lib/supabase/types'
 
 const APP_URL = process.env.NEXT_PUBLIC_APP_URL ?? 'https://greenqubes-ops.vercel.app'
@@ -53,10 +54,13 @@ export async function POST(
   // reopening is the Revert button's job (/revert-complete), which restores the
   // FCFS rank too. Without this guard the button reported success on a finished
   // job and Telegrammed every scheduler about a push that never happened.
-  type StatusRow = { status: string; date: string | null; arrange_state: string | null }
+  type StatusRow = {
+    status: string; date: string | null; arrange_state: string | null
+    no_designer: boolean; job_designers: Array<{ user_id: string }>
+  }
   const { data: current } = await supabase
     .from('jobs')
-    .select('status, date, arrange_state')
+    .select('status, date, arrange_state, no_designer, job_designers(user_id)')
     .eq('id', jobId)
     .maybeSingle() as { data: StatusRow | null; error: unknown }
   if (!current) return NextResponse.json({ error: 'Not found' }, { status: 404 })
@@ -68,6 +72,10 @@ export async function POST(
   // page hides the button; this catches a stale tab that does not.
   if (blocksPush(parseArrangeState(current.arrange_state))) {
     return NextResponse.json({ error: 'offer_with_client' }, { status: 409 })
+  }
+  // Leaving Drafts needs a designer or None (Nic, 2026-12-04).
+  if (stageOf(current.status) === 'draft' && !designerChoiceMade(current.job_designers.length, current.no_designer)) {
+    return NextResponse.json({ error: 'designer_choice' }, { status: 422 })
   }
   // A Ongoing job may have no date; the schedule needs one (spec 2026-10-09).
   // The DB check constraint would refuse it anyway — this gives a clear reason.

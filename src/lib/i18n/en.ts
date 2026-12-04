@@ -706,6 +706,11 @@ export const en = {
   myJobsEmpty: "No jobs of yours yet",
   saveChangesFirst: 'Save your changes first',
   designersNotSaved: 'The job saved, but the designers did not — add them on the job page',
+  designerNone: 'None',
+  designerNoneHint: 'No designer needed',
+  designerChoiceNeeded: 'Pick a designer, or None, before this job leaves Drafts',
+  myJobsTabUnassigned: 'Unassigned',
+  myJobsNoPic: 'No person-in-charge',
   // Away — courses & business trips (2026-10-09)
   awayLabel: 'Away',
   awayChip: 'Away',

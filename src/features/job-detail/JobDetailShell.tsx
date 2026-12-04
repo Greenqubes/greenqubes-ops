@@ -23,6 +23,7 @@ import { AttachmentBuckets } from './AttachmentBuckets'
 import { DesignRatingSlider } from './DesignRatingSlider'
 import { DesignBriefSection } from './DesignBriefSection'
 import { useBriefNudge } from './useBriefNudge'
+import { designerChoiceMade } from '@/lib/utils/design-brief-rules'
 import { JobFormLayout } from './JobFormLayout'
 import { CollapseCard } from './CollapseCard'
 import { useRequiredFields } from './useRequiredFields'
@@ -297,7 +298,9 @@ export function JobDetailShell({
   const [suggestedSubIds,         setSuggestedSubIds]        = useState<string[]>(initialSubSuggestedIds)
   const [selectedCoordinatorIds, setSelectedCoordinatorIds] = useState<string[]>(initialCoordinatorIds)
   const [selectedDesignerIds,    setSelectedDesignerIds]    = useState<string[]>(initialDesignerIds)
-  const [staleBanner,       setStaleBanner]       = useState(false)
+  // "None" tile (Nic, 2026-12-04): this job needs no designer (0074).
+  const [noDesigner,             setNoDesigner]             = useState(job.no_designer ?? false)
+  const [staleBanner,      setStaleBanner]       = useState(false)
   const [bucketsRefreshKey, setBucketsRefreshKey] = useState(0)
   const [tasksRefreshKey,   setTasksRefreshKey]   = useState(0)
   const suppressUntilRef = useRef(0)
@@ -649,7 +652,7 @@ export function JobDetailShell({
         const res = await fetch(`/api/jobs/${job.id}/designers`, {
           method:  'POST',
           headers: { 'Content-Type': 'application/json' },
-          body:    JSON.stringify({ userIds: selectedDesignerIds }),
+          body:    JSON.stringify({ userIds: selectedDesignerIds, none: noDesigner }),
         })
         if (!res.ok) throw new Error()
       }
@@ -1018,6 +1021,7 @@ export function JobDetailShell({
       showError(t(lang, 'requiredFieldsMissing'))
       return
     }
+    if (!designerChoiceOk()) return
     // Same due-date-conflict detection as onSubmit, before touching saving
     // state — this path shares saveDesignBriefFields (Task 14 addendum §1).
     const keepManualDue  = await resolveDueConflict(getValues().date)
@@ -1302,12 +1306,24 @@ export function JobDetailShell({
   }, [selectedCoordinatorIds, initialCoordinatorIds])
 
   const isDesignerDirty = useMemo(() => {
+    if (noDesigner !== (job.no_designer ?? false)) return true
     const a = new Set(selectedDesignerIds)
     const b = new Set(initialDesignerIds)
     if (a.size !== b.size) return true
     for (const id of a) if (!b.has(id)) return true
     return false
-  }, [selectedDesignerIds, initialDesignerIds])
+  }, [selectedDesignerIds, initialDesignerIds, noDesigner, job.no_designer])
+
+  // Leaving Drafts needs a designer or None (Nic, 2026-12-04). The server
+  // reads what is SAVED, so unsaved picks are sent to Save first.
+  const designerChoiceOk = (): boolean => {
+    if (stage !== 'draft') return true
+    if (isDesignerDirty) { showError(t(lang, 'saveChangesFirst')); return false }
+    if (designerChoiceMade(selectedDesignerIds.length, noDesigner)) return true
+    showError(t(lang, 'designerChoiceNeeded'))
+    requestAnimationFrame(() => briefCardRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' }))
+    return false
+  }
 
   const isBriefDirty =
     briefText  !== (job.design_brief ?? '') ||
@@ -1336,6 +1352,7 @@ export function JobDetailShell({
       showError(t(lang, 'requiredFieldsMissingOngoing'))
       return false
     }
+    if (to === 'ongoing' && !designerChoiceOk()) return false
     return true
   }
 
@@ -1422,6 +1439,7 @@ export function JobDetailShell({
     setSuggestedSubIds(job.job_assignees.filter(a => a.is_suggestion && a.is_sub_installer).map(a => a.user_id))
     setSelectedCoordinatorIds(initialCoordinatorIds)
     setSelectedDesignerIds(initialDesignerIds)
+    setNoDesigner(job.no_designer ?? false)
     setBriefText(job.design_brief ?? '')
     setDueDate(job.design_due_date ?? null)
     setDueDateBaseline(job.design_due_date ?? null)
@@ -1674,9 +1692,12 @@ export function JobDetailShell({
             files={job.files.filter(f => f.kind === 'design_brief')}
             designerOptions={designerOptions}
             selectedDesignerIds={selectedDesignerIds}
-            onToggleDesigner={id => setSelectedDesignerIds(prev =>
-              prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id],
-            )}
+            onToggleDesigner={id => {
+              setNoDesigner(false)
+              setSelectedDesignerIds(prev => prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id])
+            }}
+            noDesigner={noDesigner}
+            onToggleNoDesigner={() => { setNoDesigner(v => !v); setSelectedDesignerIds([]) }}
           />
         )}
         {/* ── Team card ───────────────────────────────────────────── */}

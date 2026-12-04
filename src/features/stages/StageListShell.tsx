@@ -19,7 +19,7 @@ import { postGroupChange } from './group-api'
 import { MyJobsPanel } from '@/features/schedule/MyJobsPanel'
 import { arrangeSeen } from '@/lib/utils/arrange-rules'
 import { bulkActionsFor, bulkFailReason, splitBulk, keepOnList, BULK_REASON_KEY, type BulkFailReason, type BulkOutcome } from '@/lib/utils/bulk-move'
-import type { MyJobsMode } from '@/lib/utils/my-jobs'
+import type { MyJobsMode, SalesPerson } from '@/lib/utils/my-jobs'
 import type { StageJob } from '@/lib/supabase/queries/jobs'
 import { canChangeGroups, countKey, filterWithGroups, foldGroups, openOnLoad, pickerGroups, suggestGroupName, tickAll, tickState, type GroupBody, type JobGroup } from '@/lib/utils/job-groups'
 import type { LangCode } from '@/lib/i18n'
@@ -54,7 +54,9 @@ function dayLabel(iso: string): string {
   return `${DAYS[d.getDay()]} ${d.getDate()} ${MONTHS[d.getMonth()]}`
 }
 
-export function StageListShell({ ongoing, drafts, arrange, groups, canCreate, panelJobs, panelMode, userId, isAdmin, lang, role, navRole }: {
+export function StageListShell({ ongoing, drafts, arrange, groups, canCreate, panelJobs, panelMode, salesPeople, userId, isAdmin, lang, role, navRole }: {
+  /** Headings of the scheduler's Unassigned tab in the panel. */
+  salesPeople?: SalesPerson[]
   ongoing:   StageJob[]
   drafts:    StageJob[] | null
   /** Ongoing jobs in To arrange (arrange_state set). */
@@ -440,7 +442,7 @@ export function StageListShell({ ongoing, drafts, arrange, groups, canCreate, pa
       {/* Tapping a Draft or Ongoing job switches the list here; a Scheduled
           one opens the Schedule page on its date (no onPickJob). */}
       {panelJobs && (
-        <MyJobsPanel jobs={panelJobs} userId={userId} lang={lang} mode={panelMode} onOpenChange={setPanelOpen} />
+        <MyJobsPanel jobs={panelJobs} userId={userId} lang={lang} mode={panelMode} salesPeople={salesPeople} onOpenChange={setPanelOpen} />
       )}
 
       {/* Nav drawer (CompanyBar) replaces this below lg — same as ScheduleShell */}
