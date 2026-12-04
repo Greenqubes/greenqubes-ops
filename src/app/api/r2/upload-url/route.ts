@@ -1,9 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { getUploadUrlForKind, validateContentType } from '@/lib/storage/r2'
+import { UPLOAD_KINDS } from '@/lib/storage/upload-rules'
 import type { FileKind } from '@/lib/supabase/types'
-
-const VALID_KINDS = new Set<FileKind>(['photo', 'completion', 'voice', 'do', 'attachment', 'production_instructions', 'design_brief'])
 
 export async function POST(req: NextRequest) {
   const supabase = await createClient()
@@ -24,7 +23,7 @@ export async function POST(req: NextRequest) {
       { status: 400 },
     )
   }
-  if (!VALID_KINDS.has(kind as FileKind)) {
+  if (!UPLOAD_KINDS.has(kind as FileKind)) {
     return NextResponse.json({ error: `Invalid kind: ${kind}` }, { status: 400 })
   }
   if (!validateContentType(kind as FileKind, contentType)) {

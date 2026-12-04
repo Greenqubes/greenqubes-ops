@@ -16,6 +16,11 @@ export const MAX_UPLOAD_BYTES = 5 * 1024 ** 3
 /** Above this a file goes up in pieces; at or under it, in one. */
 export const MULTIPART_THRESHOLD_BYTES = 50 * 1024 ** 2
 export const PART_BYTES = 10 * 1024 ** 2
+/** The most pieces one upload may have: 5 GB in 10 MB pieces. */
+export const MAX_PARTS = MAX_UPLOAD_BYTES / PART_BYTES
+
+/** The kinds a job-file upload may name (the upload routes check against it). */
+export const UPLOAD_KINDS = new Set<FileKind>(['photo', 'completion', 'voice', 'do', 'attachment', 'production_instructions', 'design_brief'])
 
 export function planParts(bytes: number): { multipart: boolean; partCount: number } {
   const multipart = bytes > MULTIPART_THRESHOLD_BYTES

@@ -1,4 +1,7 @@
-import { S3Client, PutObjectCommand, GetObjectCommand, CopyObjectCommand, DeleteObjectCommand, ListObjectsV2Command } from '@aws-sdk/client-s3'
+import {
+  S3Client, PutObjectCommand, GetObjectCommand, CopyObjectCommand, DeleteObjectCommand, ListObjectsV2Command,
+  CreateMultipartUploadCommand, UploadPartCommand, ListPartsCommand, CompleteMultipartUploadCommand, AbortMultipartUploadCommand,
+} from '@aws-sdk/client-s3'
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner'
 import { randomUUID } from 'crypto'
 import type { FileKind } from '@/lib/supabase/types'
@@ -39,6 +42,7 @@ export function generateKey(folder: string, kind: FileKind, originalName: string
 // (this file builds an S3 client at module load, which a test can't).
 // Re-exported here so existing callers keep importing from '@/lib/storage/r2'.
 export { isImageKind, validateContentType, checkUpload, MAX_UPLOAD_BYTES } from './upload-rules'
+import { MAX_UPLOAD_BYTES } from './upload-rules'
 import { newJobScratchPrefix } from './new-job-attachments'
 import { contentDisposition } from './content-disposition'
 
@@ -186,13 +190,17 @@ export async function getBugScreenshotUploadUrl(
  * (Nic, 2026-09-15). Lands in the person's own holding area; copied onto the
  * job when it is created, and swept by the cleanup cron if it never is.
  */
+export function generateNewJobKey(userId: string, filename: string): string {
+  const ext = filename.includes('.') ? filename.split('.').pop() : undefined
+  return `${newJobScratchPrefix(userId)}${randomUUID()}${ext ? `.${ext}` : ''}`
+}
+
 export async function getNewJobUploadUrl(
   userId: string,
   filename: string,
   contentType: string,
 ): Promise<{ url: string; key: string }> {
-  const ext = filename.includes('.') ? filename.split('.').pop() : undefined
-  const key = `${newJobScratchPrefix(userId)}${randomUUID()}${ext ? `.${ext}` : ''}`
+  const key = generateNewJobKey(userId, filename)
   const url = await getSignedUrl(
     r2,
     new PutObjectCommand({ Bucket: BUCKET, Key: key, ContentType: contentType }),
@@ -200,4 +208,60 @@ export async function getNewJobUploadUrl(
   )
   void logApiUsage({ service: 'r2', endpoint: 'put', estimated_cost: 0 })
   return { url, key }
+}
+
+// ── Chunked (multipart) upload: files over 50 MB go up in pieces (Nic, 2026-12-03) ──
+// The route that calls these decides who may; nothing here checks access.
+
+export class UploadTooLargeError extends Error {}
+
+export async function createMultipart(key: string, contentType: string): Promise<string> {
+  const res = await r2.send(new CreateMultipartUploadCommand({ Bucket: BUCKET, Key: key, ContentType: contentType }))
+  if (!res.UploadId) throw new Error('storage gave no upload id')
+  void logApiUsage({ service: 'r2', endpoint: 'multipart-create', estimated_cost: 0 })
+  return res.UploadId
+}
+
+// One link per piece, asked for just before it is sent, so a slow upload
+// never meets an expired link.
+export async function signPart(key: string, uploadId: string, partNumber: number): Promise<string> {
+  return getSignedUrl(
+    r2,
+    new UploadPartCommand({ Bucket: BUCKET, Key: key, UploadId: uploadId, PartNumber: partNumber }),
+    { expiresIn: 3600 },
+  )
+}
+
+// Joins the pieces. The pieces are read back from storage here (ListParts),
+// so the browser never has to read an ETag, and their REAL sizes are added up:
+// the size the browser declared at the start is not trusted. Over the limit,
+// the upload is discarded and nothing is stored.
+export async function completeMultipart(key: string, uploadId: string): Promise<{ bytes: number }> {
+  const parts: { ETag: string; PartNumber: number }[] = []
+  let bytes = 0
+  let marker: string | undefined
+  do {
+    const res = await r2.send(new ListPartsCommand({ Bucket: BUCKET, Key: key, UploadId: uploadId, PartNumberMarker: marker }))
+    for (const p of res.Parts ?? []) {
+      if (!p.ETag || !p.PartNumber) continue
+      parts.push({ ETag: p.ETag, PartNumber: p.PartNumber })
+      bytes += p.Size ?? 0
+    }
+    marker = res.IsTruncated ? res.NextPartNumberMarker : undefined
+  } while (marker)
+  if (parts.length === 0) throw new Error('no pieces were uploaded')
+  if (bytes > MAX_UPLOAD_BYTES) {
+    await abortMultipart(key, uploadId)
+    throw new UploadTooLargeError('File too large — the limit is 5 GB.')
+  }
+  await r2.send(new CompleteMultipartUploadCommand({
+    Bucket: BUCKET, Key: key, UploadId: uploadId, MultipartUpload: { Parts: parts },
+  }))
+  void logApiUsage({ service: 'r2', endpoint: 'multipart-complete', estimated_cost: 0 })
+  return { bytes }
+}
+
+export async function abortMultipart(key: string, uploadId: string): Promise<void> {
+  await r2.send(new AbortMultipartUploadCommand({ Bucket: BUCKET, Key: key, UploadId: uploadId }))
+  void logApiUsage({ service: 'r2', endpoint: 'multipart-abort', estimated_cost: 0 })
 }
