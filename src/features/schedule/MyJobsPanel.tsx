@@ -190,20 +190,20 @@ export function MyJobsPanel({ jobs, userId, lang, mode = 'mine', salesPeople, on
   const row = (j: StageJob, group: Group) => (
     <li key={`${group}-${j.id}`}>
       <button type="button" onClick={() => pick(j, group)}
-        className="w-full text-left px-2 py-2 hover:bg-paper rounded-lg">
+        className="w-full text-left px-2 py-3 lg:py-2 hover:bg-paper rounded-lg">
         {/* Date · client on one line, so the address and description
             lines below cost only one extra line (Nic's pick A, 2026-11-10). */}
-        <span className="block text-[11px] text-ink2 truncate">{panelRowHead(label(j.date, t(lang, 'dateTbc')), j)}</span>
+        <span className="block text-sm lg:text-[11px] text-ink2 truncate">{panelRowHead(label(j.date, t(lang, 'dateTbc')), j)}</span>
         {/* Long titles wrap to two lines, then "…" (Nic, 2026-10-26). */}
-        <span className="line-clamp-2 text-sm font-medium text-ink">{j.project_title || j.client || 'Untitled job'}</span>
+        <span className="line-clamp-2 text-lg lg:text-sm font-medium text-ink">{j.project_title || j.client || 'Untitled job'}</span>
         {oneLine(j.location) && (
-          <span className="mt-0.5 flex items-center gap-1 text-xs text-ink2" title={j.location}>
+          <span className="mt-0.5 flex items-center gap-1 text-sm lg:text-xs text-ink2" title={j.location}>
             <MapPin size={11} className="shrink-0" aria-hidden />
             <span className="truncate">{oneLine(j.location)}</span>
           </span>
         )}
         {oneLine(j.description) && (
-          <span className="flex items-center gap-1 text-xs text-muted" title={j.description ?? undefined}>
+          <span className="flex items-center gap-1 text-sm lg:text-xs text-muted" title={j.description ?? undefined}>
             <AlignLeft size={11} className="shrink-0" aria-hidden />
             <span className="truncate">{oneLine(j.description)}</span>
           </span>
@@ -223,9 +223,9 @@ export function MyJobsPanel({ jobs, userId, lang, mode = 'mine', salesPeople, on
           <button type="button" disabled={searching} aria-expanded={isOpen}
             aria-label={`${name} — ${t(lang, isOpen ? 'myJobsFold' : 'myJobsUnfold')}`}
             onClick={() => setFoldedPeople(prev => prev.includes(key) ? prev.filter(k => k !== key) : [...prev, key])}
-            className="flex w-full items-center gap-2 px-3 pt-3 pb-2 text-left text-[13px] font-bold text-ink disabled:cursor-default">
+            className="flex w-full items-center gap-2 px-3 pt-3 pb-2 text-left text-base lg:text-[13px] font-bold text-ink disabled:cursor-default">
             <span className="truncate">{name}</span>
-            <span className="rounded-full border border-line bg-bg px-2 py-[1px] text-[11px] font-semibold text-ink2">{g.jobs.length}</span>
+            <span className="rounded-full border border-line bg-bg px-2 py-[1px] text-xs lg:text-[11px] font-semibold text-ink2">{g.jobs.length}</span>
             <ChevronDown size={14} className={cn('shrink-0 text-ink2 transition-transform', !isOpen && '-rotate-90')} />
           </button>
         </h3>
@@ -245,9 +245,9 @@ export function MyJobsPanel({ jobs, userId, lang, mode = 'mine', salesPeople, on
         <h3>
           <button type="button" onClick={() => toggleFold(group)} disabled={searching}
             aria-expanded={isOpen} aria-label={`${title} — ${t(lang, isOpen ? 'myJobsFold' : 'myJobsUnfold')}`}
-            className="flex w-full items-center gap-2 px-3 pt-3 pb-2 text-left text-[13px] font-bold uppercase tracking-wide text-ink disabled:cursor-default">
+            className="flex w-full items-center gap-2 px-3 pt-3 pb-2 text-left text-base lg:text-[13px] font-bold uppercase tracking-wide text-ink disabled:cursor-default">
             {title}
-            <span className="rounded-full border border-line bg-paper px-2 py-[1px] text-[11px] font-semibold text-ink2">{list.length}</span>
+            <span className="rounded-full border border-line bg-paper px-2 py-[1px] text-xs lg:text-[11px] font-semibold text-ink2">{list.length}</span>
             <ChevronDown size={14} className={cn('text-ink2 transition-transform', !isOpen && '-rotate-90')} />
           </button>
         </h3>
@@ -288,10 +288,10 @@ export function MyJobsPanel({ jobs, userId, lang, mode = 'mine', salesPeople, on
               crampy"), so it gets a ✕ of its own. */}
           <div className="px-3 py-3 border-b border-line">
             <div className="flex items-center justify-between">
-              <h2 className="font-display text-sm font-semibold text-ink">{t(lang, 'myJobsTitle')}</h2>
+              <h2 className="font-display text-xl lg:text-sm font-semibold text-ink">{t(lang, 'myJobsTitle')}</h2>
               <button type="button" onClick={() => toggle(false)} aria-label={t(lang, 'myJobsHide')}
                 className="lg:hidden -m-2 p-2 text-ink2 hover:text-ink">
-                <X size={18} />
+                <X size={24} />
               </button>
             </div>
             <div className="relative mt-2">
@@ -299,7 +299,7 @@ export function MyJobsPanel({ jobs, userId, lang, mode = 'mine', salesPeople, on
               <input type="search" value={query} onChange={e => setQuery(e.target.value)}
                 onKeyDown={e => { if (e.key === 'Escape') setQuery('') }}
                 placeholder={t(lang, 'myJobsSearch')} aria-label={t(lang, 'myJobsSearch')}
-                className="w-full rounded-lg border border-line bg-bg py-1.5 pl-8 pr-7 text-sm text-ink placeholder:text-muted focus:border-terracotta focus:outline-none [&::-webkit-search-cancel-button]:hidden" />
+                className="w-full rounded-lg border border-line bg-bg py-2.5 lg:py-1.5 pl-8 pr-7 text-base lg:text-sm text-ink placeholder:text-muted focus:border-terracotta focus:outline-none [&::-webkit-search-cancel-button]:hidden" />
               {query && (
                 <button type="button" onClick={() => setQuery('')} aria-label={t(lang, 'myJobsClearSearch')}
                   className="absolute right-1.5 top-1/2 -translate-y-1/2 p-1 text-muted hover:text-ink">
@@ -319,11 +319,11 @@ export function MyJobsPanel({ jobs, userId, lang, mode = 'mine', salesPeople, on
                   className={cn(
                     // flex-auto: three tabs share 264px on a PC — each takes what its
                     // label needs and "Not scheduled" wraps, so none is clipped.
-                    'flex-auto flex items-center justify-center gap-1 rounded-lg px-1.5 py-1.5 text-[11px] leading-tight font-semibold transition-colors',
+                    'flex-auto flex items-center justify-center gap-1 rounded-lg px-1.5 py-2.5 lg:py-1.5 text-sm lg:text-[11px] leading-tight font-semibold transition-colors',
                     schedTab === tab ? 'bg-ink text-paper' : 'border border-line text-ink2 hover:bg-bg',
                   )}>
                   {label}
-                  <span className={cn('rounded-full px-1.5 text-[10px]', schedTab === tab ? 'bg-paper text-ink' : 'bg-bg')}>{n}</span>
+                  <span className={cn('rounded-full px-1.5 text-xs lg:text-[10px]', schedTab === tab ? 'bg-paper text-ink' : 'bg-bg')}>{n}</span>
                 </button>
               ))}
             </div>
