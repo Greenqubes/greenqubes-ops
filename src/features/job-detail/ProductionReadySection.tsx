@@ -18,7 +18,7 @@ import type { FormValues } from './JobDetailShell'
 import type { Role } from '@/lib/supabase/types'
 import { showSignedDoSection } from '@/lib/utils/completion-rules'
 import { useUnsavedWork } from '@/features/app-version/unsaved-work'
-import { checkUpload, bytesToMb } from '@/lib/storage/upload-rules'
+import { checkUpload } from '@/lib/storage/upload-rules'
 import { canDeleteJobFile, canFixAfterCompletion } from '@/lib/storage/job-file-permissions'
 import { ScanModal, type ScanSource } from '@/features/scan/ScanModal'
 import { uploadJobFile } from './upload-job-file'
@@ -126,12 +126,12 @@ function UploadSection({ label, kind, files, canUpload, jobId, userId, lang, acc
     e.target.value = ''
 
     // Check every file BEFORE uploading anything — nobody should sit through
-    // a 100MB transfer on site only to be told the type was wrong.
+    // a long transfer on site only to be told the type was wrong.
     for (const file of selected) {
       const verdict = checkUpload(kind, file.type || 'application/octet-stream', file.size)
       if (!verdict.ok) {
         showError(verdict.reason === 'size'
-          ? t(lang, 'uploadTooLarge').replace('{mb}', String(bytesToMb(verdict.limitBytes)))
+          ? t(lang, 'uploadTooLarge').replace('{gb}', String(verdict.limitBytes / 1024 ** 3))
           : t(lang, 'uploadTypeRejected'))
         return
       }

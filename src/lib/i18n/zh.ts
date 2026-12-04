@@ -200,7 +200,7 @@ export const zh: Partial<Translations> = {
   downloadFile: '下载',
   uploading: '上传中…',
   uploadTypeRejected: '此处无法上传该文件类型。',
-  uploadTooLarge: '视频必须小于 {mb}MB，请上传较短的片段。',
+  uploadTooLarge: '文件太大 — 上限为 {gb} GB。',
   uploadFailed: '上传失败 — {reason}',
   downloadFailed: '下载失败 — {reason}',
   fileDeleted: '文件已删除。',

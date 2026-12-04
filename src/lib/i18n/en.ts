@@ -312,7 +312,7 @@ export const en = {
   downloadFile: 'Download',
   uploading: 'Uploading…',
   uploadTypeRejected: 'That file type cannot be attached here.',
-  uploadTooLarge: 'Videos must be under {mb}MB. Try a shorter clip.',
+  uploadTooLarge: 'File too large — the limit is {gb} GB.',
   uploadFailed: 'Upload failed — {reason}',
   downloadFailed: 'Download failed — {reason}',
   fileDeleted: 'File deleted.',

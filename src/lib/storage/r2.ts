@@ -38,7 +38,7 @@ export function generateKey(folder: string, kind: FileKind, originalName: string
 // The upload gate lives in ./upload-rules — pure, and tested standalone
 // (this file builds an S3 client at module load, which a test can't).
 // Re-exported here so existing callers keep importing from '@/lib/storage/r2'.
-export { isImageKind, validateContentType, checkUpload, MAX_VIDEO_BYTES } from './upload-rules'
+export { isImageKind, validateContentType, checkUpload, MAX_UPLOAD_BYTES } from './upload-rules'
 import { newJobScratchPrefix } from './new-job-attachments'
 import { contentDisposition } from './content-disposition'
 

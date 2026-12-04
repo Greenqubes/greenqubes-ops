@@ -10,10 +10,17 @@
 
 import type { FileKind } from '@/lib/supabase/types'
 
-/** Completion clips are walkthroughs of finished work, not films — and they
- *  are uploaded from site on mobile data. 100MB is roughly 90 seconds at a
- *  phone's normal quality (Nic's call, 2026-09-14). */
-export const MAX_VIDEO_BYTES = 100 * 1024 * 1024
+/** 5 GB per file, every type (Nic, 2026-12-03). Was 100MB and video only;
+ *  the limit moved when files over 50 MB began uploading in retried pieces. */
+export const MAX_UPLOAD_BYTES = 5 * 1024 ** 3
+/** Above this a file goes up in pieces; at or under it, in one. */
+export const MULTIPART_THRESHOLD_BYTES = 50 * 1024 ** 2
+export const PART_BYTES = 10 * 1024 ** 2
+
+export function planParts(bytes: number): { multipart: boolean; partCount: number } {
+  const multipart = bytes > MULTIPART_THRESHOLD_BYTES
+  return { multipart, partCount: multipart ? Math.ceil(bytes / PART_BYTES) : 1 }
+}
 
 /** Kinds that hold a picture of the work. `completion` also takes video. */
 export function isImageKind(kind: FileKind): boolean {
@@ -45,13 +52,8 @@ export type UploadCheck =
  */
 export function checkUpload(kind: FileKind, contentType: string, bytes?: number): UploadCheck {
   if (!validateContentType(kind, contentType)) return { ok: false, reason: 'type' }
-  if (isVideoType(contentType) && bytes !== undefined && bytes > MAX_VIDEO_BYTES) {
-    return { ok: false, reason: 'size', limitBytes: MAX_VIDEO_BYTES }
+  if (bytes !== undefined && bytes > MAX_UPLOAD_BYTES) {
+    return { ok: false, reason: 'size', limitBytes: MAX_UPLOAD_BYTES }
   }
   return { ok: true }
-}
-
-/** Human-readable megabytes for an error message — 100MB, not 104857600. */
-export function bytesToMb(bytes: number): number {
-  return Math.round(bytes / (1024 * 1024))
 }

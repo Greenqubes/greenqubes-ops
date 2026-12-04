@@ -13,8 +13,9 @@ import {
   validateContentType,
   checkUpload,
   isVideoType,
-  bytesToMb,
-  MAX_VIDEO_BYTES,
+  planParts,
+  MAX_UPLOAD_BYTES,
+  MULTIPART_THRESHOLD_BYTES,
 } from './upload-rules'
 import type { FileKind } from '@/lib/supabase/types'
 
@@ -65,19 +66,22 @@ console.log('\nupload-rules')
   check('do already took anything', validateContentType('do', 'video/mp4'), true)
 }
 
-// ── 3. The 100MB video cap ──
+// ── 3. The size cap: 5 GB, every type (Nic, 2026-12-03 — was 100MB, video only) ──
 {
-  check('90s clip passes',      checkUpload('completion', 'video/mp4', 80 * MB), { ok: true })
-  check('exactly at the limit passes',
-    checkUpload('completion', 'video/mp4', MAX_VIDEO_BYTES), { ok: true })
-  check('one byte over is refused',
-    checkUpload('completion', 'video/mp4', MAX_VIDEO_BYTES + 1),
-    { ok: false, reason: 'size', limitBytes: MAX_VIDEO_BYTES })
-  check('the cap is 100MB', bytesToMb(MAX_VIDEO_BYTES), 100)
+  check('a video over the old 100MB limit passes',
+    checkUpload('completion', 'video/mp4', 100 * MB + 1), { ok: true })
+  check('heavy artwork exactly at 5 GB passes',
+    checkUpload('attachment', 'application/postscript', MAX_UPLOAD_BYTES), { ok: true })
+  check('one byte over 5 GB is refused, whatever the type',
+    checkUpload('attachment', 'application/postscript', MAX_UPLOAD_BYTES + 1),
+    { ok: false, reason: 'size', limitBytes: MAX_UPLOAD_BYTES })
+  check('the cap is 5 GB', MAX_UPLOAD_BYTES, 5 * 1024 * MB)
 
-  // The cap is for video. A large still is not what this rule is about.
-  check('a large image is not size-capped',
-    checkUpload('completion', 'image/jpeg', 300 * MB), { ok: true })
+  // Chunking: up to 50 MB goes in one piece; above that, 10 MB pieces.
+  check('an empty file is one piece', planParts(0), { multipart: false, partCount: 1 })
+  check('exactly 50 MB is one piece', planParts(MULTIPART_THRESHOLD_BYTES).multipart, false)
+  check('50 MB + 1 byte is 6 pieces', planParts(MULTIPART_THRESHOLD_BYTES + 1), { multipart: true, partCount: 6 })
+  check('5 GB is 512 pieces', planParts(MAX_UPLOAD_BYTES).partCount, 512)
 
   // Server-side, size is unknown until the object lands — must not guess.
   check('no size given → type checked only',
