@@ -175,15 +175,15 @@ export function stageWriteVia(from: Stage, to: Stage): 'session' | 'service' {
 }
 
 /** How the New Job form saves each button. A push inserts a Draft that
- *  /submit flips, so designers are attached AFTER it — attached to the
- *  Draft they would be told by nobody (designersToldNow). */
+ *  /submit flips. Designers (or None) go on right after the insert in every
+ *  mode: /submit refuses a Draft with no designer choice, and tells the
+ *  designers itself when the job leaves Drafts (2026-12-04). */
 export function newJobPlan(
   mode: 'draft' | 'ongoing' | 'push_to_schedule',
   roleSuggests: boolean,
-): { status: 'pending' | 'awaiting_date'; crewAsSuggestion: boolean; designersAfterPush: boolean } {
+): { status: 'pending' | 'awaiting_date'; crewAsSuggestion: boolean } {
   return {
-    status:             mode === 'ongoing' ? 'awaiting_date' : 'pending',
-    crewAsSuggestion:   roleSuggests || mode === 'ongoing',
-    designersAfterPush: mode === 'push_to_schedule',
+    status:           mode === 'ongoing' ? 'awaiting_date' : 'pending',
+    crewAsSuggestion: roleSuggests || mode === 'ongoing',
   }
 }

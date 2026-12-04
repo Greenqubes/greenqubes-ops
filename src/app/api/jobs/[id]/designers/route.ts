@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse, after } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
+import { createServiceClient } from '@/lib/supabase/service'
 import { getEffectiveRole } from '@/lib/utils/role-override'
 import { setJobDesigners } from '@/lib/supabase/queries/designers'
 import { callerCanSeeJob } from '@/lib/supabase/queries/job-visibility'
@@ -46,9 +47,17 @@ export async function POST(
     return NextResponse.json({ error: 'Not found' }, { status: 404 })
   }
 
-  const { userIds } = await req.json().catch(() => ({})) as { userIds?: string[] }
+  const { userIds, none } = await req.json().catch(() => ({})) as { userIds?: string[]; none?: boolean }
   if (!Array.isArray(userIds)) {
     return NextResponse.json({ error: 'userIds required' }, { status: 400 })
+  }
+
+  // "None" (0074): this job needs no designer. Never true alongside a
+  // designer. Older callers send no flag and leave it as it was.
+  if (typeof none === 'boolean') {
+    const { error } = await createServiceClient().from('jobs')
+      .update({ no_designer: none && userIds.length === 0 } as never).eq('id', jobId)
+    if (error) return NextResponse.json({ error: 'not_saved' }, { status: 500 })
   }
 
   const { added } = await setJobDesigners(jobId, userIds)

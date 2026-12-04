@@ -188,6 +188,8 @@ export type JobDetail = {
   design_brief:            string | null
   design_due_date:         string | null
   design_due_manual:       boolean
+  /** "None" on the Designers row: this job needs no designer (0074). */
+  no_designer:             boolean
   // Design-completed flow (Task 8) — the shell needs only the timestamp to
   // gate the completion pill / scheduler tick / reopen button; the rating
   // fields belong to Task 11's Flagged strip, not here.
@@ -251,7 +253,7 @@ export async function getJobById(id: string): Promise<JobDetail | null> {
       sales_poc_id, production_ready, do_issued, punctuality,
       production_instructions, notes, approved_by, approved_at,
       completed_at, completion_override,
-      design_brief, design_due_date, design_due_manual, design_completed_at,
+      design_brief, design_due_date, design_due_manual, design_completed_at, no_designer,
       created_at, updated_at, created_by, arrange_state, arrangement,
       job_assignees ( user_id, is_suggestion, suggested_by, is_sub_installer, users ( id, name, phone ) ),
       job_financials ( quote_amount, supplier_cost, margin_notes ),
@@ -541,6 +543,16 @@ export type StageJob = {
   salesName:      string | null
   /** Jobs tab groups (0072) — null when not grouped. */
   group_id:       string | null
+  /** A confirmed driver is on it — the scheduler's Unassigned tab (2026-12-04). */
+  hasDriver:      boolean
+}
+
+/** Sales people, by name — the headings of the scheduler's Unassigned tab. */
+export async function getSalesPeople(): Promise<Array<{ id: string; name: string }>> {
+  const supabase = await createClient()
+  const { data } = await supabase.from('users').select('id, name')
+    .eq('role', 'sales').is('deleted_at', null).order('name') as { data: Array<{ id: string; name: string }> | null }
+  return data ?? []
 }
 
 // The date may be null here, which is why this is its own type rather than
@@ -549,14 +561,15 @@ export type StageJob = {
 // users onto jobs in a PostgREST select (standing rule, broke twice).
 export async function getStageJobs(statuses: JobStatus[]): Promise<StageJob[]> {
   const supabase = await createClient()
-  type Row = Omit<StageJob, 'coordinatorIds' | 'designerIds' | 'designerNames' | 'arrange_state' | 'arrangement' | 'salesName'> & {
+  type Row = Omit<StageJob, 'coordinatorIds' | 'designerIds' | 'designerNames' | 'arrange_state' | 'arrangement' | 'salesName' | 'hasDriver'> & {
     arrange_state:    unknown
     arrangement:      unknown
     job_coordinators: Array<{ user_id: string }>
     job_designers:    Array<{ user_id: string }>
+    job_assignees:    Array<{ is_suggestion: boolean; is_sub_installer: boolean }>
   }
   const { data, error } = await supabase.from('jobs')
-    .select('id, status, date, date_end, project_title, client, client_poc_name, location, description, created_by, sales_poc_id, created_at, arrange_state, arrangement, group_id, job_coordinators(user_id), job_designers(user_id)')
+    .select('id, status, date, date_end, project_title, client, client_poc_name, location, description, created_by, sales_poc_id, created_at, arrange_state, arrangement, group_id, job_coordinators(user_id), job_designers(user_id), job_assignees(is_suggestion, is_sub_installer)')
     .in('status', statuses) // raw status — see job-stage.ts
     .order('created_at', { ascending: false })
   if (error) throw error
@@ -571,8 +584,10 @@ export async function getStageJobs(statuses: JobStatus[]): Promise<StageJob[]> {
       { data: Array<{ id: string; name: string }> | null }
     for (const u of us ?? []) names.set(u.id, u.name)
   }
-  return rows.map(({ job_coordinators, job_designers, arrange_state, arrangement, ...r }) => ({
+  return rows.map(({ job_coordinators, job_designers, job_assignees, arrange_state, arrangement, ...r }) => ({
     ...r,
+    // Same rule as the 4pm check: support crew or a suggestion is not a driver.
+    hasDriver:      job_assignees.some(a => !a.is_suggestion && !a.is_sub_installer),
     coordinatorIds: job_coordinators.map(c => c.user_id),
     designerIds:    job_designers.map(d => d.user_id),
     designerNames:  job_designers.map(d => names.get(d.user_id)).filter((n): n is string => !!n),

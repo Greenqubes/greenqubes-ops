@@ -6,9 +6,10 @@ import { AlignLeft, ChevronDown, ChevronLeft, ChevronRight, MapPin, Search, X } 
 import { cn } from '@/lib/utils/cn'
 import { oneLine, panelRowHead } from '@/lib/utils/panel-row'
 import { t, type LangCode } from '@/lib/i18n'
-import { myJobs, type MyJobsMode } from '@/lib/utils/my-jobs'
-import { parseFolded, searchMyJobs, sectionOpen, type MyJobsGroup } from '@/lib/utils/my-jobs-search'
+import { myJobs, unassignedBySales, type MyJobsMode, type SalesPerson } from '@/lib/utils/my-jobs'
+import { matchesJobSearch, parseFolded, searchMyJobs, sectionOpen, type MyJobsGroup } from '@/lib/utils/my-jobs-search'
 import { scheduleJumpHref } from './job-jump'
+import { toISO } from './utils'
 import { desktopPanelBox, measuredEdge } from './my-jobs-panel-box'
 import { jobListHref } from '@/features/stages/stage-view'
 import type { StageJob } from '@/lib/supabase/queries/jobs'
@@ -27,7 +28,7 @@ const KEY = 'gq-my-jobs-open'
 const TAB_KEY = 'gq-my-jobs-tab'
 // Sections folded shut on this device (Nic's screenshot, 2026-10-26).
 const FOLD_KEY = 'gq-my-jobs-folded'
-type SchedTab = 'mine' | 'unscheduled'
+type SchedTab = 'mine' | 'unscheduled' | 'unassigned'
 const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']
 const DAYS   = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat']
 function label(iso: string | null, tbc: string): string {
@@ -49,8 +50,10 @@ const TINT: Record<Group, string> = {
   scheduled: 'bg-terracotta-soft',
 }
 
-export function MyJobsPanel({ jobs, userId, lang, mode = 'mine', onPickJob, onOpenChange }: {
+export function MyJobsPanel({ jobs, userId, lang, mode = 'mine', salesPeople, onPickJob, onOpenChange }: {
   jobs:          StageJob[]
+  /** Scheduler only: the headings of the Unassigned tab (Nic, 2026-12-04). */
+  salesPeople?:  SalesPerson[]
   userId:        string
   lang:          LangCode
   /** Jump the schedule to this job's date, then scroll to and blink it. */
@@ -129,7 +132,7 @@ export function MyJobsPanel({ jobs, userId, lang, mode = 'mine', onPickJob, onOp
     if (!isScheduler) return
     let saved: string | null = null
     try { saved = localStorage.getItem(TAB_KEY) } catch { /* private window */ }
-    if (saved === 'mine' || saved === 'unscheduled') setSchedTab(saved)
+    if (saved === 'mine' || saved === 'unscheduled' || saved === 'unassigned') setSchedTab(saved)
   }, [isScheduler])
   const chooseTab = (tab: SchedTab) => {
     setSchedTab(tab)
@@ -155,6 +158,19 @@ export function MyJobsPanel({ jobs, userId, lang, mode = 'mine', onPickJob, onOp
   const mineGroups  = useMemo(() => searchMyJobs(myJobs(jobs, userId, isScheduler ? 'mine' : mode), query), [jobs, userId, mode, isScheduler, query])
   const officeGroups = useMemo(() => isScheduler ? searchMyJobs(myJobs(jobs, userId, 'scheduler'), query) : null, [jobs, userId, isScheduler, query])
   const groups = !isScheduler || schedTab === 'mine' || !officeGroups ? mineGroups : officeGroups
+  // Unassigned (Nic, 2026-12-04): scheduled jobs with no confirmed driver,
+  // under each sales person. Today's date is read here, never on the server:
+  // the panel only renders once opened, after mount (#418).
+  const unassigned = useMemo(
+    () => isScheduler && salesPeople
+      ? unassignedBySales(jobs.filter(j => matchesJobSearch(j, query)), salesPeople, toISO(new Date()))
+      : null,
+    [jobs, salesPeople, isScheduler, query],
+  )
+  const unassignedCount = unassigned?.reduce((n, g) => n + g.jobs.length, 0) ?? 0
+  const showUnassigned = schedTab === 'unassigned' && !!unassigned
+  // People folded shut in the Unassigned tab — this visit only.
+  const [foldedPeople, setFoldedPeople] = useState<string[]>([])
   // While searching, the tab counts are the matches, so a job in the other
   // list is still findable.
   const count = (g: typeof groups) => g.draft.length + g.ongoing.length + g.arrange.length + g.scheduled.length
@@ -171,6 +187,53 @@ export function MyJobsPanel({ jobs, userId, lang, mode = 'mine', onPickJob, onOp
     router.push(jobListHref(group === 'draft' ? 'drafts' : group === 'arrange' ? 'arrange' : 'ongoing', j.id))
   }
 
+  const row = (j: StageJob, group: Group) => (
+    <li key={`${group}-${j.id}`}>
+      <button type="button" onClick={() => pick(j, group)}
+        className="w-full text-left px-2 py-3 lg:py-2 hover:bg-paper rounded-lg">
+        {/* Date · client on one line, so the address and description
+            lines below cost only one extra line (Nic's pick A, 2026-11-10). */}
+        <span className="block text-sm lg:text-[11px] text-ink2 truncate">{panelRowHead(label(j.date, t(lang, 'dateTbc')), j)}</span>
+        {/* Long titles wrap to two lines, then "…" (Nic, 2026-10-26). */}
+        <span className="line-clamp-2 text-lg lg:text-sm font-medium text-ink">{j.project_title || j.client || 'Untitled job'}</span>
+        {oneLine(j.location) && (
+          <span className="mt-0.5 flex items-center gap-1 text-sm lg:text-xs text-ink2" title={j.location}>
+            <MapPin size={11} className="shrink-0" aria-hidden />
+            <span className="truncate">{oneLine(j.location)}</span>
+          </span>
+        )}
+        {oneLine(j.description) && (
+          <span className="flex items-center gap-1 text-sm lg:text-xs text-muted" title={j.description ?? undefined}>
+            <AlignLeft size={11} className="shrink-0" aria-hidden />
+            <span className="truncate">{oneLine(j.description)}</span>
+          </span>
+        )}
+      </button>
+    </li>
+  )
+
+  // One fold-down heading per sales person, shown even with nothing under it.
+  const person = (g: { id: string | null; name: string | null; jobs: StageJob[] }) => {
+    const key = g.id ?? ''
+    const isOpen = sectionOpen(foldedPeople.includes(key), searching)
+    const name = g.name ?? t(lang, 'myJobsNoPic')
+    return (
+      <div key={key} className="border-b border-line">
+        <h3>
+          <button type="button" disabled={searching} aria-expanded={isOpen}
+            aria-label={`${name} — ${t(lang, isOpen ? 'myJobsFold' : 'myJobsUnfold')}`}
+            onClick={() => setFoldedPeople(prev => prev.includes(key) ? prev.filter(k => k !== key) : [...prev, key])}
+            className="flex w-full items-center gap-2 px-3 pt-3 pb-2 text-left text-base lg:text-[13px] font-bold text-ink disabled:cursor-default">
+            <span className="truncate">{name}</span>
+            <span className="rounded-full border border-line bg-bg px-2 py-[1px] text-xs lg:text-[11px] font-semibold text-ink2">{g.jobs.length}</span>
+            <ChevronDown size={14} className={cn('shrink-0 text-ink2 transition-transform', !isOpen && '-rotate-90')} />
+          </button>
+        </h3>
+        {isOpen && g.jobs.length > 0 && <ul className="px-1 pb-2">{g.jobs.map(j => row(j, 'scheduled'))}</ul>}
+      </div>
+    )
+  }
+
   const section = (title: string, list: StageJob[], group: Group) => {
     if (list.length === 0) return null
     // A folded section opens while searching — a match must never hide inside it.
@@ -182,38 +245,15 @@ export function MyJobsPanel({ jobs, userId, lang, mode = 'mine', onPickJob, onOp
         <h3>
           <button type="button" onClick={() => toggleFold(group)} disabled={searching}
             aria-expanded={isOpen} aria-label={`${title} — ${t(lang, isOpen ? 'myJobsFold' : 'myJobsUnfold')}`}
-            className="flex w-full items-center gap-2 px-3 pt-3 pb-2 text-left text-[13px] font-bold uppercase tracking-wide text-ink disabled:cursor-default">
+            className="flex w-full items-center gap-2 px-3 pt-3 pb-2 text-left text-base lg:text-[13px] font-bold uppercase tracking-wide text-ink disabled:cursor-default">
             {title}
-            <span className="rounded-full border border-line bg-paper px-2 py-[1px] text-[11px] font-semibold text-ink2">{list.length}</span>
+            <span className="rounded-full border border-line bg-paper px-2 py-[1px] text-xs lg:text-[11px] font-semibold text-ink2">{list.length}</span>
             <ChevronDown size={14} className={cn('text-ink2 transition-transform', !isOpen && '-rotate-90')} />
           </button>
         </h3>
         {isOpen && (
           <ul className="px-1 pb-2">
-            {list.map(j => (
-              <li key={`${group}-${j.id}`}>
-                <button type="button" onClick={() => pick(j, group)}
-                  className="w-full text-left px-2 py-2 hover:bg-paper rounded-lg">
-                  {/* Date · client on one line, so the address and description
-                      lines below cost only one extra line (Nic's pick A, 2026-11-10). */}
-                  <span className="block text-[11px] text-ink2 truncate">{panelRowHead(label(j.date, t(lang, 'dateTbc')), j)}</span>
-                  {/* Long titles wrap to two lines, then "…" (Nic, 2026-10-26). */}
-                  <span className="line-clamp-2 text-sm font-medium text-ink">{j.project_title || j.client || 'Untitled job'}</span>
-                  {oneLine(j.location) && (
-                    <span className="mt-0.5 flex items-center gap-1 text-xs text-ink2" title={j.location}>
-                      <MapPin size={11} className="shrink-0" aria-hidden />
-                      <span className="truncate">{oneLine(j.location)}</span>
-                    </span>
-                  )}
-                  {oneLine(j.description) && (
-                    <span className="flex items-center gap-1 text-xs text-muted" title={j.description ?? undefined}>
-                      <AlignLeft size={11} className="shrink-0" aria-hidden />
-                      <span className="truncate">{oneLine(j.description)}</span>
-                    </span>
-                  )}
-                </button>
-              </li>
-            ))}
+            {list.map(j => row(j, group))}
           </ul>
         )}
       </div>
@@ -227,7 +267,8 @@ export function MyJobsPanel({ jobs, userId, lang, mode = 'mine', onPickJob, onOp
         aria-label={t(lang, open ? 'myJobsHide' : 'myJobsShow')}
         className={cn(
           'fixed top-1/2 -translate-y-1/2 z-[61] lg:z-[26] rounded-l-lg border border-r-0 border-line bg-paper px-1 py-3 text-ink2 shadow',
-          open ? 'right-72' : 'right-0',
+          // Open on a phone the panel covers the whole screen and has its own ✕.
+          open ? 'right-80 hidden lg:block' : 'right-0',
         )}>
         {open ? <ChevronRight size={16} /> : <ChevronLeft size={16} />}
       </button>
@@ -240,17 +281,25 @@ export function MyJobsPanel({ jobs, userId, lang, mode = 'mine', onPickJob, onOp
       {open && (
         <aside
           style={isDesktop && box ? { top: box.top, bottom: box.bottom, height: 'auto' } : undefined}
-          className="fixed right-0 top-0 z-[60] lg:z-[25] h-dvh w-72 max-w-[85vw] bg-paper border-l border-line overflow-y-auto shadow-xl lg:shadow-none">
-          {/* The search box replaced the ✕ (Nic, 2026-10-26) — the arrow tab
-              on the panel's edge opens and closes it. */}
+          className="fixed right-0 top-0 z-[60] lg:z-[25] h-dvh w-full lg:w-80 bg-paper border-l border-line overflow-y-auto shadow-xl lg:shadow-none">
+          {/* PC: the search box replaced the ✕ (Nic, 2026-10-26) — the arrow
+              tab on the panel's edge opens and closes it. Phone: the panel
+              covers the whole screen (Nic, 2026-12-04: a strip was "too
+              crampy"), so it gets a ✕ of its own. */}
           <div className="px-3 py-3 border-b border-line">
-            <h2 className="font-display text-sm font-semibold text-ink">{t(lang, 'myJobsTitle')}</h2>
+            <div className="flex items-center justify-between">
+              <h2 className="font-display text-xl lg:text-sm font-semibold text-ink">{t(lang, 'myJobsTitle')}</h2>
+              <button type="button" onClick={() => toggle(false)} aria-label={t(lang, 'myJobsHide')}
+                className="lg:hidden -m-2 p-2 text-ink2 hover:text-ink">
+                <X size={24} />
+              </button>
+            </div>
             <div className="relative mt-2">
               <Search size={14} className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-muted" />
               <input type="search" value={query} onChange={e => setQuery(e.target.value)}
                 onKeyDown={e => { if (e.key === 'Escape') setQuery('') }}
                 placeholder={t(lang, 'myJobsSearch')} aria-label={t(lang, 'myJobsSearch')}
-                className="w-full rounded-lg border border-line bg-bg py-1.5 pl-8 pr-7 text-sm text-ink placeholder:text-muted focus:border-terracotta focus:outline-none [&::-webkit-search-cancel-button]:hidden" />
+                className="w-full rounded-lg border border-line bg-bg py-2.5 lg:py-1.5 pl-8 pr-7 text-base lg:text-sm text-ink placeholder:text-muted focus:border-terracotta focus:outline-none [&::-webkit-search-cancel-button]:hidden" />
               {query && (
                 <button type="button" onClick={() => setQuery('')} aria-label={t(lang, 'myJobsClearSearch')}
                   className="absolute right-1.5 top-1/2 -translate-y-1/2 p-1 text-muted hover:text-ink">
@@ -264,23 +313,30 @@ export function MyJobsPanel({ jobs, userId, lang, mode = 'mine', onPickJob, onOp
               {([
                 ['mine',        t(lang, 'myJobsTabMine'),        count(mineGroups)],
                 ['unscheduled', t(lang, 'myJobsTabUnscheduled'), count(officeGroups)],
+                ...(unassigned ? [['unassigned', t(lang, 'myJobsTabUnassigned'), unassignedCount] as const] : []),
               ] as const).map(([tab, label, n]) => (
                 <button key={tab} type="button" onClick={() => chooseTab(tab)} aria-pressed={schedTab === tab}
                   className={cn(
-                    'flex-1 flex items-center justify-center gap-1 rounded-lg px-1.5 py-1.5 text-[11px] font-semibold transition-colors',
+                    // Three equal tabs (Nic, 2026-12-04); the PC panel is 320px so the
+                    // longest label fits, and wraps rather than clips if it does not.
+                    'flex-1 basis-0 min-w-0 flex items-center justify-center gap-1 rounded-lg px-1.5 py-2.5 lg:py-1.5 text-sm lg:text-[11px] leading-tight font-semibold transition-colors',
                     schedTab === tab ? 'bg-ink text-paper' : 'border border-line text-ink2 hover:bg-bg',
                   )}>
                   {label}
-                  <span className={cn('rounded-full px-1.5 text-[10px]', schedTab === tab ? 'bg-paper text-ink' : 'bg-bg')}>{n}</span>
+                  <span className={cn('rounded-full px-1.5 text-xs lg:text-[10px]', schedTab === tab ? 'bg-paper text-ink' : 'bg-bg')}>{n}</span>
                 </button>
               ))}
             </div>
           )}
-          {total === 0 && <p className="px-3 py-6 text-sm text-muted">{t(lang, searching ? 'myJobsNoMatch' : 'myJobsEmpty')}</p>}
-          {section(t(lang, 'stageDrafts'), groups.draft, 'draft')}
-          {section(t(lang, 'stageOngoing'), groups.ongoing, 'ongoing')}
-          {section(t(lang, 'stageArrange'), groups.arrange, 'arrange')}
-          {section(t(lang, 'stageScheduled'), groups.scheduled, 'scheduled')}
+          {showUnassigned ? unassigned.map(person) : (
+            <>
+              {total === 0 && <p className="px-3 py-6 text-sm text-muted">{t(lang, searching ? 'myJobsNoMatch' : 'myJobsEmpty')}</p>}
+              {section(t(lang, 'stageDrafts'), groups.draft, 'draft')}
+              {section(t(lang, 'stageOngoing'), groups.ongoing, 'ongoing')}
+              {section(t(lang, 'stageArrange'), groups.arrange, 'arrange')}
+              {section(t(lang, 'stageScheduled'), groups.scheduled, 'scheduled')}
+            </>
+          )}
         </aside>
       )}
     </>

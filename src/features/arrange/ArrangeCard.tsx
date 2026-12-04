@@ -27,6 +27,7 @@ export function arrangeErrorText(lang: LangCode, code: string | undefined, actio
   if (!code) return t(lang, 'saveError')
   if (code === 'state_changed' || code === 'offer_changed' || code === 'invalid_move' || code === 'not_ongoing') return t(lang, 'arrangeErrChanged')
   if (code === 'missing_fields') return t(lang, action === 'ready' ? 'requiredFieldsMissingOngoing' : 'requiredFieldsMissing')
+  if (code === 'designer_choice') return t(lang, 'designerChoiceNeeded')
   if (code === 'text_required') return t(lang, 'arrangeErrText')
   if (code === 'not_permitted') return t(lang, 'saveBlocked')
   if (code.startsWith('bad_guide:')) return t(lang, `arrangeErr_${code.slice(10)}` as 'arrangeErr_bad_range')

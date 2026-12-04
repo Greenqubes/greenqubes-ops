@@ -1,6 +1,7 @@
 'use client'
 
 import { useRef, useEffect, useState } from 'react'
+import { Ban } from 'lucide-react'
 import { cn } from '@/lib/utils/cn'
 import { LinkDot, UserMetaLine } from '@/components/UserMetaLine'
 import type { LinkStatus } from '@/lib/utils/user-meta'
@@ -31,13 +32,16 @@ interface Props {
   selectedIds:  string[]
   /** Omit to render the grid read-only (no clicks) — designer/production/installer roles. */
   onToggle?:    (id: string) => void
+  /** The "None" tile (Nic, 2026-12-04): this job needs no designer. Leave
+   *  out and no tile is drawn; without onToggle it is display-only. */
+  none?:        { selected: boolean; label: string; hint: string; onToggle?: () => void }
 }
 
 // Mirrors InstallerGrid's tile anatomy (avatar, name, full-fill selected
 // state) minus installer-only bits — no meta line (role/experience/skills),
 // no suggested/assigned split. Designer selection is a single state: picked
 // or not (edit 3, smoke feedback 2026-08-27).
-export function DesignerGrid({ designers, selectedIds, onToggle }: Props) {
+export function DesignerGrid({ designers, selectedIds, onToggle, none }: Props) {
   const scrollRef  = useRef<HTMLDivElement>(null)
   const [showHint, setShowHint] = useState(false)
   const gridReadOnly = !onToggle
@@ -103,6 +107,28 @@ export function DesignerGrid({ designers, selectedIds, onToggle }: Props) {
               </button>
             )
           })}
+          {none && (
+            <button
+              type="button"
+              onClick={none.onToggle}
+              disabled={!none.onToggle}
+              aria-pressed={none.selected}
+              className={cn(
+                'flex items-center gap-2.5 px-3 py-2.5 rounded-xl border-[1.5px] text-left w-full transition-all',
+                none.selected ? 'border-brand-green bg-brand-green-soft' : 'border-line bg-paper',
+                none.onToggle && !none.selected && 'hover:border-brand-green hover:bg-brand-green/5',
+                !none.onToggle && 'cursor-default',
+              )}
+            >
+              <div className="shrink-0 w-8 h-8 rounded-full border border-line bg-bg flex items-center justify-center text-muted">
+                <Ban size={15} />
+              </div>
+              <div className="flex-1 min-w-0">
+                <p className={cn('text-sm font-semibold truncate', none.selected ? 'text-brand-green' : 'text-ink')}>{none.label}</p>
+                <p className="text-[11px] text-muted truncate">{none.hint}</p>
+              </div>
+            </button>
+          )}
         </div>
       </div>
       {showHint && (

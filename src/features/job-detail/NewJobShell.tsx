@@ -39,6 +39,7 @@ import type { Role } from '@/lib/supabase/types'
 import type { Stage } from '@/lib/utils/job-stage'
 import { newJobPlan } from '@/lib/utils/job-stage-rules'
 import { toDbDate } from '@/lib/utils/job-form-rules'
+import { designerChoiceMade } from '@/lib/utils/design-brief-rules'
 
 interface Props {
   userId:          string
@@ -69,6 +70,8 @@ export function NewJobShell({ userId, lang, salesPocOptions, allInstallers, supp
   const [selectedSubIds,        setSelectedSubIds]       = useState<string[]>([])
   const [selectedCoordIds,      setSelectedCoordIds]     = useState<string[]>([])
   const [selectedDesignerIds,   setSelectedDesignerIds]  = useState<string[]>([])
+  // "None" tile (Nic, 2026-12-04): this job needs no designer.
+  const [noDesigner,            setNoDesigner]           = useState(false)
   // Design brief card (Task 6).
   // Brief text, and a picked due date (with dueManual, per handleDueDate
   // below), all ride into the create payload; dueManual is only ever true
@@ -138,7 +141,7 @@ export function NewJobShell({ userId, lang, salesPocOptions, allInstallers, supp
   useUnsavedWork('new-job',
     isDirty || saving || briefText.trim().length > 0 ||
     selectedIds.length > 0 || selectedSubIds.length > 0 ||
-    selectedCoordIds.length > 0 || selectedDesignerIds.length > 0 ||
+    selectedCoordIds.length > 0 || selectedDesignerIds.length > 0 || noDesigner ||
     pendingFiles.length > 0,
   )
 
@@ -176,6 +179,11 @@ export function NewJobShell({ userId, lang, salesPocOptions, allInstallers, supp
     const target: Stage = mode === 'push_to_schedule' ? 'scheduled' : mode
     if (!checkForStage(target, values)) {
       showError(t(lang, target === 'ongoing' ? 'requiredFieldsMissingOngoing' : 'requiredFieldsMissing'))
+      return
+    }
+    // Past Drafts a job needs a designer or None (Nic, 2026-12-04).
+    if (target !== 'draft' && !designerChoiceMade(selectedDesignerIds.length, noDesigner)) {
+      showError(t(lang, 'designerChoiceNeeded'))
       return
     }
     // Designers may be picked at every stage (Nic, 2026-11-24); with no
@@ -303,11 +311,11 @@ export function NewJobShell({ userId, lang, salesPocOptions, allInstallers, supp
         })
       }
 
-      // Attach selected designers — the route notifies each one (bell +
-      // Telegram) unless the job is a Draft, where the pick is silent. A push
-      // inserts a Draft, so for a push they are attached AFTER /submit
-      // succeeds and are told there and then.
-      if (!plan.designersAfterPush) await attachDesigners(job.id)
+      // Attach selected designers (or None) — the route notifies each one
+      // (bell + Telegram) unless the job is a Draft, where the pick is
+      // silent. A push inserts a Draft: /submit needs the choice already on
+      // it, and tells the designers itself when the job leaves Drafts.
+      await attachDesigners(job.id)
 
       // Push onto the schedule — but first check for installer
       // double-bookings, exactly like the edit form does.
@@ -341,7 +349,6 @@ export function NewJobShell({ userId, lang, salesPocOptions, allInstallers, supp
           router.push(`/jobs/${job.id}`)
           return
         }
-        await attachDesigners(job.id)
         setShowPushedModal(true)
         return
       }
@@ -355,11 +362,11 @@ export function NewJobShell({ userId, lang, salesPocOptions, allInstallers, supp
 
   // Designers, checked: a refused or failed call is reported, never dropped.
   async function attachDesigners(jobId: string): Promise<void> {
-    if (selectedDesignerIds.length === 0) return
+    if (selectedDesignerIds.length === 0 && !noDesigner) return
     try {
       const res = await fetch(`/api/jobs/${jobId}/designers`, {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ userIds: selectedDesignerIds }),
+        body: JSON.stringify({ userIds: selectedDesignerIds, none: noDesigner }),
       })
       if (!res.ok) showError(t(lang, 'designersNotSaved'))
     } catch {
@@ -399,7 +406,6 @@ export function NewJobShell({ userId, lang, salesPocOptions, allInstallers, supp
         body: JSON.stringify(pushSilent ? { silent: true } : {}),
       })
       if (!res.ok) throw new Error()
-      await attachDesigners(pushJobId)
       setClashData(null)
       setShowPushedModal(true)
     } catch {
@@ -419,9 +425,6 @@ export function NewJobShell({ userId, lang, salesPocOptions, allInstallers, supp
       })
       if (!res.ok) throw new Error()
       setClashData(null)
-      // The job stays a Draft: the designers go on it silently and are told
-      // when it leaves Drafts.
-      await attachDesigners(pushJobId)
       showSuccess('Scheduler notified — job kept as a draft')
       router.push('/schedule')
     } catch {
@@ -514,9 +517,12 @@ export function NewJobShell({ userId, lang, salesPocOptions, allInstallers, supp
             files={[]}
             designerOptions={designerOptions}
             selectedDesignerIds={selectedDesignerIds}
-            onToggleDesigner={id => setSelectedDesignerIds(prev =>
-              prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id],
-            )}
+            onToggleDesigner={id => {
+              setNoDesigner(false)
+              setSelectedDesignerIds(prev => prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id])
+            }}
+            noDesigner={noDesigner}
+            onToggleNoDesigner={() => { setNoDesigner(v => !v); setSelectedDesignerIds([]) }}
           />
           <CollapseCard title={t(lang, 'tabTeam')} storageKey="gq-jobcard-team" bodyClassName="p-0">
             <div className="p-4 space-y-4">
