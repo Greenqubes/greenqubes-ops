@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   MessageSquare, Mic, Folder, PenLine, Factory, CheckCircle2, FileText, Play, Link2, Check, FileSpreadsheet, File as FileIcon,
-  Download, Loader2,
+  Download, Loader2, Share2,
 } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 import { cn } from '@/lib/utils/cn'
@@ -16,6 +16,7 @@ import { canDeleteForEveryone, pageFileGates, everyoneBatch } from '@/lib/storag
 import type { StageJob4Rules } from '@/lib/utils/job-stage-rules'
 import type { Role } from '@/lib/supabase/types'
 import { useSignedUrls, useOnVisible, downloadFile, saveFileToDevice } from './useSignedUrls'
+import { useShare } from './useShare'
 import { batchSummary, type BatchFailure } from '@/lib/utils/batch-summary'
 import { MediaViewer } from './MediaViewer'
 import { PdfViewer } from './PdfViewer'
@@ -70,6 +71,7 @@ const shortTime = (ts: string) => {
 export function GallerySection({ jobId, userId, role, isAdmin, lang, job, show }: Props) {
   const supabase = useMemo(() => createClient(), [])
   const { error: showError, success: showSuccess } = useToast()
+  const { canShare, share, overlay: shareOverlay } = useShare(lang)
   const [files, setFiles] = useState<GalleryFile[]>([])
   const [voices, setVoices] = useState<GalleryVoice[]>([])
   const [hiddenFiles, setHiddenFiles] = useState<Set<string>>(new Set())
@@ -277,6 +279,10 @@ export function GallerySection({ jobId, userId, role, isAdmin, lang, job, show }
 
   const toggle = (key: string) => setSelected(s => { const n = new Set(s); if (n.has(key)) n.delete(key); else n.add(key); return n })
   const selectedItems = list.filter(i => selected.has(i.key))
+  // Share takes photos and videos only; other ticked kinds are ignored.
+  const shareable = selectedItems
+    .filter(i => i.r2Key && (i.kind === 'image' || i.kind === 'video'))
+    .map(i => ({ r2Key: i.r2Key!, name: i.name }))
   const tab = (v: View, label: string, n: number) => (
     <button type="button" onClick={() => { setView(v); setSelected(new Set()) }} aria-pressed={view === v}
       className={cn('flex-1 rounded-lg py-1.5 text-xs font-medium', view === v ? 'bg-paper text-ink font-semibold shadow-sm' : 'text-ink2')}>
@@ -323,6 +329,12 @@ export function GallerySection({ jobId, userId, role, isAdmin, lang, job, show }
               {downloading ? <Loader2 size={13} className="animate-spin" /> : <Download size={13} />}
               {downloading ? t(lang, 'galleryDownloading') : t(lang, 'galleryDownload')}
             </button>
+            {canShare && shareable.length > 0 && (
+              <button type="button" onClick={() => share(shareable)} disabled={downloading}
+                className="flex items-center gap-1 rounded-lg bg-paper px-3 py-1 text-xs font-semibold text-ink disabled:opacity-60">
+                <Share2 size={13} /> {t(lang, 'galleryShare')}
+              </button>
+            )}
             <button type="button" onClick={() => setDeleting(selectedItems)} disabled={downloading}
               className="rounded-lg bg-bad px-3 py-1 text-xs font-semibold text-white disabled:opacity-60">{t(lang, 'galleryDelete')}</button>
           </span>
@@ -372,6 +384,7 @@ export function GallerySection({ jobId, userId, role, isAdmin, lang, job, show }
       <DeleteDialog open={!!deleting} busy={busy} lang={lang}
         count={deleting?.length ?? 0} everyoneCount={deleting ? everyoneKeys(deleting).size : 0}
         onMe={() => void confirmDelete(false)} onEveryone={() => void confirmDelete(true)} onClose={() => setDeleting(null)} />
+      {shareOverlay}
     </div>
   )
 }

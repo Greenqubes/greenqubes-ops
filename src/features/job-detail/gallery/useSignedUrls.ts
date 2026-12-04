@@ -83,18 +83,29 @@ export async function downloadFile(key: string, filename: string): Promise<boole
   try { await startDownload(key, filename); return true } catch { return false }
 }
 
+/** A stored file's bytes, in memory (batch download, Share). `checkSize` is
+ *  told the size the storage reports (null if it doesn't) BEFORE the body is
+ *  read, and may throw to stop there. Throws the reason. */
+export async function fetchFileBlob(
+  key: string, filename: string, signal?: AbortSignal, checkSize?: (bytes: number | null) => void,
+): Promise<Blob> {
+  const res = await fetch('/api/r2/download-url', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ key, filename }), signal,
+  })
+  if (!res.ok) throw new Error(`${res.status}`)
+  const { url } = await res.json() as { url: string }
+  const file = await fetch(url, { signal })
+  if (!file.ok) throw new Error(`storage ${file.status}`)
+  const len = file.headers.get('content-length')
+  checkSize?.(len ? Number(len) : null)
+  return file.blob()
+}
+
 /** For a ticked batch (Nic, 2026-11-18): a batch fetches each file's bytes and saves them as a same-page download
  *  instead (R2 allows browser reads from the app, as the scanner relies on).
  *  The browser may ask once to allow several downloads. Throws the reason. */
 export async function saveFileToDevice(key: string, filename: string): Promise<void> {
-  const res = await fetch('/api/r2/download-url', {
-    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ key, filename }),
-  })
-  if (!res.ok) throw new Error(`${res.status}`)
-  const { url } = await res.json() as { url: string }
-  const file = await fetch(url)
-  if (!file.ok) throw new Error(`storage ${file.status}`)
-  const href = URL.createObjectURL(await file.blob())
+  const href = URL.createObjectURL(await fetchFileBlob(key, filename))
   try {
     const a = document.createElement('a')
     a.href = href; a.download = filename

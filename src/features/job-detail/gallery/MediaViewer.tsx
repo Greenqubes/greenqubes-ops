@@ -5,10 +5,11 @@ import Lightbox, { type Slide, type GenericSlide } from 'yet-another-react-light
 import Zoom from 'yet-another-react-lightbox/plugins/zoom'
 import Video from 'yet-another-react-lightbox/plugins/video'
 import 'yet-another-react-lightbox/styles.css'
-import { Download, MessageSquare, Trash2, Mic, Loader2 } from 'lucide-react'
+import { Download, Share2, MessageSquare, Trash2, Mic, Loader2 } from 'lucide-react'
 import { t, type LangCode } from '@/lib/i18n'
 import { followIndex, type GalleryItem, type GallerySource } from '@/lib/utils/gallery'
 import { useSignedUrls, downloadFile } from './useSignedUrls'
+import { useShare } from './useShare'
 
 // Two slide kinds of our own: a voice note, and a photo whose link is still
 // being fetched.
@@ -51,6 +52,7 @@ export function MediaViewer({ items, startKey, open, lang, onClose, onDelete, on
   onGoToMessage?: (item: GalleryItem) => void
 }) {
   const { urls, sign } = useSignedUrls()
+  const { canShare, share, overlay: shareOverlay } = useShare(lang)
   // The viewer follows the photo it is ON, by key (final review I4): set once
   // when it opens; a new upload or a delete elsewhere shifts positions but
   // not what's on screen; if that photo itself goes, the next one shows.
@@ -93,6 +95,8 @@ export function MediaViewer({ items, startKey, open, lang, onClose, onDelete, on
   if (!open || items.length === 0) return null
 
   return (
+    <>
+    {shareOverlay}
     <Lightbox
       key={items.length}
       open={open}
@@ -140,6 +144,12 @@ export function MediaViewer({ items, startKey, open, lang, onClose, onDelete, on
                   <Download size={24} /> {t(lang, 'galleryDownload')}
                 </button>
               )}
+              {canShare && current.r2Key && (current.kind === 'image' || current.kind === 'video') && (
+                <button type="button" onClick={() => share([{ r2Key: current.r2Key!, name: current.name }])}
+                  className="flex flex-1 min-w-0 min-h-[64px] flex-col items-center justify-center gap-1 rounded-xl bg-white/20 px-1 py-2.5 text-[13px] font-semibold leading-tight text-white active:bg-white/30">
+                  <Share2 size={24} /> {t(lang, 'galleryShare')}
+                </button>
+              )}
               {onGoToMessage && (current.source === 'chat' || current.source === 'voice') && (
                 <button type="button" onClick={() => onGoToMessage(current)}
                   className="flex flex-1 min-w-0 min-h-[64px] flex-col items-center justify-center gap-1 rounded-xl bg-white/20 px-1 py-2.5 text-[13px] font-semibold leading-tight text-white active:bg-white/30">
@@ -155,5 +165,6 @@ export function MediaViewer({ items, startKey, open, lang, onClose, onDelete, on
         ),
       }}
     />
+    </>
   )
 }
