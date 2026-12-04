@@ -6,6 +6,7 @@ import { Card } from '@/components/Card'
 import { Btn } from '@/components/Btn'
 import { t } from '@/lib/i18n'
 import { useToast } from '@/components/Toast'
+import { startDownload } from '@/lib/storage/start-download'
 import {
   Send, Paperclip, Download, FileText, Image as ImageIcon,
   Mic, StopCircle, Camera, Maximize2, Minimize2,
@@ -144,6 +145,7 @@ function FileAttachment({ r2Key, filename, lang, isMine = false, onOpen }: {
 }) {
   const [signedUrl, setSignedUrl] = useState<string | null>(null)
   const [dlLoading, setDlLoading] = useState(false)
+  const { error: showError } = useToast()
   const kind = fileKind(filename)
   const radius = isMine ? 'rounded-[14px_14px_3px_14px]' : 'rounded-[14px_14px_14px_3px]'
 
@@ -163,17 +165,9 @@ function FileAttachment({ r2Key, filename, lang, isMine = false, onOpen }: {
   const download = async () => {
     setDlLoading(true)
     try {
-      // Always fetch a fresh URL here (not the cached thumbnail one) so the
-      // signed link carries the real filename for saving.
-      const res = await fetch('/api/r2/download-url', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ key: r2Key, filename }),
-      })
-      const { url } = await res.json() as { url: string }
-      const a = document.createElement('a')
-      a.href = url; a.download = filename; a.target = '_blank'; a.rel = 'noopener'
-      a.click()
+      await startDownload(r2Key, filename)
+    } catch (e) {
+      showError(t(lang, 'downloadFailed').replace('{reason}', e instanceof Error ? e.message : ''))
     } finally {
       setDlLoading(false)
     }

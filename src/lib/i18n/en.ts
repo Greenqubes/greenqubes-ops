@@ -314,6 +314,7 @@ export const en = {
   uploadTypeRejected: 'That file type cannot be attached here.',
   uploadTooLarge: 'Videos must be under {mb}MB. Try a shorter clip.',
   uploadFailed: 'Upload failed — {reason}',
+  downloadFailed: 'Download failed — {reason}',
   fileDeleted: 'File deleted.',
   deleteFileConfirm: 'Delete this file? This cannot be undone.',
   replaceLastCompletionHint: 'To replace this photo, add the right one first, then bin this one.',

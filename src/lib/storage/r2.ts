@@ -40,6 +40,7 @@ export function generateKey(folder: string, kind: FileKind, originalName: string
 // Re-exported here so existing callers keep importing from '@/lib/storage/r2'.
 export { isImageKind, validateContentType, checkUpload, MAX_VIDEO_BYTES } from './upload-rules'
 import { newJobScratchPrefix } from './new-job-attachments'
+import { contentDisposition } from './content-disposition'
 
 export async function getUploadUrlForKind(
   folder: string,
@@ -57,26 +58,20 @@ export async function getUploadUrlForKind(
   return { url, key }
 }
 
-export async function getDownloadUrl(key: string, filename?: string): Promise<string> {
+// `download` asks the browser to save the file instead of showing it.
+export async function getDownloadUrl(key: string, filename?: string, download?: boolean): Promise<string> {
+  const name = filename || (download ? key.split('/').pop() : undefined)
   const url = await getSignedUrl(
     r2,
     new GetObjectCommand({
       Bucket: BUCKET,
       Key:    key,
-      ...(filename ? { ResponseContentDisposition: contentDisposition(filename) } : {}),
+      ...(name ? { ResponseContentDisposition: contentDisposition(name, download ? 'attachment' : 'inline') } : {}),
     }),
     { expiresIn: 3600 },
   )
   void logApiUsage({ service: 'r2', endpoint: 'get', estimated_cost: 0 })
   return url
-}
-
-// `inline` keeps in-tab previews (PDF/image) working; filename* (RFC 5987)
-// names the file on save — filenames may contain Chinese characters or spaces.
-function contentDisposition(filename: string): string {
-  const encoded = encodeURIComponent(filename)
-    .replace(/['()*]/g, c => '%' + c.charCodeAt(0).toString(16).toUpperCase())
-  return `inline; filename*=UTF-8''${encoded}`
 }
 
 // Server-side R2→R2 object copy (no download/re-upload). CopySource must be

@@ -4,13 +4,14 @@ import { forwardRef, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { useToast } from '@/components/Toast'
+import { startDownload } from '@/lib/storage/start-download'
 import { Btn } from '@/components/Btn'
 import { CollapseCard } from './CollapseCard'
 import { useCardCollapse } from './useCardCollapse'
 import { DesignerGrid, type DesignerOption } from './DesignerGrid'
 import { t } from '@/lib/i18n'
 import { cn } from '@/lib/utils/cn'
-import { Paperclip, Trash2, Lock, PenTool, Sparkles, ChevronDown } from 'lucide-react'
+import { Download, Paperclip, Trash2, Lock, PenTool, Sparkles, ChevronDown } from 'lucide-react'
 import type { LangCode } from '@/lib/i18n'
 import type { JobFile } from '@/lib/supabase/queries/jobs'
 
@@ -286,6 +287,7 @@ function DesignBriefFileRow({ file, readOnly, onDelete, getDownloadUrl }: {
   getDownloadUrl: (key: string, filename?: string) => Promise<string>
 }) {
   const [loading, setLoading] = useState(false)
+  const { error: showError } = useToast()
   const filename = file.name ?? (file.r2_key.split('/').pop() ?? file.r2_key)
 
   const handleOpen = async () => {
@@ -298,6 +300,14 @@ function DesignBriefFileRow({ file, readOnly, onDelete, getDownloadUrl }: {
     }
   }
 
+  // The Download icon saves the file; tapping the name still opens it.
+  const handleDownload = async () => {
+    setLoading(true)
+    try { await startDownload(file.r2_key, filename) }
+    catch (e) { showError(`Could not download — ${e instanceof Error ? e.message : 'no connection'}.`) }
+    finally { setLoading(false) }
+  }
+
   return (
     <li className="flex items-center gap-2 py-2 group">
       <Paperclip size={13} className="text-muted shrink-0" />
@@ -308,6 +318,15 @@ function DesignBriefFileRow({ file, readOnly, onDelete, getDownloadUrl }: {
         className="flex-1 min-w-0 text-left text-sm text-ink truncate hover:underline"
       >
         {filename}
+      </button>
+      <button
+        type="button"
+        onClick={handleDownload}
+        disabled={loading}
+        aria-label="Download"
+        className="w-10 h-10 flex items-center justify-center rounded-lg text-muted hover:text-ink hover:bg-bg transition-colors shrink-0"
+      >
+        <Download size={14} />
       </button>
       {!readOnly && (
         <button

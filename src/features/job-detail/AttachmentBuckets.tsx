@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { useToast } from '@/components/Toast'
+import { startDownload } from '@/lib/storage/start-download'
 import { ImageLightbox } from '@/components/ImageLightbox'
 import {
   Image as ImageIcon, Paperclip, Link as LinkIcon, Trash2, Plus,
@@ -458,6 +459,7 @@ function FileRow({ file, readOnly, onDelete, onMove, onImageClick, getDownloadUr
   getDownloadUrl: (key: string, filename?: string) => Promise<string>
 }) {
   const [dlLoading, setDlLoading] = useState(false)
+  const { error: showError } = useToast()
   const isUrl    = file.kind === 'url_link'
   const urlText  = file.url_text ?? file.r2_key
   const filename = isUrl ? urlText : (file.name ?? file.r2_key.split('/').pop() ?? file.r2_key)
@@ -471,6 +473,14 @@ function FileRow({ file, readOnly, onDelete, onMove, onImageClick, getDownloadUr
       const url = await getDownloadUrl(file.r2_key, file.name ?? undefined)
       if (imgFile) { onImageClick(url) } else { window.open(url, '_blank', 'noopener') }
     } finally { setDlLoading(false) }
+  }
+
+  // The Download icon saves the file; tapping the name still opens it.
+  async function handleDownload() {
+    setDlLoading(true)
+    try { await startDownload(file.r2_key, filename) }
+    catch (e) { showError(`Could not download — ${e instanceof Error ? e.message : 'no connection'}.`) }
+    finally { setDlLoading(false) }
   }
 
   return (
@@ -499,7 +509,7 @@ function FileRow({ file, readOnly, onDelete, onMove, onImageClick, getDownloadUr
       </div>
 
       {!isUrl && !imgFile && (
-        <button type="button" onClick={handleClick} disabled={dlLoading}
+        <button type="button" onClick={handleDownload} disabled={dlLoading}
           className="w-10 h-10 flex items-center justify-center rounded-lg text-muted hover:text-ink hover:bg-bg transition-colors shrink-0">
           <Download size={14} />
         </button>

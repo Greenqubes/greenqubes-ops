@@ -202,6 +202,7 @@ export const zh: Partial<Translations> = {
   uploadTypeRejected: '此处无法上传该文件类型。',
   uploadTooLarge: '视频必须小于 {mb}MB，请上传较短的片段。',
   uploadFailed: '上传失败 — {reason}',
+  downloadFailed: '下载失败 — {reason}',
   fileDeleted: '文件已删除。',
   deleteFileConfirm: '删除此文件？此操作无法撤销。',
   replaceLastCompletionHint: '要替换这张照片，请先上传正确的照片，再删除这张。',

@@ -20,7 +20,8 @@ export async function POST(req: NextRequest) {
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
-  const { key, filename } = await req.json() as { key?: string; filename?: string }
+  // `download: true` = a Download button (save it); otherwise a preview (show it).
+  const { key, filename, download } = await req.json() as { key?: string; filename?: string; download?: boolean }
   if (!key || typeof key !== 'string') {
     return NextResponse.json({ error: 'key required' }, { status: 400 })
   }
@@ -44,7 +45,7 @@ export async function POST(req: NextRequest) {
       .maybeSingle() as { data: { id: string } | null; error: unknown }
     if (!visibleJob) return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
 
-    const url = await getDownloadUrl(key, filename)
+    const url = await getDownloadUrl(key, filename, download === true)
     return NextResponse.json({ url })
   }
 
@@ -64,7 +65,7 @@ export async function POST(req: NextRequest) {
     if (profile?.role !== 'scheduler' && profile?.role !== 'admin') {
       return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
     }
-    const url = await getDownloadUrl(key, filename)
+    const url = await getDownloadUrl(key, filename, download === true)
     return NextResponse.json({ url })
   }
 
@@ -83,7 +84,7 @@ export async function POST(req: NextRequest) {
         { data: { r2_folder: string | null } | null; error: unknown }
     : { data: null }
   if (voiceMsg && voiceKeyBelongsToJob(key, voiceJob?.r2_folder ?? null, voiceMsg.job_id)) {
-    const url = await getDownloadUrl(key, filename)
+    const url = await getDownloadUrl(key, filename, download === true)
     return NextResponse.json({ url })
   }
 

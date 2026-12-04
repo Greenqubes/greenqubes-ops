@@ -8,6 +8,7 @@ import { Btn } from '@/components/Btn'
 import { Field } from '@/components/Field'
 import { t } from '@/lib/i18n'
 import { useToast } from '@/components/Toast'
+import { startDownload } from '@/lib/storage/start-download'
 import { Camera, Download, Image as ImageIcon, FileVideo, Trash2, ScanLine } from 'lucide-react'
 import type { UseFormRegister, UseFormWatch, UseFormSetValue } from 'react-hook-form'
 import { SuggestField } from '@/components/SuggestField'
@@ -56,17 +57,14 @@ function ProductionFrame({ bare, children }: { bare: boolean; children: React.Re
 
 function DownloadButton({ r2Key, filename, lang }: { r2Key: string; filename: string | null; lang: LangCode }) {
   const [loading, setLoading] = useState(false)
+  const { error: showError } = useToast()
 
   const handleDownload = async () => {
     setLoading(true)
     try {
-      const res = await fetch('/api/r2/download-url', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ key: r2Key, filename: filename ?? undefined }),
-      })
-      const { url } = await res.json() as { url: string }
-      window.open(url, '_blank', 'noopener')
+      await startDownload(r2Key, filename ?? r2Key.split('/').pop() ?? r2Key)
+    } catch (e) {
+      showError(t(lang, 'downloadFailed').replace('{reason}', e instanceof Error ? e.message : ''))
     } finally {
       setLoading(false)
     }

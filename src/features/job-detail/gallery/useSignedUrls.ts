@@ -1,5 +1,6 @@
 'use client'
 
+import { startDownload } from '@/lib/storage/start-download'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { visibleKeysToSign } from '@/lib/utils/gallery'
 
@@ -77,26 +78,12 @@ export function useOnVisible(onVisible: () => void): (el: Element | null) => voi
   return setEl
 }
 
-/** A fresh link that downloads with the file's own name. */
+/** Saves the file under its own name, with no new tab. False when it failed. */
 export async function downloadFile(key: string, filename: string): Promise<boolean> {
-  try {
-    const res = await fetch('/api/r2/download-url', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ key, filename }),
-    })
-    if (!res.ok) return false
-    const { url } = await res.json() as { url: string }
-    const a = document.createElement('a')
-    a.href = url; a.download = filename; a.target = '_blank'; a.rel = 'noopener'
-    a.click()
-    return true
-  } catch {
-    return false
-  }
+  try { await startDownload(key, filename); return true } catch { return false }
 }
 
-/** For a ticked batch (Nic, 2026-11-18). `downloadFile` opens a tab, and a
- *  browser blocks every tab after the first one that isn't a direct tap — so
- *  a batch fetches each file's bytes and saves them as a same-page download
+/** For a ticked batch (Nic, 2026-11-18): a batch fetches each file's bytes and saves them as a same-page download
  *  instead (R2 allows browser reads from the app, as the scanner relies on).
  *  The browser may ask once to allow several downloads. Throws the reason. */
 export async function saveFileToDevice(key: string, filename: string): Promise<void> {
