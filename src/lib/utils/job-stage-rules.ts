@@ -99,6 +99,15 @@ export function designersToldNow(status: string): boolean {
   return stageOf(status) !== 'draft'
 }
 
+/** Who may change a job's designers — the form's own locks, for the server
+ *  (review fix, 2026-12-07): never on a Completed job, and on an Ongoing
+ *  one only those who may edit it. Draft privacy is the caller's read check. */
+export function designersEditable(v: StageViewer, j: StageJob4Rules): boolean {
+  const stage = stageOf(j.status)
+  if (stage === 'completed') return false
+  return stage !== 'ongoing' || canEditAtStage(v, j)
+}
+
 /** Formal crew is confirmed once a job is on the schedule. On a Ongoing job
  *  only suggestions are allowed, so no installer (0037) can ever see one. */
 export function formalCrewAllowed(status: string): boolean {

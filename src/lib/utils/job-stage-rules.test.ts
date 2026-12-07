@@ -5,7 +5,7 @@
  */
 import {
   REQUIRED_FOR_STAGE, missingForStage, clearedForStage,
-  isStageMoveValid, canMoveStage, canEditAtStage,
+  isStageMoveValid, canMoveStage, canEditAtStage, designersEditable,
   formalCrewAllowed, postponeNotifyNow,
   pendingLocks, canDeleteAtStage, stageWriteVia, newJobPlan,
   schedulerCanPush, pushCrewPlan, externalLinkMode, externalSuggestionTap,
@@ -72,6 +72,10 @@ check('another sales person reads a Ongoing job only', canEditAtStage({ id: OTHE
 check('its PIC edits it', canEditAtStage({ id: NIC, role: 'sales' }, pending), true)
 check('a scheduler edits it', canEditAtStage({ id: OTHER, role: 'scheduler' }, pending), true)
 check('hr never edits', canEditAtStage({ id: OTHER, role: 'hr' }, pending), false)
+check('designers: another sales person cannot change them on an Ongoing job', designersEditable({ id: OTHER, role: 'sales' }, pending), false)
+check('designers: its PIC can', designersEditable({ id: NIC, role: 'sales' }, pending), true)
+check('designers: any sales person can on a Scheduled job', designersEditable({ id: OTHER, role: 'sales' }, { ...pending, status: 'scheduled' }), true)
+check('designers: nobody can on a Completed job', designersEditable({ id: OTHER, role: 'scheduler' }, { ...pending, status: 'completed' }), false)
 
 console.log('guards:')
 check('no formal crew on a Ongoing job (installers must never see one)', formalCrewAllowed('awaiting_date'), false)

@@ -3,12 +3,10 @@ import { createClient } from '@/lib/supabase/server'
 import { createServiceClient } from '@/lib/supabase/service'
 import { getEffectiveRole } from '@/lib/utils/role-override'
 import { setJobDesigners } from '@/lib/supabase/queries/designers'
-import { callerCanSeeJob } from '@/lib/supabase/queries/job-visibility'
 import { notifyDesignersAssigned } from '@/lib/telegram/notify-design-assigned'
 import { scoreDesignJob } from '@/lib/ai/design-score'
 import type { Role } from '@/lib/supabase/types'
-import { designersToldNow } from '@/lib/utils/job-stage-rules'
-import { loadJobStatus } from '@/lib/supabase/queries/job-status'
+import { designersToldNow, designersEditable } from '@/lib/utils/job-stage-rules'
 
 // Sales / scheduler / coordinator / admin set the design-team list for a job.
 // Diffs against the current job_designers set and notifies only the newly
@@ -43,8 +41,17 @@ export async function POST(
   }
   // Service client below bypasses RLS — ask the caller's own session first,
   // so a draft they do not share stays out of reach (pending privacy, 0062).
-  if (!(await callerCanSeeJob(supabase, jobId))) {
-    return NextResponse.json({ error: 'Not found' }, { status: 404 })
+  type JobRow = { status: string; created_by: string | null; sales_poc_id: string | null; job_coordinators: Array<{ user_id: string }> }
+  const { data: job } = await supabase.from('jobs')
+    .select('status, created_by, sales_poc_id, job_coordinators(user_id)')
+    .eq('id', jobId).maybeSingle() as { data: JobRow | null; error: unknown }
+  if (!job) return NextResponse.json({ error: 'Not found' }, { status: 404 })
+  // The form locks these; the server must too (review fix, 2026-12-07).
+  if (!designersEditable({ id: profile.id, role: effectiveRole }, {
+    status: job.status, created_by: job.created_by, sales_poc_id: job.sales_poc_id,
+    coordinatorIds: job.job_coordinators.map(c => c.user_id),
+  })) {
+    return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
   }
 
   const { userIds, none } = await req.json().catch(() => ({})) as { userIds?: string[]; none?: boolean }
@@ -64,7 +71,7 @@ export async function POST(
 
   // On a Draft the pick is silent — the designer cannot see the job yet
   // (0062). They are told when it leaves Drafts (/stage, /submit).
-  if (added.length > 0 && designersToldNow((await loadJobStatus(supabase, jobId)) ?? '')) {
+  if (added.length > 0 && designersToldNow(job.status)) {
     await notifyDesignersAssigned(jobId, assignerName, added)
   }
 

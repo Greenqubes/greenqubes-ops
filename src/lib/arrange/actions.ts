@@ -237,6 +237,8 @@ async function clientOk(ctx: ArrangeCtx): Promise<ArrangeResult> {
   if (offerExpired(o, todaySG())) return fail(400, 'bad_offer:in_past')
   const missing = missingForStage('scheduled', ctx.job)
   if (missing.length) return fail(422, 'missing_fields', { fields: missing })
+  // Same gate as Ready: the designers may have been cleared since.
+  if (!designerChoiceMade(ctx.job.job_designers.length, ctx.job.no_designer)) return fail(422, 'designer_choice')
 
   const svc = createServiceClient()
   const clashes = await computeCrewClashes(svc, {
