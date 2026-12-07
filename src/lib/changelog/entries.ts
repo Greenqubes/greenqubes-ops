@@ -34,6 +34,24 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    date: '2026-12-07',
+    // 17:26 SGT, decoded from the production deployment's own x-vercel-id
+    // epoch 1796635591478, captured the moment /api/version flipped to
+    // commit 8cceef3 (anyone as driver, Unassigned counts support crew,
+    // designer review fixes). Never the local clock (CLAUDE.md).
+    time: '17:26',
+    added: [
+      'Schedulers: tap "Show everyone" beside Drivers on a job to pick anyone as its driver.',
+    ],
+    improved: [
+      'The Unassigned list in My Jobs now skips jobs that already have support crew confirmed.',
+    ],
+    fixed: [
+      'Designers can no longer be changed on a completed job.',
+      'Client OK now asks for a designer or "None" if the job has neither.',
+    ],
+  },
+  {
     date: '2026-12-05',
     // 10:46 SGT, decoded from the production deployment's own x-vercel-id
     // epoch 1796438780474, captured the moment /api/version flipped to

@@ -58,10 +58,16 @@ _Last updated: 2026-11-13 (feat-jobs — **six things went live over four days.*
 _Last updated: 2026-11-17 (feat-jobs — **the Greenqubes Jobs sheet now comes out in your scheduler's layout.** Each day: jobs with two or more drivers first, then each driver's jobs in their colour, outside installers, jobs with no driver yet, then MC / On leave / On course / PH in red. Strict times are a red cell; Production and DO get a ✓. Column K is wider and the year sits in L2. Live 16 Nov 7:56 PM and 17 Nov 7:24 PM. It shows on the sheet once you paste the new script.)_
 
 _Last updated: 2026-12-05 (feat-jobs — **every job now needs a designer picked, or "None", before it moves to Ongoing or onto the schedule.** Schedulers have an Unassigned list in My Jobs: scheduled jobs with no driver, under each sales person. On a phone, My Jobs fills the screen with bigger text. Live 5 Dec 10:46 AM. "What's new" tells the team once the entry is pushed.)_
+_Last updated: 2026-12-07 (feat-jobs — **schedulers can pick anyone as a job's driver, and the Unassigned list is no longer flooded.** "Show everyone" beside Drivers on a job lists every user. A job leaves Unassigned once anyone is confirmed on it, driver or support crew. Two gaps from a review of the designer work are closed. Live 7 Dec 5:26 PM. One decision is waiting for you: whether the 4pm Telegram should follow the new Unassigned rule.)_
 
 ## Pending — Next Session
 
 _Tidied with Nic 2026-09-28: ~85 items went through one by one and came down to about 25 plus a Someday list. Dropped items and the full reasoning behind every kept one are in [nic-checklist-archive-20260928.md](nic-checklist-archive-20260928.md)._
+
+### Anyone as driver + Unassigned tab — ✅ LIVE on production 2026-12-07
+
+- [ ] **Decide: should the 4pm "jobs still to arrange" Telegram follow the new rule?** It still lists jobs that have support crew but no driver; the Unassigned tab no longer does.
+- [ ] **Ask the scheduler to try "Show everyone"** on a real job and check the driver board shows it under that person's name.
 
 ### Old jobsheet in the scheduler's layout — ✅ LIVE on production 2026-11-16 → 17
 _Nothing changes on the sheet until you paste the new script._
@@ -215,6 +221,14 @@ _Checklist page (your ticks and notes are saved there): https://claude.ai/artifa
 - FCFS extra views (Week / Month / By Project / By Installer)
 - Schedule page visual overhaul
 - Smarter automatic corner-finding for the DO scanner (only if dragging becomes a complaint)
+
+## Done This Session ✓ (2026-12-07, feat-jobs — Anyone as Driver, Unassigned Tab Counts Support Crew, Designer Review Fixes, LIVE)
+
+- [x] **[Nic] Asked for a review of the designer work.** Three findings; two fixed, one tidy-up left.
+- [x] **[Nic] Passed on the scheduler's two asks:** pick anyone as driver, and stop support-crew jobs flooding Unassigned. Both built.
+- [x] **[Nic] Approved the review fixes** (designer save check, Client OK needs a designer or None).
+- [x] **[Nic] Pushed to dev, then to main.** Live 7 Dec 5:26 PM.
+- [x] **[Nic] AI importance question skipped** this session (your call).
 
 ## Done This Session ✓ (2026-12-04 → 05, feat-jobs — Designer or None Required, Unassigned Tab, Phone-Size My Jobs Panel, LIVE)
 
