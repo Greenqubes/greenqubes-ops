@@ -56,6 +56,7 @@ _Last updated: 2026-11-05 (feat-bugs — **the auto-fixer is live.** Every night
 _Last updated: 2026-11-13 (feat-jobs — **six things went live over four days.** Installers have All Jobs and a Team box (11 Nov). Every job has a Gallery; you can tick jobs and move them back a stage together; the job chat is open to the whole office (12 Nov). Jobs can be grouped on the Jobs tab, and the Greenqubes Jobs sheet now fills itself from the app every hour, view only (13 Nov). The six small things the groups review left were fixed the same evening. "What's new" tells the team about all of it.)_
 
 _Last updated: 2026-11-17 (feat-jobs — **the Greenqubes Jobs sheet now comes out in your scheduler's layout.** Each day: jobs with two or more drivers first, then each driver's jobs in their colour, outside installers, jobs with no driver yet, then MC / On leave / On course / PH in red. Strict times are a red cell; Production and DO get a ✓. Column K is wider and the year sits in L2. Live 16 Nov 7:56 PM and 17 Nov 7:24 PM. It shows on the sheet once you paste the new script.)_
+n_Last updated: 2026-12-05 (feat-jobs — **every job now needs a designer picked, or "None", before it moves to Ongoing or onto the schedule.** Schedulers have an Unassigned list in My Jobs: scheduled jobs with no driver, under each sales person. On a phone, My Jobs fills the screen with bigger text. Live 5 Dec 10:46 AM. "What's new" tells the team once the entry is pushed.)_
 
 ## Pending — Next Session
 
@@ -152,6 +153,10 @@ _Checklist page (your ticks and notes are saved there): https://claude.ai/artifa
 - [x] **[Nic] Test external contacts — nothing left to delete.** Only two contacts remain, CK and Fu, both real contractors on real completed jobs (Fossil Westgate 4 Sept, Sunglass Hut Tangs 17 Sept).
 
 ### To build
+- [ ] **Designer or None: three small things left open** (2026-12-05)
+  - To arrange "Client OK" does not ask for a designer or None. Jobs already in To arrange can reach the schedule without the choice.
+  - On a phone, the bug and assistant round buttons float over the open My Jobs panel.
+  - The installer's look-only designer row has no "None" card.
 - [ ] **"Client approved: go ahead" button for sales on the Design brief card** (raised this session, not yet answered) — sends a Telegram to the designers on the job. Today sales has to message designers outside the app, and the "Design completed" tick tells nobody. Kept separate from "Design completed", since "the designer finished" and "the client said yes, make it" are different moments.
   - Settle first: should production (e.g. Printing) get the message too? Does the wording change between print and fabricate?
 - [ ] **Auto-fixer page in Admin** (asked 2026-11-04) — see the fixer's work without reading anything technical
@@ -209,6 +214,14 @@ _Checklist page (your ticks and notes are saved there): https://claude.ai/artifa
 - FCFS extra views (Week / Month / By Project / By Installer)
 - Schedule page visual overhaul
 - Smarter automatic corner-finding for the DO scanner (only if dragging becomes a complaint)
+
+## Done This Session ✓ (2026-12-04 → 05, feat-jobs — Designer or None Required, Unassigned Tab, Phone-Size My Jobs Panel, LIVE)
+
+- [x] **[Nic] Chose a required designer choice** ("enforce this is better"): a designer or None before a job moves on.
+- [x] **[Nic] Tested on the phone over three rounds** and found the gap where a job moved back to Ongoing and pushed again was not asked. Fixed.
+- [x] **[Nic] Asked for the phone panel to fill the screen, bigger text, and three equal buttons.** Done, PC panel slightly wider.
+- [x] **[Nic] Merged to dev and pushed to main.** Live 5 Dec 10:46 AM.
+- [x] **[Nic] AI importance question skipped** this session (your call).
 
 ## Done This Session ✓ (2026-12-01, infra-config — Warehouse Database Keep-Awake, LIVE)
 

@@ -34,6 +34,26 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    date: '2026-12-05',
+    // 10:46 SGT, decoded from the production deployment's own x-vercel-id
+    // epoch 1796438780474, captured the moment /api/version flipped to
+    // commit 4215545 (designer or None, Unassigned tab, phone-size My Jobs
+    // panel; 945e022 designers-at-every-stage rode along). Never the local
+    // clock (CLAUDE.md).
+    time: '10:46',
+    headsUp: [
+      'Every job now needs a designer picked, or "None", before it can move to Ongoing or onto the schedule. Older jobs will ask once the next time they are pushed.',
+    ],
+    added: [
+      'Schedulers: a new "Unassigned" list in My Jobs shows scheduled jobs with no driver, under each sales person.',
+      'Designers can be picked at any stage, including Drafts. They are told once the job is Ongoing.',
+    ],
+    improved: [
+      'The design brief description is no longer required.',
+      'My Jobs on a phone now fills the screen, with bigger text and buttons.',
+    ],
+  },
+  {
     date: '2026-11-19',
     // 12:44 SGT, decoded from the production deployment's own x-vercel-id
     // epoch 1795063458526, captured the moment /api/version flipped to
