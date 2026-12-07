@@ -543,8 +543,8 @@ export type StageJob = {
   salesName:      string | null
   /** Jobs tab groups (0072) — null when not grouped. */
   group_id:       string | null
-  /** A confirmed driver is on it — the scheduler's Unassigned tab (2026-12-04). */
-  hasDriver:      boolean
+  /** Confirmed crew is on it, driver or support — the scheduler's Unassigned tab. */
+  hasCrew:        boolean
 }
 
 /** Sales people, by name — the headings of the scheduler's Unassigned tab. */
@@ -561,7 +561,7 @@ export async function getSalesPeople(): Promise<Array<{ id: string; name: string
 // users onto jobs in a PostgREST select (standing rule, broke twice).
 export async function getStageJobs(statuses: JobStatus[]): Promise<StageJob[]> {
   const supabase = await createClient()
-  type Row = Omit<StageJob, 'coordinatorIds' | 'designerIds' | 'designerNames' | 'arrange_state' | 'arrangement' | 'salesName' | 'hasDriver'> & {
+  type Row = Omit<StageJob, 'coordinatorIds' | 'designerIds' | 'designerNames' | 'arrange_state' | 'arrangement' | 'salesName' | 'hasCrew'> & {
     arrange_state:    unknown
     arrangement:      unknown
     job_coordinators: Array<{ user_id: string }>
@@ -586,8 +586,9 @@ export async function getStageJobs(statuses: JobStatus[]): Promise<StageJob[]> {
   }
   return rows.map(({ job_coordinators, job_designers, job_assignees, arrange_state, arrangement, ...r }) => ({
     ...r,
-    // Same rule as the 4pm check: support crew or a suggestion is not a driver.
-    hasDriver:      job_assignees.some(a => !a.is_suggestion && !a.is_sub_installer),
+    // Confirmed support crew counts (Nic, 2026-12-07): the driver is often
+    // settled last. Looser than the 4pm check, which still wants a driver.
+    hasCrew:        job_assignees.some(a => !a.is_suggestion),
     coordinatorIds: job_coordinators.map(c => c.user_id),
     designerIds:    job_designers.map(d => d.user_id),
     designerNames:  job_designers.map(d => names.get(d.user_id)).filter((n): n is string => !!n),

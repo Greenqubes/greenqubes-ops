@@ -295,6 +295,7 @@ export function JobDetailShell({
   const [selectedInstallerIds,    setSelectedInstallerIds]   = useState<string[]>(crewSeed?.driverIds ?? initialAssigneeIds)
   const [suggestedInstallerIds,   setSuggestedInstallerIds]  = useState<string[]>(initialSuggestedIds)
   const [selectedSubIds,          setSelectedSubIds]         = useState<string[]>(crewSeed?.supportIds ?? initialSubAssignedIds)
+  const [showAllDrivers,          setShowAllDrivers]         = useState(false)
   const [suggestedSubIds,         setSuggestedSubIds]        = useState<string[]>(initialSubSuggestedIds)
   const [selectedCoordinatorIds, setSelectedCoordinatorIds] = useState<string[]>(initialCoordinatorIds)
   const [selectedDesignerIds,    setSelectedDesignerIds]    = useState<string[]>(initialDesignerIds)
@@ -1455,8 +1456,11 @@ export function JobDetailShell({
   }
 
   // ── Installer grid: per-role behaviour ──────────────────────────────────────
-  const toggleFormal = (id: string) =>
+  const toggleFormal = (id: string) => {
+    // One row per person per job: a driver pick leaves Support crew.
+    setSelectedSubIds(prev => prev.filter(x => x !== id))
     setSelectedInstallerIds(prev => prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id])
+  }
 
   const salesCanSuggest = isSales && !readOnly && status !== 'scheduled'
   // Coordinator suggests at ANY job status (edit 8) — unlike sales, whose
@@ -1535,7 +1539,11 @@ export function JobDetailShell({
   // PLUS every other role, dispatched for night jobs / manpower shortage.
   // All of them ride the existing is_sub_installer flag and save paths.
   // Narrowed to SUPPORT_CREW_ROLES inside the bucket (2026-09-28).
-  const subPool = [...installers.filter(i => !mainEngagedIds.has(i.id)), ...supportUsers]
+  const subPool = [...installers, ...supportUsers].filter(i => !mainEngagedIds.has(i.id))
+  // The scheduler may make anyone a driver for one job (Nic, 2026-12-07).
+  // Whoever is already on the main crew stays listed, so they can be taken off.
+  const mainShownIds = new Set([...mainEngagedIds, ...initialAssigneeIds])
+  const driverPool = [...installers, ...supportUsers.filter(u => showAllDrivers || mainShownIds.has(u.id))]
   // Anyone already on this job's crew stays listed even if their role is now
   // excluded — otherwise an earlier pick could never be taken off.
   const subKeepIds = new Set([
@@ -1783,7 +1791,14 @@ export function JobDetailShell({
               people clash-checked; every other installer is picked in the
               Support crew bucket below. */}
           <div className="border-t border-line px-4 pt-3 pb-4">
-            <p className="text-[13px] font-semibold uppercase tracking-wide text-muted mb-3">Drivers</p>
+            <div className="flex items-center justify-between mb-3">
+              <p className="text-[13px] font-semibold uppercase tracking-wide text-muted">Drivers</p>
+              {canAssign && !readOnly && (
+                <button type="button" onClick={() => setShowAllDrivers(v => !v)} className="text-xs font-medium text-brand-green hover:underline">
+                  {showAllDrivers ? 'Drivers only' : 'Show everyone'}
+                </button>
+              )}
+            </div>
             {stage === 'ongoing' && !isInstaller && (
               <p className="text-xs text-muted -mt-2 mb-3">{t(lang, 'crewNeedsSchedule')}</p>
             )}
@@ -1796,7 +1811,7 @@ export function JobDetailShell({
               />
             ) : (
               <InstallerGrid
-                installers={installers}
+                installers={driverPool}
                 lang={lang}
                 stateOf={installerStateOf}
                 onToggle={installerOnToggle}

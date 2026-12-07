@@ -98,12 +98,12 @@ check('designer: an assigned job in To arrange', ids(myJobs(aJobs, ME, 'designer
 check('a scheduled job never lands in To arrange', myJobs([j('x', 'scheduled', '2026-11-20', { created_by: ME })], ME).arrange, [])
 
 // The scheduler's Unassigned tab (Nic, 2026-12-04).
-const u = (id: string, status: string, date: string | null, pic: string | null, o: { hasDriver?: boolean; date_end?: string; salesName?: string } = {}) =>
+const u = (id: string, status: string, date: string | null, pic: string | null, o: { hasCrew?: boolean; date_end?: string; salesName?: string } = {}) =>
   ({ id, status, date, sales_poc_id: pic, ...o })
 const ug = unassignedBySales([
   u('late',       'scheduled', '2026-12-10', 's-amy'),
   u('soon',       'scheduled', '2026-12-05', 's-amy'),
-  u('has-driver', 'scheduled', '2026-12-06', 's-amy', { hasDriver: true }),
+  u('has-crew',   'scheduled', '2026-12-06', 's-amy', { hasCrew: true }),
   u('past',       'scheduled', '2026-12-01', 's-amy'),
   u('running',    'scheduled', '2026-12-02', 's-amy', { date_end: '2026-12-04' }),   // multi-day, ends today
   u('ongoing',    'awaiting_date', '2026-12-08', 's-amy'),
@@ -112,7 +112,7 @@ const ug = unassignedBySales([
 ], [{ id: 's-amy', name: 'Amy' }, { id: 's-ben', name: 'Ben' }], '2026-12-04')
 check('every sales person has a heading, even with no jobs; other PICs after them',
   ug.map(g => g.name), ['Amy', 'Ben', 'Joe', null])
-check('only scheduled, driverless jobs from today on, soonest first', ids(ug[0].jobs), ['running', 'soon', 'late'])
+check('only scheduled jobs with no crew, from today on, soonest first', ids(ug[0].jobs), ['running', 'soon', 'late'])
 check('a sales person with nothing is still listed', ug[1].jobs, [])
 check('no person-in-charge gets its own group', ids(ug[3].jobs), ['no-pic'])
 

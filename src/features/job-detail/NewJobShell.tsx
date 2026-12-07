@@ -68,6 +68,7 @@ export function NewJobShell({ userId, lang, salesPocOptions, allInstallers, supp
   // Support crew at creation (Nic, 2026-09-28) — it used to exist only on the
   // edit form, so crew could only be added after saving and reopening.
   const [selectedSubIds,        setSelectedSubIds]       = useState<string[]>([])
+  const [showAllDrivers,        setShowAllDrivers]       = useState(false)
   const [selectedCoordIds,      setSelectedCoordIds]     = useState<string[]>([])
   const [selectedDesignerIds,   setSelectedDesignerIds]  = useState<string[]>([])
   // "None" tile (Nic, 2026-12-04): this job needs no designer.
@@ -103,6 +104,8 @@ export function NewJobShell({ userId, lang, salesPocOptions, allInstallers, supp
   // feedback edit 8 (Nic explicit, 2026-08-27): coordinator loses formal
   // installer assignment everywhere, including here at job creation.
   const suggestMode = role === 'sales' || role === 'coordinator'
+  // Picked non-drivers stay listed after the toggle is switched back.
+  const driverPool = [...allInstallers, ...supportUsers.filter(u => showAllDrivers || selectedIds.includes(u.id))]
 
   // Designers picker: editable for sales/scheduler/coordinator/admin,
   // read-only chips for designer/production — matches the edit form's
@@ -567,12 +570,20 @@ export function NewJobShell({ userId, lang, salesPocOptions, allInstallers, supp
             {/* Drivers — same sub-section framing as the edit page (Nic,
                 2026-09-07); everyone else is picked in Support crew. */}
             <div className="border-t border-line px-4 pt-3 pb-4">
-              <p className="text-[13px] font-semibold uppercase tracking-wide text-muted mb-3">Drivers</p>
-              {allInstallers.length === 0 ? (
+              <div className="flex items-center justify-between mb-3">
+                <p className="text-[13px] font-semibold uppercase tracking-wide text-muted">Drivers</p>
+                {/* The scheduler may make anyone a driver for one job (Nic, 2026-12-07). */}
+                {!suggestMode && (
+                  <button type="button" onClick={() => setShowAllDrivers(v => !v)} className="text-xs font-medium text-brand-green hover:underline">
+                    {showAllDrivers ? 'Drivers only' : 'Show everyone'}
+                  </button>
+                )}
+              </div>
+              {driverPool.length === 0 ? (
                 <p className="text-sm text-muted">No drivers found.</p>
               ) : (
                 <InstallerGrid
-                  installers={allInstallers}
+                  installers={driverPool}
                   lang={lang}
                   stateOf={id => selectedIds.includes(id) ? (suggestMode ? 'suggested' : 'assigned') : 'none'}
                   onToggle={id => {
@@ -594,7 +605,7 @@ export function NewJobShell({ userId, lang, salesPocOptions, allInstallers, supp
                 Drivers already picked above are left out of this pool. */}
             <SubInstallerBucket
               lang={lang}
-              installers={[...allInstallers.filter(i => !selectedIds.includes(i.id)), ...supportUsers]}
+              installers={[...allInstallers, ...supportUsers].filter(i => !selectedIds.includes(i.id))}
               keepIds={new Set(selectedSubIds)}
               subCount={selectedSubIds.length}
               stateOf={id => selectedSubIds.includes(id) ? (suggestMode ? 'suggested' : 'assigned') : 'none'}
