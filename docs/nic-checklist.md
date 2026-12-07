@@ -56,7 +56,8 @@ _Last updated: 2026-11-05 (feat-bugs — **the auto-fixer is live.** Every night
 _Last updated: 2026-11-13 (feat-jobs — **six things went live over four days.** Installers have All Jobs and a Team box (11 Nov). Every job has a Gallery; you can tick jobs and move them back a stage together; the job chat is open to the whole office (12 Nov). Jobs can be grouped on the Jobs tab, and the Greenqubes Jobs sheet now fills itself from the app every hour, view only (13 Nov). The six small things the groups review left were fixed the same evening. "What's new" tells the team about all of it.)_
 
 _Last updated: 2026-11-17 (feat-jobs — **the Greenqubes Jobs sheet now comes out in your scheduler's layout.** Each day: jobs with two or more drivers first, then each driver's jobs in their colour, outside installers, jobs with no driver yet, then MC / On leave / On course / PH in red. Strict times are a red cell; Production and DO get a ✓. Column K is wider and the year sits in L2. Live 16 Nov 7:56 PM and 17 Nov 7:24 PM. It shows on the sheet once you paste the new script.)_
-n_Last updated: 2026-12-05 (feat-jobs — **every job now needs a designer picked, or "None", before it moves to Ongoing or onto the schedule.** Schedulers have an Unassigned list in My Jobs: scheduled jobs with no driver, under each sales person. On a phone, My Jobs fills the screen with bigger text. Live 5 Dec 10:46 AM. "What's new" tells the team once the entry is pushed.)_
+
+_Last updated: 2026-12-05 (feat-jobs — **every job now needs a designer picked, or "None", before it moves to Ongoing or onto the schedule.** Schedulers have an Unassigned list in My Jobs: scheduled jobs with no driver, under each sales person. On a phone, My Jobs fills the screen with bigger text. Live 5 Dec 10:46 AM. "What's new" tells the team once the entry is pushed.)_
 
 ## Pending — Next Session
 
