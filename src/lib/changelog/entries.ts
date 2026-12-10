@@ -34,6 +34,20 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    date: '2026-12-10',
+    // 17:47 SGT, decoded from the production deployment's own x-vercel-id
+    // epoch 1796896076224, captured the moment /api/version flipped to
+    // commit f6883eb (Person-in-Charge required and moved into Job Details).
+    // Never the local clock (CLAUDE.md).
+    time: '17:47',
+    headsUp: [
+      'Person-in-Charge is now required before a job leaves Drafts. Schedulers: it starts blank on your new and duplicated jobs, so pick the sales person.',
+    ],
+    improved: [
+      'Person-in-Charge and Sub POC / Coordinators moved into Job Details, above Production ready / DO issued.',
+    ],
+  },
+  {
     date: '2026-12-07',
     // 17:26 SGT, decoded from the production deployment's own x-vercel-id
     // epoch 1796635591478, captured the moment /api/version flipped to

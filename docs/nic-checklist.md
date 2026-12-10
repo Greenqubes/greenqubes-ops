@@ -59,10 +59,17 @@ _Last updated: 2026-11-17 (feat-jobs — **the Greenqubes Jobs sheet now comes o
 
 _Last updated: 2026-12-05 (feat-jobs — **every job now needs a designer picked, or "None", before it moves to Ongoing or onto the schedule.** Schedulers have an Unassigned list in My Jobs: scheduled jobs with no driver, under each sales person. On a phone, My Jobs fills the screen with bigger text. Live 5 Dec 10:46 AM. "What's new" tells the team once the entry is pushed.)_
 _Last updated: 2026-12-07 (feat-jobs — **schedulers can pick anyone as a job's driver, and the Unassigned list is no longer flooded.** "Show everyone" beside Drivers on a job lists every user. A job leaves Unassigned once anyone is confirmed on it, driver or support crew. Two gaps from a review of the designer work are closed. Live 7 Dec 5:26 PM. One decision is waiting for you: whether the 4pm Telegram should follow the new Unassigned rule.)_
+_Last updated: 2026-12-10 (feat-jobs — **Person-in-Charge is now required before a job leaves Drafts, and it starts blank for the scheduler.** It moved, with Sub POC / Coordinators, into Job Details just above the Production ready / DO issued tickboxes. A Draft can still be saved without it. Live 10 Dec 5:47 PM. **To do:** ask the scheduler to make one new job and check he is asked for the sales person.)_
 
 ## Pending — Next Session
 
 _Tidied with Nic 2026-09-28: ~85 items went through one by one and came down to about 25 plus a Someday list. Dropped items and the full reasoning behind every kept one are in [nic-checklist-archive-20260928.md](nic-checklist-archive-20260928.md)._
+
+### Person-in-Charge required — ✅ LIVE on production 2026-12-10
+
+- [ ] **Ask the scheduler to create one new job** and check Person-in-Charge starts blank and Save as Ongoing asks for it.
+- [ ] **Decide: fix the old jobs that still carry the scheduler's name?** Nothing was changed on existing jobs.
+- [ ] **Decide: should jobs the scheduler creates through the assistant chat also start blank?** Not checked this session.
 
 ### Anyone as driver + Unassigned tab — ✅ LIVE on production 2026-12-07
 
@@ -221,6 +228,13 @@ _Checklist page (your ticks and notes are saved there): https://claude.ai/artifa
 - FCFS extra views (Week / Month / By Project / By Installer)
 - Schedule page visual overhaul
 - Smarter automatic corner-finding for the DO scanner (only if dragging becomes a complaint)
+
+## Done This Session ✓ (2026-12-10, feat-jobs — Person-in-Charge Required, Moved into Job Details, Blank for Schedulers, LIVE)
+
+- [x] **[Nic] Asked for Person-in-Charge to be more visible, blank for the scheduler, and required.** Built.
+- [x] **[Nic] Added Sub POC / Coordinators to the move,** then placed both between Punctuality and the Production ready / DO issued tickboxes.
+- [x] **[Nic] Pushed to dev twice, then to main.** Live 10 Dec 5:47 PM.
+- [x] **[Nic] AI importance question skipped** this session (your call).
 
 ## Done This Session ✓ (2026-12-07, feat-jobs — Anyone as Driver, Unassigned Tab Counts Support Crew, Designer Review Fixes, LIVE)
 
