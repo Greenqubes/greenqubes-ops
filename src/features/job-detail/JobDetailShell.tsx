@@ -1624,6 +1624,57 @@ export function JobDetailShell({
               {createdByName && (
                 <p className="text-xs text-muted mb-3">{t(lang, 'createdByLabel')} {createdByName}</p>
               )}
+              {/* Person-in-Charge + coordinators lead Job Details (Nic,
+                  2026-12-10) so whoever opens the job sees whose it is first. */}
+              <div className="space-y-4 mb-4" data-required-field="sales_poc_id">
+                {/* Person-in-Charge */}
+                <Field label="Person-in-Charge" error={missingFields.includes('sales_poc_id') && !watch('sales_poc_id') ? t(lang, 'requiredField') : undefined}>
+                  {isInstaller ? (
+                    <div className="w-full rounded-lg border border-line bg-bg px-3 py-2 text-sm text-ink2">
+                      {salesPocOptions.find(o => o.id === watch('sales_poc_id'))?.label ?? '—'}
+                    </div>
+                  ) : (
+                    <div className="flex items-center gap-2">
+                      <div className="flex-1">
+                        <Controller
+                          control={control}
+                          name="sales_poc_id"
+                          render={({ field }) => (
+                            <SearchableSelect
+                              value={salesPocOptions.find(o => o.id === field.value)?.label ?? ''}
+                              onChange={label => {
+                                const found = salesPocOptions.find(o => o.label === label)
+                                if (found) field.onChange(found.id)
+                              }}
+                              options={salesPocOptions}
+                              disabled={readOnly || !canEditCore}
+                            />
+                          )}
+                        />
+                      </div>
+                      {watch('sales_poc_id') !== originalSalesPocId && !readOnly && canEditCore && (
+                        <button
+                          type="button"
+                          onClick={() => setValue('sales_poc_id', originalSalesPocId, { shouldDirty: true })}
+                          className="w-7 h-7 flex items-center justify-center rounded-full border border-line bg-bg text-muted hover:text-terracotta hover:border-terracotta transition-colors shrink-0 text-base leading-none"
+                        >
+                          ×
+                        </button>
+                      )}
+                    </div>
+                  )}
+                </Field>
+
+                {/* Sub POC / Coordinators */}
+                <Field label="Sub POC / Coordinators">
+                  <MultiUserSelect
+                    options={coordinatorOptions}
+                    value={selectedCoordinatorIds}
+                    onChange={setSelectedCoordinatorIds}
+                    disabled={readOnly || !canEditCore}
+                  />
+                </Field>
+              </div>
               <CoreSection
                 bare
                 register={register}
@@ -1711,54 +1762,6 @@ export function JobDetailShell({
         {/* ── Team card ───────────────────────────────────────────── */}
         <CollapseCard title={t(lang, 'tabTeam')} storageKey="gq-jobcard-team" bodyClassName="p-0">
           <div className="p-4 space-y-4">
-
-            {/* Person-in-Charge */}
-            <Field label="Person-in-Charge">
-              {isInstaller ? (
-                <div className="w-full rounded-lg border border-line bg-bg px-3 py-2 text-sm text-ink2">
-                  {salesPocOptions.find(o => o.id === watch('sales_poc_id'))?.label ?? '—'}
-                </div>
-              ) : (
-                <div className="flex items-center gap-2">
-                  <div className="flex-1">
-                    <Controller
-                      control={control}
-                      name="sales_poc_id"
-                      render={({ field }) => (
-                        <SearchableSelect
-                          value={salesPocOptions.find(o => o.id === field.value)?.label ?? ''}
-                          onChange={label => {
-                            const found = salesPocOptions.find(o => o.label === label)
-                            if (found) field.onChange(found.id)
-                          }}
-                          options={salesPocOptions}
-                          disabled={readOnly || !canEditCore}
-                        />
-                      )}
-                    />
-                  </div>
-                  {watch('sales_poc_id') !== originalSalesPocId && !readOnly && canEditCore && (
-                    <button
-                      type="button"
-                      onClick={() => setValue('sales_poc_id', originalSalesPocId, { shouldDirty: true })}
-                      className="w-7 h-7 flex items-center justify-center rounded-full border border-line bg-bg text-muted hover:text-terracotta hover:border-terracotta transition-colors shrink-0 text-base leading-none"
-                    >
-                      ×
-                    </button>
-                  )}
-                </div>
-              )}
-            </Field>
-
-            {/* Sub POC / Coordinators */}
-            <Field label="Sub POC / Coordinators">
-              <MultiUserSelect
-                options={coordinatorOptions}
-                value={selectedCoordinatorIds}
-                onChange={setSelectedCoordinatorIds}
-                disabled={readOnly || !canEditCore}
-              />
-            </Field>
 
             {/* Notes — label shares its row with the Suggest button */}
             {isInstaller ? (

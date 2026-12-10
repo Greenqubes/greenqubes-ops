@@ -20,7 +20,7 @@ function check(name: string, actual: unknown, expected: unknown) {
 }
 
 const full = {
-  project_title: 'Fossil', date: '2026-10-15', client: 'Fossil SG',
+  sales_poc_id: 'user-1', project_title: 'Fossil', date: '2026-10-15', client: 'Fossil SG',
   client_poc_name: 'Marvin', client_poc_phone: '91234567', location: '313 Orchard Rd',
 }
 const noDate = { ...full, date: '' }
@@ -32,8 +32,8 @@ console.log('required fields per stage:')
 check('Ongoing does NOT require a date', missingForStage('ongoing', noDate), [])
 check('Scheduled still requires the date', missingForStage('scheduled', noDate), ['date'])
 check('a Draft requires nothing at all (Nic, 2026-10-09)', missingForStage('draft', {}), [])
-check('Ongoing requires the other five', missingForStage('ongoing', {}),
-  ['project_title', 'client', 'client_poc_name', 'client_poc_phone', 'location'])
+check('Ongoing requires everything but the date', missingForStage('ongoing', {}),
+  ['sales_poc_id', 'project_title', 'client', 'client_poc_name', 'client_poc_phone', 'location'])
 check('Ongoing list has no date', REQUIRED_FOR_STAGE.ongoing.includes('date'), false)
 
 console.log('cannot empty a required field at its stage:')

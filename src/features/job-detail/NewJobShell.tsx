@@ -132,7 +132,9 @@ export function NewJobShell({ userId, lang, salesPocOptions, allInstallers, supp
       quote_amount:            '',
       supplier_cost:           '',
       margin_notes:            '',
-      sales_poc_id:            userId,
+      // A scheduler enters jobs for sales, so theirs starts empty and has to
+      // be picked (Nic, 2026-12-10). A plain admin arrives as 'scheduler'.
+      sales_poc_id:            role === 'scheduler' ? '' : userId,
       lat:                     null,
       lng:                     null,
     },
@@ -207,7 +209,7 @@ export function NewJobShell({ userId, lang, salesPocOptions, allInstallers, supp
           // insert a private Draft (raw 'pending' — see job-stage.ts), and the
           // submit route flips a push to scheduled and notifies schedulers.
           status: plan.status,
-          sales_poc_id:            values.sales_poc_id || userId,
+          sales_poc_id:            values.sales_poc_id || null,
           project_title:           values.project_title || null,
           date:                    toDbDate(values.date),
           date_end:                values.date_end || null,
@@ -459,6 +461,36 @@ export function NewJobShell({ userId, lang, salesPocOptions, allInstallers, supp
           <div className="flex flex-col gap-4">
             <div data-tour="job-details">
               <CollapseCard title={t(lang, 'jobDetails')} storageKey="gq-jobcard-details" openSignal={revealDetails}>
+                {/* Person-in-Charge + coordinators lead Job Details (Nic,
+                    2026-12-10) so whoever fills the form sets them first. */}
+                <div className="space-y-4 mb-4">
+                  <div data-required-field="sales_poc_id">
+                    <Field label="Person-in-Charge" error={missingFields.includes('sales_poc_id') && !watch('sales_poc_id') ? t(lang, 'requiredField') : undefined}>
+                      <Controller
+                        control={control}
+                        name="sales_poc_id"
+                        render={({ field }) => (
+                          <SearchableSelect
+                            value={salesPocOptions.find(o => o.id === field.value)?.label ?? ''}
+                            onChange={label => {
+                              const found = salesPocOptions.find(o => o.label === label)
+                              if (found) field.onChange(found.id)
+                            }}
+                            options={salesPocOptions}
+                            disabled={false}
+                          />
+                        )}
+                      />
+                    </Field>
+                  </div>
+                  <Field label="Sub POC / Coordinators">
+                    <MultiUserSelect
+                      options={coordinatorOptions}
+                      value={selectedCoordIds}
+                      onChange={setSelectedCoordIds}
+                    />
+                  </Field>
+                </div>
                 <CoreSection
                   bare
                   register={register}
@@ -529,30 +561,6 @@ export function NewJobShell({ userId, lang, salesPocOptions, allInstallers, supp
           />
           <CollapseCard title={t(lang, 'tabTeam')} storageKey="gq-jobcard-team" bodyClassName="p-0">
             <div className="p-4 space-y-4">
-              <Field label="Person-in-Charge">
-                <Controller
-                  control={control}
-                  name="sales_poc_id"
-                  render={({ field }) => (
-                    <SearchableSelect
-                      value={salesPocOptions.find(o => o.id === field.value)?.label ?? ''}
-                      onChange={label => {
-                        const found = salesPocOptions.find(o => o.label === label)
-                        if (found) field.onChange(found.id)
-                      }}
-                      options={salesPocOptions}
-                      disabled={false}
-                    />
-                  )}
-                />
-              </Field>
-              <Field label="Sub POC / Coordinators">
-                <MultiUserSelect
-                  options={coordinatorOptions}
-                  value={selectedCoordIds}
-                  onChange={setSelectedCoordIds}
-                />
-              </Field>
               <SuggestField
                 label={t(lang, 'notes')}
                 value={watch('notes')}
