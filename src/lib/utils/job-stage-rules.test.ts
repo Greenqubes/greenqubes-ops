@@ -33,7 +33,7 @@ check('Ongoing does NOT require a date', missingForStage('ongoing', noDate), [])
 check('Scheduled still requires the date', missingForStage('scheduled', noDate), ['date'])
 check('a Draft requires nothing at all (Nic, 2026-10-09)', missingForStage('draft', {}), [])
 check('Ongoing requires everything but the date', missingForStage('ongoing', {}),
-  ['sales_poc_id', 'project_title', 'client', 'client_poc_name', 'client_poc_phone', 'location'])
+  ['project_title', 'client', 'client_poc_name', 'client_poc_phone', 'location', 'sales_poc_id'])
 check('Ongoing list has no date', REQUIRED_FOR_STAGE.ongoing.includes('date'), false)
 
 console.log('cannot empty a required field at its stage:')

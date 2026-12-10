@@ -23,13 +23,13 @@ export type RequiredJobField =
  * field a person can see, not whichever key happened to be checked first.
  */
 export const REQUIRED_JOB_FIELDS: RequiredJobField[] = [
-  'sales_poc_id',
   'project_title',
   'date',
   'client',
   'client_poc_name',
   'client_poc_phone',
   'location',
+  'sales_poc_id',
 ]
 
 type MaybeText = string | null | undefined

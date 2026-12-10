@@ -461,38 +461,42 @@ export function NewJobShell({ userId, lang, salesPocOptions, allInstallers, supp
           <div className="flex flex-col gap-4">
             <div data-tour="job-details">
               <CollapseCard title={t(lang, 'jobDetails')} storageKey="gq-jobcard-details" openSignal={revealDetails}>
-                {/* Person-in-Charge + coordinators lead Job Details (Nic,
-                    2026-12-10) so whoever fills the form sets them first. */}
-                <div className="space-y-4 mb-4">
-                  <div data-required-field="sales_poc_id">
-                    <Field label="Person-in-Charge" error={missingFields.includes('sales_poc_id') && !watch('sales_poc_id') ? t(lang, 'requiredField') : undefined}>
-                      <Controller
-                        control={control}
-                        name="sales_poc_id"
-                        render={({ field }) => (
-                          <SearchableSelect
-                            value={salesPocOptions.find(o => o.id === field.value)?.label ?? ''}
-                            onChange={label => {
-                              const found = salesPocOptions.find(o => o.label === label)
-                              if (found) field.onChange(found.id)
-                            }}
-                            options={salesPocOptions}
-                            disabled={false}
-                          />
-                        )}
-                      />
-                    </Field>
-                  </div>
-                  <Field label="Sub POC / Coordinators">
-                    <MultiUserSelect
-                      options={coordinatorOptions}
-                      value={selectedCoordIds}
-                      onChange={setSelectedCoordIds}
-                    />
-                  </Field>
-                </div>
                 <CoreSection
                   bare
+                  beforeFlags={
+                    <>
+                    {/* Person-in-Charge + coordinators sit between Punctuality and the
+                        Production ready / DO issued row (Nic, 2026-12-10). */}
+                    <div className="space-y-4">
+                      <div data-required-field="sales_poc_id">
+                        <Field label="Person-in-Charge" error={missingFields.includes('sales_poc_id') && !watch('sales_poc_id') ? t(lang, 'requiredField') : undefined}>
+                          <Controller
+                            control={control}
+                            name="sales_poc_id"
+                            render={({ field }) => (
+                              <SearchableSelect
+                                value={salesPocOptions.find(o => o.id === field.value)?.label ?? ''}
+                                onChange={label => {
+                                  const found = salesPocOptions.find(o => o.label === label)
+                                  if (found) field.onChange(found.id)
+                                }}
+                                options={salesPocOptions}
+                                disabled={false}
+                              />
+                            )}
+                          />
+                        </Field>
+                      </div>
+                      <Field label="Sub POC / Coordinators">
+                        <MultiUserSelect
+                          options={coordinatorOptions}
+                          value={selectedCoordIds}
+                          onChange={setSelectedCoordIds}
+                        />
+                      </Field>
+                    </div>
+                    </>
+                  }
                   register={register}
                   errors={errors}
                   control={control}

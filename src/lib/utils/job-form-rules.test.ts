@@ -38,7 +38,7 @@ function check(name: string, actual: unknown, expected: unknown) {
 // The six fields Nic marked required on 2026-09-10, in on-screen order so
 // the form can jump to the FIRST one a person still has to fill.
 check('the required fields, in screen order', REQUIRED_JOB_FIELDS,
-  ['sales_poc_id', 'project_title', 'date', 'client', 'client_poc_name', 'client_poc_phone', 'location'])
+  ['project_title', 'date', 'client', 'client_poc_name', 'client_poc_phone', 'location', 'sales_poc_id'])
 
 const full = {
   sales_poc_id:     'user-1',
@@ -53,7 +53,7 @@ const full = {
 check('everything filled → nothing missing', missingRequiredJobFields(full), [])
 check('empty form → all six, in order', missingRequiredJobFields({}), REQUIRED_JOB_FIELDS)
 check('one gap → just that one', missingRequiredJobFields({ ...full, location: '' }), ['location'])
-check('no Person-in-Charge → missing, and first', missingRequiredJobFields({ ...full, sales_poc_id: '', location: '' }), ['sales_poc_id', 'location'])
+check('no Person-in-Charge → missing, and last (it sits lowest on screen)', missingRequiredJobFields({ ...full, sales_poc_id: '', location: '' }), ['location', 'sales_poc_id'])
 check('whitespace is not a value', missingRequiredJobFields({ ...full, project_title: '   ' }), ['project_title'])
 check('null and undefined count as missing',
   missingRequiredJobFields({ ...full, client: null, client_poc_phone: undefined }),
