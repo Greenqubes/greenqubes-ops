@@ -31,7 +31,7 @@ export function InstallerJobCard({ job, lang }: Props) {
         <div className="flex items-start justify-between gap-3">
           {/* Nic's pick B (2026-11-07): the installer's own card shape, full
               address, and the crew in a Team box. The date stays — this card
-              also lists Up next / This week, which span several days. */}
+              also lists This week, which spans several days. */}
           <div className="flex-1 min-w-0 space-y-1.5">
             <div className="flex items-center justify-between gap-2">
               <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5">

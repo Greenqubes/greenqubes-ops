@@ -96,7 +96,9 @@ export async function POST(
       // completion, and rating column deliberately stay at their column
       // defaults (null / false) — never copied. Designers (job_designers)
       // are never copied either; nothing here touches that table.
-      sales_poc_id:            profile.id,
+      // A scheduler's copy starts with no Person-in-Charge, like their New
+      // Job form, so it is picked on purpose (Nic, 2026-12-10).
+      sales_poc_id:            role === 'scheduler' ? null : profile.id,
       created_by:              profile.id,
       visibility:              ['role:sales', 'role:scheduler'],
     } as never)

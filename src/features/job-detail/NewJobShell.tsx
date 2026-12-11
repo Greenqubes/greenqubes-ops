@@ -39,6 +39,7 @@ import type { Role } from '@/lib/supabase/types'
 import type { Stage } from '@/lib/utils/job-stage'
 import { newJobPlan } from '@/lib/utils/job-stage-rules'
 import { toDbDate } from '@/lib/utils/job-form-rules'
+import { designerChoiceMade } from '@/lib/utils/design-brief-rules'
 
 interface Props {
   userId:          string
@@ -67,8 +68,11 @@ export function NewJobShell({ userId, lang, salesPocOptions, allInstallers, supp
   // Support crew at creation (Nic, 2026-09-28) — it used to exist only on the
   // edit form, so crew could only be added after saving and reopening.
   const [selectedSubIds,        setSelectedSubIds]       = useState<string[]>([])
+  const [showAllDrivers,        setShowAllDrivers]       = useState(false)
   const [selectedCoordIds,      setSelectedCoordIds]     = useState<string[]>([])
   const [selectedDesignerIds,   setSelectedDesignerIds]  = useState<string[]>([])
+  // "None" tile (Nic, 2026-12-04): this job needs no designer.
+  const [noDesigner,            setNoDesigner]           = useState(false)
   // Design brief card (Task 6).
   // Brief text, and a picked due date (with dueManual, per handleDueDate
   // below), all ride into the create payload; dueManual is only ever true
@@ -100,6 +104,8 @@ export function NewJobShell({ userId, lang, salesPocOptions, allInstallers, supp
   // feedback edit 8 (Nic explicit, 2026-08-27): coordinator loses formal
   // installer assignment everywhere, including here at job creation.
   const suggestMode = role === 'sales' || role === 'coordinator'
+  // Picked non-drivers stay listed after the toggle is switched back.
+  const driverPool = [...allInstallers, ...supportUsers.filter(u => showAllDrivers || selectedIds.includes(u.id))]
 
   // Designers picker: editable for sales/scheduler/coordinator/admin,
   // read-only chips for designer/production — matches the edit form's
@@ -126,7 +132,9 @@ export function NewJobShell({ userId, lang, salesPocOptions, allInstallers, supp
       quote_amount:            '',
       supplier_cost:           '',
       margin_notes:            '',
-      sales_poc_id:            userId,
+      // A scheduler enters jobs for sales, so theirs starts empty and has to
+      // be picked (Nic, 2026-12-10). A plain admin arrives as 'scheduler'.
+      sales_poc_id:            role === 'scheduler' ? '' : userId,
       lat:                     null,
       lng:                     null,
     },
@@ -138,7 +146,7 @@ export function NewJobShell({ userId, lang, salesPocOptions, allInstallers, supp
   useUnsavedWork('new-job',
     isDirty || saving || briefText.trim().length > 0 ||
     selectedIds.length > 0 || selectedSubIds.length > 0 ||
-    selectedCoordIds.length > 0 || selectedDesignerIds.length > 0 ||
+    selectedCoordIds.length > 0 || selectedDesignerIds.length > 0 || noDesigner ||
     pendingFiles.length > 0,
   )
 
@@ -178,6 +186,11 @@ export function NewJobShell({ userId, lang, salesPocOptions, allInstallers, supp
       showError(t(lang, target === 'ongoing' ? 'requiredFieldsMissingOngoing' : 'requiredFieldsMissing'))
       return
     }
+    // Past Drafts a job needs a designer or None (Nic, 2026-12-04).
+    if (target !== 'draft' && !designerChoiceMade(selectedDesignerIds.length, noDesigner)) {
+      showError(t(lang, 'designerChoiceNeeded'))
+      return
+    }
     // Designers may be picked at every stage (Nic, 2026-11-24); with no
     // brief written the form asks first, and can always be told to carry on.
     if (!(await confirmBrief({ selectedDesignerIds, savedDesignerIds: [], briefText }))) return
@@ -196,7 +209,7 @@ export function NewJobShell({ userId, lang, salesPocOptions, allInstallers, supp
           // insert a private Draft (raw 'pending' — see job-stage.ts), and the
           // submit route flips a push to scheduled and notifies schedulers.
           status: plan.status,
-          sales_poc_id:            values.sales_poc_id || userId,
+          sales_poc_id:            values.sales_poc_id || null,
           project_title:           values.project_title || null,
           date:                    toDbDate(values.date),
           date_end:                values.date_end || null,
@@ -303,11 +316,11 @@ export function NewJobShell({ userId, lang, salesPocOptions, allInstallers, supp
         })
       }
 
-      // Attach selected designers — the route notifies each one (bell +
-      // Telegram) unless the job is a Draft, where the pick is silent. A push
-      // inserts a Draft, so for a push they are attached AFTER /submit
-      // succeeds and are told there and then.
-      if (!plan.designersAfterPush) await attachDesigners(job.id)
+      // Attach selected designers (or None) — the route notifies each one
+      // (bell + Telegram) unless the job is a Draft, where the pick is
+      // silent. A push inserts a Draft: /submit needs the choice already on
+      // it, and tells the designers itself when the job leaves Drafts.
+      await attachDesigners(job.id)
 
       // Push onto the schedule — but first check for installer
       // double-bookings, exactly like the edit form does.
@@ -341,7 +354,6 @@ export function NewJobShell({ userId, lang, salesPocOptions, allInstallers, supp
           router.push(`/jobs/${job.id}`)
           return
         }
-        await attachDesigners(job.id)
         setShowPushedModal(true)
         return
       }
@@ -355,11 +367,11 @@ export function NewJobShell({ userId, lang, salesPocOptions, allInstallers, supp
 
   // Designers, checked: a refused or failed call is reported, never dropped.
   async function attachDesigners(jobId: string): Promise<void> {
-    if (selectedDesignerIds.length === 0) return
+    if (selectedDesignerIds.length === 0 && !noDesigner) return
     try {
       const res = await fetch(`/api/jobs/${jobId}/designers`, {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ userIds: selectedDesignerIds }),
+        body: JSON.stringify({ userIds: selectedDesignerIds, none: noDesigner }),
       })
       if (!res.ok) showError(t(lang, 'designersNotSaved'))
     } catch {
@@ -399,7 +411,6 @@ export function NewJobShell({ userId, lang, salesPocOptions, allInstallers, supp
         body: JSON.stringify(pushSilent ? { silent: true } : {}),
       })
       if (!res.ok) throw new Error()
-      await attachDesigners(pushJobId)
       setClashData(null)
       setShowPushedModal(true)
     } catch {
@@ -419,9 +430,6 @@ export function NewJobShell({ userId, lang, salesPocOptions, allInstallers, supp
       })
       if (!res.ok) throw new Error()
       setClashData(null)
-      // The job stays a Draft: the designers go on it silently and are told
-      // when it leaves Drafts.
-      await attachDesigners(pushJobId)
       showSuccess('Scheduler notified — job kept as a draft')
       router.push('/schedule')
     } catch {
@@ -455,6 +463,40 @@ export function NewJobShell({ userId, lang, salesPocOptions, allInstallers, supp
               <CollapseCard title={t(lang, 'jobDetails')} storageKey="gq-jobcard-details" openSignal={revealDetails}>
                 <CoreSection
                   bare
+                  beforeFlags={
+                    <>
+                    {/* Person-in-Charge + coordinators sit between Punctuality and the
+                        Production ready / DO issued row (Nic, 2026-12-10). */}
+                    <div className="space-y-4">
+                      <div data-required-field="sales_poc_id">
+                        <Field label="Person-in-Charge" error={missingFields.includes('sales_poc_id') && !watch('sales_poc_id') ? t(lang, 'requiredField') : undefined}>
+                          <Controller
+                            control={control}
+                            name="sales_poc_id"
+                            render={({ field }) => (
+                              <SearchableSelect
+                                value={salesPocOptions.find(o => o.id === field.value)?.label ?? ''}
+                                onChange={label => {
+                                  const found = salesPocOptions.find(o => o.label === label)
+                                  if (found) field.onChange(found.id)
+                                }}
+                                options={salesPocOptions}
+                                disabled={false}
+                              />
+                            )}
+                          />
+                        </Field>
+                      </div>
+                      <Field label="Sub POC / Coordinators">
+                        <MultiUserSelect
+                          options={coordinatorOptions}
+                          value={selectedCoordIds}
+                          onChange={setSelectedCoordIds}
+                        />
+                      </Field>
+                    </div>
+                    </>
+                  }
                   register={register}
                   errors={errors}
                   control={control}
@@ -514,36 +556,15 @@ export function NewJobShell({ userId, lang, salesPocOptions, allInstallers, supp
             files={[]}
             designerOptions={designerOptions}
             selectedDesignerIds={selectedDesignerIds}
-            onToggleDesigner={id => setSelectedDesignerIds(prev =>
-              prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id],
-            )}
+            onToggleDesigner={id => {
+              setNoDesigner(false)
+              setSelectedDesignerIds(prev => prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id])
+            }}
+            noDesigner={noDesigner}
+            onToggleNoDesigner={() => { setNoDesigner(v => !v); setSelectedDesignerIds([]) }}
           />
           <CollapseCard title={t(lang, 'tabTeam')} storageKey="gq-jobcard-team" bodyClassName="p-0">
             <div className="p-4 space-y-4">
-              <Field label="Person-in-Charge">
-                <Controller
-                  control={control}
-                  name="sales_poc_id"
-                  render={({ field }) => (
-                    <SearchableSelect
-                      value={salesPocOptions.find(o => o.id === field.value)?.label ?? ''}
-                      onChange={label => {
-                        const found = salesPocOptions.find(o => o.label === label)
-                        if (found) field.onChange(found.id)
-                      }}
-                      options={salesPocOptions}
-                      disabled={false}
-                    />
-                  )}
-                />
-              </Field>
-              <Field label="Sub POC / Coordinators">
-                <MultiUserSelect
-                  options={coordinatorOptions}
-                  value={selectedCoordIds}
-                  onChange={setSelectedCoordIds}
-                />
-              </Field>
               <SuggestField
                 label={t(lang, 'notes')}
                 value={watch('notes')}
@@ -561,12 +582,20 @@ export function NewJobShell({ userId, lang, salesPocOptions, allInstallers, supp
             {/* Drivers — same sub-section framing as the edit page (Nic,
                 2026-09-07); everyone else is picked in Support crew. */}
             <div className="border-t border-line px-4 pt-3 pb-4">
-              <p className="text-[13px] font-semibold uppercase tracking-wide text-muted mb-3">Drivers</p>
-              {allInstallers.length === 0 ? (
+              <div className="flex items-center justify-between mb-3">
+                <p className="text-[13px] font-semibold uppercase tracking-wide text-muted">Drivers</p>
+                {/* The scheduler may make anyone a driver for one job (Nic, 2026-12-07). */}
+                {!suggestMode && (
+                  <button type="button" onClick={() => setShowAllDrivers(v => !v)} className="text-xs font-medium text-brand-green hover:underline">
+                    {showAllDrivers ? 'Drivers only' : 'Show everyone'}
+                  </button>
+                )}
+              </div>
+              {driverPool.length === 0 ? (
                 <p className="text-sm text-muted">No drivers found.</p>
               ) : (
                 <InstallerGrid
-                  installers={allInstallers}
+                  installers={driverPool}
                   lang={lang}
                   stateOf={id => selectedIds.includes(id) ? (suggestMode ? 'suggested' : 'assigned') : 'none'}
                   onToggle={id => {
@@ -588,7 +617,7 @@ export function NewJobShell({ userId, lang, salesPocOptions, allInstallers, supp
                 Drivers already picked above are left out of this pool. */}
             <SubInstallerBucket
               lang={lang}
-              installers={[...allInstallers.filter(i => !selectedIds.includes(i.id)), ...supportUsers]}
+              installers={[...allInstallers, ...supportUsers].filter(i => !selectedIds.includes(i.id))}
               keepIds={new Set(selectedSubIds)}
               subCount={selectedSubIds.length}
               stateOf={id => selectedSubIds.includes(id) ? (suggestMode ? 'suggested' : 'assigned') : 'none'}

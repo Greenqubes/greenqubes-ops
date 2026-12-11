@@ -32,7 +32,7 @@ import { MyJobsPanel } from './MyJobsPanel'
 import { ScheduleSearchResults } from './ScheduleSearchResults'
 import { scheduleSearchResults } from '@/lib/utils/schedule-search'
 import { viewAfterPick, blinkJobCards, parseScheduleJump } from './job-jump'
-import type { MyJobsMode } from '@/lib/utils/my-jobs'
+import { myJobs, type MyJobsMode, type SalesPerson } from '@/lib/utils/my-jobs'
 import type { Holiday, CompanyEvent } from '@/lib/supabase/queries/leave'
 import type { LeaveRecord } from '@/lib/utils/leave-overlap'
 import { buildAwayByDate, type AwayTrip } from '@/lib/utils/away-overlap'
@@ -68,10 +68,12 @@ interface ScheduleShellProps {
    *  passes these, and only for sales / coordinator / scheduler. */
   myJobsSource?: StageJob[]
   myJobsMode?:   MyJobsMode
+  /** Headings of the scheduler's Unassigned tab in the panel. */
+  salesPeople?:  SalesPerson[]
   userId?:       string
 }
 
-export function ScheduleShell({ jobs, lang, role, navRole, pageMode = 'schedule', drivers = [], supportPool = [], leaves = [], holidays = [], events = [], awayTrips = [], myJobsSource, myJobsMode = 'mine', userId }: ScheduleShellProps) {
+export function ScheduleShell({ jobs, lang, role, navRole, pageMode = 'schedule', drivers = [], supportPool = [], leaves = [], holidays = [], events = [], awayTrips = [], myJobsSource, myJobsMode = 'mine', salesPeople, userId }: ScheduleShellProps) {
   // On a PC the open My Jobs panel takes the right edge; the page makes room.
   const [panelOpen, setPanelOpen] = useState(false)
   const today  = toISO(new Date())
@@ -224,6 +226,17 @@ export function ScheduleShell({ jobs, lang, role, navRole, pageMode = 'schedule'
     [filtered]
   )
 
+  // Month view's "Show my jobs" tick, sales + coordinator (Nic, 2026-12-11):
+  // the same "mine" as the My Jobs panel. Not remembered — a forgotten tick
+  // would read as jobs missing from the calendar.
+  const [mineOnly, setMineOnly] = useState(false)
+  const canMineOnly = pageMode === 'schedule' && (role === 'sales' || role === 'coordinator') && !!userId && !!myJobsSource
+  const monthJobsByDate = useMemo(() => {
+    if (!mineOnly || !canMineOnly) return jobsByDate
+    const mine = new Set(myJobs(myJobsSource!, userId!).scheduled.map(j => j.id))
+    return Object.fromEntries(Object.entries(jobsByDate).map(([d, js]) => [d, js.filter(j => mine.has(j.id))]))
+  }, [mineOnly, canMineOnly, jobsByDate, myJobsSource, userId])
+
   // A leave range expands to every date it covers, same as multi-day jobs.
   // The 62-day guard mirrors leave-overlap's, against bad data.
   const leaveNamesByDate = useMemo(() => {
@@ -304,7 +317,7 @@ export function ScheduleShell({ jobs, lang, role, navRole, pageMode = 'schedule'
 
   // ── Heading label ──
   const headingLabel = useMemo(() => {
-    if (viewMode === 'list') {
+    if (viewMode !== 'month') { // list, Drivers and Week share the date heading (Nic, 2026-12-11)
       return new Date(selectedDate + 'T00:00:00')
         .toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })
     }
@@ -399,7 +412,7 @@ export function ScheduleShell({ jobs, lang, role, navRole, pageMode = 'schedule'
 
       {/* Only the schedule itself makes room for an open My Jobs panel — the
           top bar and bottom menu stay full width (Nic, 2026-10-14). */}
-      <div className={cn(panelOpen && 'lg:pr-72')}>
+      <div className={cn(panelOpen && 'lg:pr-80')}>
 
       {/* ── Schedule | Completed ── replaced the "Company schedule" caption and
           every role's Completed tab (Nic's pick A, 2026-10-27). */}
@@ -414,7 +427,7 @@ export function ScheduleShell({ jobs, lang, role, navRole, pageMode = 'schedule'
               <ChevronLeft  size={22} strokeWidth={2.75} />
             </button>
             {/* Fixed min-width so the ‹ › arrows never shift with the label's text width */}
-            {viewMode === 'list' ? (
+            {viewMode !== 'month' ? (
               <button
                 onClick={() => setShowJump(s => !s)}
                 className="flex items-center justify-center gap-1 px-1 min-w-[176px] rounded-lg hover:bg-ink/5 transition-colors"
@@ -433,7 +446,7 @@ export function ScheduleShell({ jobs, lang, role, navRole, pageMode = 'schedule'
               <ChevronRight size={22} strokeWidth={2.75} />
             </button>
             {/* The board shows one day too, so it gets the way back (Nic, 2026-10-27). */}
-            {(viewMode === 'list' || viewMode === 'board') && selectedDate !== today && (
+            {viewMode !== 'month' && selectedDate !== today && (
               <button
                 onClick={() => setSelectedDate(today)}
                 className="ml-1 px-2.5 py-[6px] text-[10px] font-semibold rounded-full border border-brand-amber bg-brand-amber-soft text-brand-amber transition-colors shrink-0"
@@ -471,7 +484,7 @@ export function ScheduleShell({ jobs, lang, role, navRole, pageMode = 'schedule'
           )}
         </div>
 
-        {showJump && viewMode === 'list' && (
+        {showJump && viewMode !== 'month' && (
           <JumpCalendar
             selectedDate={selectedDate}
             today={today}
@@ -509,7 +522,7 @@ export function ScheduleShell({ jobs, lang, role, navRole, pageMode = 'schedule'
       )}
 
       {/* ── View toggle + filter chips ── */}
-      <div className="flex items-center gap-2 px-4 pb-2 overflow-x-auto scrollbar-none">
+      <div className="flex flex-wrap items-center gap-2 px-4 pb-2">
         <div data-tour="schedule-views" className="flex bg-paper border border-line rounded-lg p-0.5 shrink-0">
           {views.map(({ v, Icon, label }) => (
             <button
@@ -531,6 +544,13 @@ export function ScheduleShell({ jobs, lang, role, navRole, pageMode = 'schedule'
             choose (Nic, 2026-09-15). */}
         {viewMode === 'list' && (
           <ColumnToggle value={listColumns} onChange={chooseColumns} lang={lang} />
+        )}
+        {viewMode === 'month' && canMineOnly && (
+          <label className="shrink-0 inline-flex items-center gap-1.5 rounded-lg border border-line bg-paper px-2.5 py-1.5 text-[11px] font-medium text-ink cursor-pointer">
+            <input type="checkbox" checked={mineOnly} onChange={e => setMineOnly(e.target.checked)}
+              className="h-3.5 w-3.5 accent-[var(--terracotta)]" />
+            {tr(lang, 'showMyJobs')}
+          </label>
         )}
       </div>
 
@@ -616,7 +636,7 @@ export function ScheduleShell({ jobs, lang, role, navRole, pageMode = 'schedule'
       {!searching && viewMode === 'month' && (
         <MonthView
           monthCells={monthCells}
-          jobsByDate={jobsByDate}
+          jobsByDate={monthJobsByDate}
           selectedDate={selectedDate}
           today={today}
           lang={lang}
@@ -636,7 +656,7 @@ export function ScheduleShell({ jobs, lang, role, navRole, pageMode = 'schedule'
           "fixed bottom-0 lg:bottom-[57px] left-0 right-0 z-20 bg-paper border-t border-line px-4 py-3 flex items-center justify-between gap-3",
           // Its buttons sit at the right end — keep them clear of an open
           // My Jobs panel on a PC (2026-10-14).
-          panelOpen && "lg:right-72",
+          panelOpen && "lg:right-80",
         )}>
           {confirmBulk ? (
             <>
@@ -718,7 +738,7 @@ export function ScheduleShell({ jobs, lang, role, navRole, pageMode = 'schedule'
       </div>
 
       {pageMode === 'schedule' && userId && myJobsSource && (
-        <MyJobsPanel jobs={myJobsSource} userId={userId} lang={lang} mode={myJobsMode}
+        <MyJobsPanel jobs={myJobsSource} userId={userId} lang={lang} mode={myJobsMode} salesPeople={salesPeople}
           onPickJob={pickJob} onOpenChange={setPanelOpen} />
       )}
 

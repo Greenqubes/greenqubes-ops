@@ -65,6 +65,9 @@ interface Props {
    *  give a multi-day job its end date. */
   dateEndLocked?:    boolean
   timeLocked?:       boolean
+  /** Shown between Punctuality and the Production ready / DO issued row —
+   *  the forms put Person-in-Charge + coordinators here (Nic, 2026-12-10). */
+  beforeFlags?:      React.ReactNode
 }
 
 // Frame for the section body: the page's CollapseCard supplies the card
@@ -89,7 +92,7 @@ export function CoreSection({
   register, errors, control, watch, setValue,
   readOnly, lang, role, missingFields = [], installerView = false, bare = false,
   previousLocation = null, onUsePreviousLocation, onDismissPreviousLocation,
-  isSalesPoc = false, jobId, dateLocked = false, dateEndLocked = false, timeLocked = false,
+  isSalesPoc = false, jobId, dateLocked = false, dateEndLocked = false, timeLocked = false, beforeFlags,
 }: Props) {
   // A field's red message clears the moment it is filled, without waiting for
   // another push — so the form stops nagging as soon as it is satisfied.
@@ -618,6 +621,8 @@ export function CoreSection({
             )}
           />
         </Field>
+
+        {beforeFlags}
 
         {/* Production Ready + DO — or DO status button for installer */}
         {installerView ? (

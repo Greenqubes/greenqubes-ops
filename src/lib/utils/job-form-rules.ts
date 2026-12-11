@@ -7,6 +7,7 @@
 
 
 export type RequiredJobField =
+  | 'sales_poc_id'
   | 'project_title'
   | 'date'
   | 'client'
@@ -15,7 +16,8 @@ export type RequiredJobField =
   | 'location'
 
 /**
- * The six fields that must be filled before a job goes on the schedule,
+ * The fields that must be filled before a job goes on the schedule — the
+ * Person-in-Charge (Nic, 2026-12-10) and the six from 2026-09-10 —
  * listed in the order they appear on screen. The order is load-bearing:
  * the form scrolls to the FIRST entry, which has to be the topmost empty
  * field a person can see, not whichever key happened to be checked first.
@@ -27,6 +29,7 @@ export const REQUIRED_JOB_FIELDS: RequiredJobField[] = [
   'client_poc_name',
   'client_poc_phone',
   'location',
+  'sales_poc_id',
 ]
 
 type MaybeText = string | null | undefined

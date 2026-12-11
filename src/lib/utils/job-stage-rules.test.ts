@@ -5,7 +5,7 @@
  */
 import {
   REQUIRED_FOR_STAGE, missingForStage, clearedForStage,
-  isStageMoveValid, canMoveStage, canEditAtStage,
+  isStageMoveValid, canMoveStage, canEditAtStage, designersEditable,
   formalCrewAllowed, postponeNotifyNow,
   pendingLocks, canDeleteAtStage, stageWriteVia, newJobPlan,
   schedulerCanPush, pushCrewPlan, externalLinkMode, externalSuggestionTap,
@@ -20,7 +20,7 @@ function check(name: string, actual: unknown, expected: unknown) {
 }
 
 const full = {
-  project_title: 'Fossil', date: '2026-10-15', client: 'Fossil SG',
+  sales_poc_id: 'user-1', project_title: 'Fossil', date: '2026-10-15', client: 'Fossil SG',
   client_poc_name: 'Marvin', client_poc_phone: '91234567', location: '313 Orchard Rd',
 }
 const noDate = { ...full, date: '' }
@@ -32,8 +32,8 @@ console.log('required fields per stage:')
 check('Ongoing does NOT require a date', missingForStage('ongoing', noDate), [])
 check('Scheduled still requires the date', missingForStage('scheduled', noDate), ['date'])
 check('a Draft requires nothing at all (Nic, 2026-10-09)', missingForStage('draft', {}), [])
-check('Ongoing requires the other five', missingForStage('ongoing', {}),
-  ['project_title', 'client', 'client_poc_name', 'client_poc_phone', 'location'])
+check('Ongoing requires everything but the date', missingForStage('ongoing', {}),
+  ['project_title', 'client', 'client_poc_name', 'client_poc_phone', 'location', 'sales_poc_id'])
 check('Ongoing list has no date', REQUIRED_FOR_STAGE.ongoing.includes('date'), false)
 
 console.log('cannot empty a required field at its stage:')
@@ -72,6 +72,10 @@ check('another sales person reads a Ongoing job only', canEditAtStage({ id: OTHE
 check('its PIC edits it', canEditAtStage({ id: NIC, role: 'sales' }, pending), true)
 check('a scheduler edits it', canEditAtStage({ id: OTHER, role: 'scheduler' }, pending), true)
 check('hr never edits', canEditAtStage({ id: OTHER, role: 'hr' }, pending), false)
+check('designers: another sales person cannot change them on an Ongoing job', designersEditable({ id: OTHER, role: 'sales' }, pending), false)
+check('designers: its PIC can', designersEditable({ id: NIC, role: 'sales' }, pending), true)
+check('designers: any sales person can on a Scheduled job', designersEditable({ id: OTHER, role: 'sales' }, { ...pending, status: 'scheduled' }), true)
+check('designers: nobody can on a Completed job', designersEditable({ id: OTHER, role: 'scheduler' }, { ...pending, status: 'completed' }), false)
 
 console.log('guards:')
 check('no formal crew on a Ongoing job (installers must never see one)', formalCrewAllowed('awaiting_date'), false)
@@ -136,15 +140,14 @@ check('Draft → Ongoing stays on the session (RLS decides)', stageWriteVia('dra
 check('Scheduled → Ongoing stays on the session', stageWriteVia('scheduled', 'ongoing'), 'session')
 
 
-// #3: a New Job push inserts a Draft and /submit flips it, so designers must
-// be attached AFTER the push — on the Draft the route refuses them (409) and
-// the form never checked, silently dropping them.
-check('push: insert a Draft, designers after the push', newJobPlan('push_to_schedule', false),
-  { status: 'pending', crewAsSuggestion: false, designersAfterPush: true })
-check('save as Ongoing: office stage, crew as suggestions, designers now', newJobPlan('ongoing', false),
-  { status: 'awaiting_date', crewAsSuggestion: true, designersAfterPush: false })
-check('draft: private, role decides crew, designers now (form refuses them)', newJobPlan('draft', true),
-  { status: 'pending', crewAsSuggestion: true, designersAfterPush: false })
+// A New Job push inserts a Draft and /submit flips it. Designers go on right
+// after the insert in every mode (2026-12-04), so the plan no longer says when.
+check('push: insert a Draft', newJobPlan('push_to_schedule', false),
+  { status: 'pending', crewAsSuggestion: false })
+check('save as Ongoing: office stage, crew as suggestions', newJobPlan('ongoing', false),
+  { status: 'awaiting_date', crewAsSuggestion: true })
+check('draft: private, role decides crew', newJobPlan('draft', true),
+  { status: 'pending', crewAsSuggestion: true })
 
 console.log('schedulers push forward; only their own jobs back to Drafts (Nic, 2026-10-21):')
 // THE OLD RULES, kept first: only admin had Push to Schedule on the job page,

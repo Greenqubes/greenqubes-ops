@@ -99,6 +99,15 @@ export function designersToldNow(status: string): boolean {
   return stageOf(status) !== 'draft'
 }
 
+/** Who may change a job's designers — the form's own locks, for the server
+ *  (review fix, 2026-12-07): never on a Completed job, and on an Ongoing
+ *  one only those who may edit it. Draft privacy is the caller's read check. */
+export function designersEditable(v: StageViewer, j: StageJob4Rules): boolean {
+  const stage = stageOf(j.status)
+  if (stage === 'completed') return false
+  return stage !== 'ongoing' || canEditAtStage(v, j)
+}
+
 /** Formal crew is confirmed once a job is on the schedule. On a Ongoing job
  *  only suggestions are allowed, so no installer (0037) can ever see one. */
 export function formalCrewAllowed(status: string): boolean {
@@ -175,15 +184,15 @@ export function stageWriteVia(from: Stage, to: Stage): 'session' | 'service' {
 }
 
 /** How the New Job form saves each button. A push inserts a Draft that
- *  /submit flips, so designers are attached AFTER it — attached to the
- *  Draft they would be told by nobody (designersToldNow). */
+ *  /submit flips. Designers (or None) go on right after the insert in every
+ *  mode: /submit refuses a Draft with no designer choice, and tells the
+ *  designers itself when the job leaves Drafts (2026-12-04). */
 export function newJobPlan(
   mode: 'draft' | 'ongoing' | 'push_to_schedule',
   roleSuggests: boolean,
-): { status: 'pending' | 'awaiting_date'; crewAsSuggestion: boolean; designersAfterPush: boolean } {
+): { status: 'pending' | 'awaiting_date'; crewAsSuggestion: boolean } {
   return {
-    status:             mode === 'ongoing' ? 'awaiting_date' : 'pending',
-    crewAsSuggestion:   roleSuggests || mode === 'ongoing',
-    designersAfterPush: mode === 'push_to_schedule',
+    status:           mode === 'ongoing' ? 'awaiting_date' : 'pending',
+    crewAsSuggestion: roleSuggests || mode === 'ongoing',
   }
 }

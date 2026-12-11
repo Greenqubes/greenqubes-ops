@@ -11,3 +11,10 @@ export function briefNudgeNeeded(input: {
   if (input.briefText.trim().length > 0) return false
   return input.selectedDesignerIds.some(id => !input.savedDesignerIds.includes(id))
 }
+
+// A Draft may not move on until someone picked a designer or tapped None
+// (Nic, 2026-12-04: "a required choice since its for clarity"). Checked by
+// both job forms and by /stage and /submit when a job leaves Drafts.
+export function designerChoiceMade(designerCount: number, noDesigner: boolean): boolean {
+  return designerCount > 0 || noDesigner
+}

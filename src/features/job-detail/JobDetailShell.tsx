@@ -23,6 +23,7 @@ import { AttachmentBuckets } from './AttachmentBuckets'
 import { DesignRatingSlider } from './DesignRatingSlider'
 import { DesignBriefSection } from './DesignBriefSection'
 import { useBriefNudge } from './useBriefNudge'
+import { designerChoiceMade } from '@/lib/utils/design-brief-rules'
 import { JobFormLayout } from './JobFormLayout'
 import { CollapseCard } from './CollapseCard'
 import { useRequiredFields } from './useRequiredFields'
@@ -294,10 +295,13 @@ export function JobDetailShell({
   const [selectedInstallerIds,    setSelectedInstallerIds]   = useState<string[]>(crewSeed?.driverIds ?? initialAssigneeIds)
   const [suggestedInstallerIds,   setSuggestedInstallerIds]  = useState<string[]>(initialSuggestedIds)
   const [selectedSubIds,          setSelectedSubIds]         = useState<string[]>(crewSeed?.supportIds ?? initialSubAssignedIds)
+  const [showAllDrivers,          setShowAllDrivers]         = useState(false)
   const [suggestedSubIds,         setSuggestedSubIds]        = useState<string[]>(initialSubSuggestedIds)
   const [selectedCoordinatorIds, setSelectedCoordinatorIds] = useState<string[]>(initialCoordinatorIds)
   const [selectedDesignerIds,    setSelectedDesignerIds]    = useState<string[]>(initialDesignerIds)
-  const [staleBanner,       setStaleBanner]       = useState(false)
+  // "None" tile (Nic, 2026-12-04): this job needs no designer (0074).
+  const [noDesigner,             setNoDesigner]             = useState(job.no_designer ?? false)
+  const [staleBanner,      setStaleBanner]       = useState(false)
   const [bucketsRefreshKey, setBucketsRefreshKey] = useState(0)
   const [tasksRefreshKey,   setTasksRefreshKey]   = useState(0)
   const suppressUntilRef = useRef(0)
@@ -649,7 +653,7 @@ export function JobDetailShell({
         const res = await fetch(`/api/jobs/${job.id}/designers`, {
           method:  'POST',
           headers: { 'Content-Type': 'application/json' },
-          body:    JSON.stringify({ userIds: selectedDesignerIds }),
+          body:    JSON.stringify({ userIds: selectedDesignerIds, none: noDesigner }),
         })
         if (!res.ok) throw new Error()
       }
@@ -1018,6 +1022,7 @@ export function JobDetailShell({
       showError(t(lang, 'requiredFieldsMissing'))
       return
     }
+    if (!designerChoiceOk()) return
     // Same due-date-conflict detection as onSubmit, before touching saving
     // state — this path shares saveDesignBriefFields (Task 14 addendum §1).
     const keepManualDue  = await resolveDueConflict(getValues().date)
@@ -1302,12 +1307,24 @@ export function JobDetailShell({
   }, [selectedCoordinatorIds, initialCoordinatorIds])
 
   const isDesignerDirty = useMemo(() => {
+    if (noDesigner !== (job.no_designer ?? false)) return true
     const a = new Set(selectedDesignerIds)
     const b = new Set(initialDesignerIds)
     if (a.size !== b.size) return true
     for (const id of a) if (!b.has(id)) return true
     return false
-  }, [selectedDesignerIds, initialDesignerIds])
+  }, [selectedDesignerIds, initialDesignerIds, noDesigner, job.no_designer])
+
+  // Leaving Drafts, and every Push to Schedule, needs a designer or None
+  // (Nic, 2026-12-04). The server reads what is SAVED, so unsaved picks are
+  // sent to Save first.
+  const designerChoiceOk = (): boolean => {
+    if (isDesignerDirty) { showError(t(lang, 'saveChangesFirst')); return false }
+    if (designerChoiceMade(selectedDesignerIds.length, noDesigner)) return true
+    showError(t(lang, 'designerChoiceNeeded'))
+    requestAnimationFrame(() => briefCardRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' }))
+    return false
+  }
 
   const isBriefDirty =
     briefText  !== (job.design_brief ?? '') ||
@@ -1336,6 +1353,7 @@ export function JobDetailShell({
       showError(t(lang, 'requiredFieldsMissingOngoing'))
       return false
     }
+    if (to === 'ongoing' && stage === 'draft' && !designerChoiceOk()) return false
     return true
   }
 
@@ -1422,6 +1440,7 @@ export function JobDetailShell({
     setSuggestedSubIds(job.job_assignees.filter(a => a.is_suggestion && a.is_sub_installer).map(a => a.user_id))
     setSelectedCoordinatorIds(initialCoordinatorIds)
     setSelectedDesignerIds(initialDesignerIds)
+    setNoDesigner(job.no_designer ?? false)
     setBriefText(job.design_brief ?? '')
     setDueDate(job.design_due_date ?? null)
     setDueDateBaseline(job.design_due_date ?? null)
@@ -1437,8 +1456,11 @@ export function JobDetailShell({
   }
 
   // ── Installer grid: per-role behaviour ──────────────────────────────────────
-  const toggleFormal = (id: string) =>
+  const toggleFormal = (id: string) => {
+    // One row per person per job: a driver pick leaves Support crew.
+    setSelectedSubIds(prev => prev.filter(x => x !== id))
     setSelectedInstallerIds(prev => prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id])
+  }
 
   const salesCanSuggest = isSales && !readOnly && status !== 'scheduled'
   // Coordinator suggests at ANY job status (edit 8) — unlike sales, whose
@@ -1517,7 +1539,11 @@ export function JobDetailShell({
   // PLUS every other role, dispatched for night jobs / manpower shortage.
   // All of them ride the existing is_sub_installer flag and save paths.
   // Narrowed to SUPPORT_CREW_ROLES inside the bucket (2026-09-28).
-  const subPool = [...installers.filter(i => !mainEngagedIds.has(i.id)), ...supportUsers]
+  const subPool = [...installers, ...supportUsers].filter(i => !mainEngagedIds.has(i.id))
+  // The scheduler may make anyone a driver for one job (Nic, 2026-12-07).
+  // Whoever is already on the main crew stays listed, so they can be taken off.
+  const mainShownIds = new Set([...mainEngagedIds, ...initialAssigneeIds])
+  const driverPool = [...installers, ...supportUsers.filter(u => showAllDrivers || mainShownIds.has(u.id))]
   // Anyone already on this job's crew stays listed even if their role is now
   // excluded — otherwise an earlier pick could never be taken off.
   const subKeepIds = new Set([
@@ -1600,6 +1626,61 @@ export function JobDetailShell({
               )}
               <CoreSection
                 bare
+                beforeFlags={
+                  <>
+                  {/* Person-in-Charge + coordinators sit between Punctuality and the
+                      Production ready / DO issued row (Nic, 2026-12-10). */}
+                  <div className="space-y-4" data-required-field="sales_poc_id">
+                    {/* Person-in-Charge */}
+                    <Field label="Person-in-Charge" error={missingFields.includes('sales_poc_id') && !watch('sales_poc_id') ? t(lang, 'requiredField') : undefined}>
+                      {isInstaller ? (
+                        <div className="w-full rounded-lg border border-line bg-bg px-3 py-2 text-sm text-ink2">
+                          {salesPocOptions.find(o => o.id === watch('sales_poc_id'))?.label ?? '—'}
+                        </div>
+                      ) : (
+                        <div className="flex items-center gap-2">
+                          <div className="flex-1">
+                            <Controller
+                              control={control}
+                              name="sales_poc_id"
+                              render={({ field }) => (
+                                <SearchableSelect
+                                  value={salesPocOptions.find(o => o.id === field.value)?.label ?? ''}
+                                  onChange={label => {
+                                    const found = salesPocOptions.find(o => o.label === label)
+                                    if (found) field.onChange(found.id)
+                                  }}
+                                  options={salesPocOptions}
+                                  disabled={readOnly || !canEditCore}
+                                />
+                              )}
+                            />
+                          </div>
+                          {watch('sales_poc_id') !== originalSalesPocId && !readOnly && canEditCore && (
+                            <button
+                              type="button"
+                              onClick={() => setValue('sales_poc_id', originalSalesPocId, { shouldDirty: true })}
+                              className="w-7 h-7 flex items-center justify-center rounded-full border border-line bg-bg text-muted hover:text-terracotta hover:border-terracotta transition-colors shrink-0 text-base leading-none"
+                            >
+                              ×
+                            </button>
+                          )}
+                        </div>
+                      )}
+                    </Field>
+
+                    {/* Sub POC / Coordinators */}
+                    <Field label="Sub POC / Coordinators">
+                      <MultiUserSelect
+                        options={coordinatorOptions}
+                        value={selectedCoordinatorIds}
+                        onChange={setSelectedCoordinatorIds}
+                        disabled={readOnly || !canEditCore}
+                      />
+                    </Field>
+                  </div>
+                  </>
+                }
                 register={register}
                 errors={errors}
                 control={control}
@@ -1674,62 +1755,17 @@ export function JobDetailShell({
             files={job.files.filter(f => f.kind === 'design_brief')}
             designerOptions={designerOptions}
             selectedDesignerIds={selectedDesignerIds}
-            onToggleDesigner={id => setSelectedDesignerIds(prev =>
-              prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id],
-            )}
+            onToggleDesigner={id => {
+              setNoDesigner(false)
+              setSelectedDesignerIds(prev => prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id])
+            }}
+            noDesigner={noDesigner}
+            onToggleNoDesigner={() => { setNoDesigner(v => !v); setSelectedDesignerIds([]) }}
           />
         )}
         {/* ── Team card ───────────────────────────────────────────── */}
         <CollapseCard title={t(lang, 'tabTeam')} storageKey="gq-jobcard-team" bodyClassName="p-0">
           <div className="p-4 space-y-4">
-
-            {/* Person-in-Charge */}
-            <Field label="Person-in-Charge">
-              {isInstaller ? (
-                <div className="w-full rounded-lg border border-line bg-bg px-3 py-2 text-sm text-ink2">
-                  {salesPocOptions.find(o => o.id === watch('sales_poc_id'))?.label ?? '—'}
-                </div>
-              ) : (
-                <div className="flex items-center gap-2">
-                  <div className="flex-1">
-                    <Controller
-                      control={control}
-                      name="sales_poc_id"
-                      render={({ field }) => (
-                        <SearchableSelect
-                          value={salesPocOptions.find(o => o.id === field.value)?.label ?? ''}
-                          onChange={label => {
-                            const found = salesPocOptions.find(o => o.label === label)
-                            if (found) field.onChange(found.id)
-                          }}
-                          options={salesPocOptions}
-                          disabled={readOnly || !canEditCore}
-                        />
-                      )}
-                    />
-                  </div>
-                  {watch('sales_poc_id') !== originalSalesPocId && !readOnly && canEditCore && (
-                    <button
-                      type="button"
-                      onClick={() => setValue('sales_poc_id', originalSalesPocId, { shouldDirty: true })}
-                      className="w-7 h-7 flex items-center justify-center rounded-full border border-line bg-bg text-muted hover:text-terracotta hover:border-terracotta transition-colors shrink-0 text-base leading-none"
-                    >
-                      ×
-                    </button>
-                  )}
-                </div>
-              )}
-            </Field>
-
-            {/* Sub POC / Coordinators */}
-            <Field label="Sub POC / Coordinators">
-              <MultiUserSelect
-                options={coordinatorOptions}
-                value={selectedCoordinatorIds}
-                onChange={setSelectedCoordinatorIds}
-                disabled={readOnly || !canEditCore}
-              />
-            </Field>
 
             {/* Notes — label shares its row with the Suggest button */}
             {isInstaller ? (
@@ -1762,7 +1798,14 @@ export function JobDetailShell({
               people clash-checked; every other installer is picked in the
               Support crew bucket below. */}
           <div className="border-t border-line px-4 pt-3 pb-4">
-            <p className="text-[13px] font-semibold uppercase tracking-wide text-muted mb-3">Drivers</p>
+            <div className="flex items-center justify-between mb-3">
+              <p className="text-[13px] font-semibold uppercase tracking-wide text-muted">Drivers</p>
+              {canAssign && !readOnly && (
+                <button type="button" onClick={() => setShowAllDrivers(v => !v)} className="text-xs font-medium text-brand-green hover:underline">
+                  {showAllDrivers ? 'Drivers only' : 'Show everyone'}
+                </button>
+              )}
+            </div>
             {stage === 'ongoing' && !isInstaller && (
               <p className="text-xs text-muted -mt-2 mb-3">{t(lang, 'crewNeedsSchedule')}</p>
             )}
@@ -1775,7 +1818,7 @@ export function JobDetailShell({
               />
             ) : (
               <InstallerGrid
-                installers={installers}
+                installers={driverPool}
                 lang={lang}
                 stateOf={installerStateOf}
                 onToggle={installerOnToggle}

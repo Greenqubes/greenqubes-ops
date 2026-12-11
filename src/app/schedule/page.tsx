@@ -1,6 +1,6 @@
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
-import { getScheduleJobs, getDrivers, getSupportPool, getStageJobs } from '@/lib/supabase/queries/jobs'
+import { getScheduleJobs, getDrivers, getSupportPool, getStageJobs, getSalesPeople } from '@/lib/supabase/queries/jobs'
 import { getLeaveForSchedule, getHolidays, getCompanyEvents } from '@/lib/supabase/queries/leave'
 import { awayTripsOrEmpty } from '@/lib/supabase/queries/away'
 import { ScheduleShell } from '@/features/schedule/ScheduleShell'
@@ -33,9 +33,10 @@ export default async function SchedulePage() {
   const showMyJobs = ['sales', 'coordinator', 'scheduler'].includes(effectiveRole)
   // Designers get theirs too: the jobs assigned to them (Nic, 2026-10-19).
   const isDesigner = effectiveRole === 'designer'
-  const [jobs, leaves, holidays, events, drivers, supportPool, awayTrips, myJobsSource] = await Promise.all([
+  const [jobs, leaves, holidays, events, drivers, supportPool, awayTrips, salesPeople, myJobsSource] = await Promise.all([
     getScheduleJobs(), getLeaveForSchedule(), getHolidays(), getCompanyEvents(),
     getDrivers(), getSupportPool(), awayTripsOrEmpty(),
+    effectiveRole === 'scheduler' ? getSalesPeople() : Promise.resolve(undefined), // Unassigned tab headings
     showMyJobs
       ? getStageJobs(['pending', 'awaiting_approval', 'awaiting_date', 'scheduled']) // raw status — see job-stage.ts
       : isDesigner
@@ -56,6 +57,7 @@ export default async function SchedulePage() {
       role={effectiveRole}
       navRole={navRole}
       myJobsSource={myJobsSource}
+      salesPeople={salesPeople}
       myJobsMode={isDesigner ? 'designer' : effectiveRole === 'scheduler' ? 'scheduler' : 'mine'}
       userId={profile.id}
     />

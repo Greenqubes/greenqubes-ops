@@ -34,6 +34,77 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    date: '2026-12-11',
+    // 18:47 SGT, decoded from the production deployment's own x-vercel-id
+    // epoch 1796986022214, captured the moment /api/version flipped to
+    // commit b25ebd0 (Group by client, month view titles + day pop-up, Show
+    // my jobs, installer Tomorrow + Drivers view). Never the local clock
+    // (CLAUDE.md).
+    time: '18:47',
+    added: [
+      'My jobs panel: tick "Group by client" to list jobs under company and client name.',
+      'Month view shows job titles. Tap a day for its jobs, then a job to open it.',
+      'Sales and coordinators: tick "Show my jobs" in Month view to see only yours.',
+      'Installers: All Jobs has a Drivers view, grouping the day\'s jobs by team.',
+    ],
+    improved: [
+      'Installers: "Up next" is now "Tomorrow" and lists tomorrow\'s jobs.',
+      'Drivers and Week views show the date, with the jump calendar and Today button.',
+    ],
+  },
+  {
+    date: '2026-12-10',
+    // 17:47 SGT, decoded from the production deployment's own x-vercel-id
+    // epoch 1796896076224, captured the moment /api/version flipped to
+    // commit f6883eb (Person-in-Charge required and moved into Job Details).
+    // Never the local clock (CLAUDE.md).
+    time: '17:47',
+    headsUp: [
+      'Person-in-Charge is now required before a job leaves Drafts. Schedulers: it starts blank on your new and duplicated jobs, so pick the sales person.',
+    ],
+    improved: [
+      'Person-in-Charge and Sub POC / Coordinators moved into Job Details, above Production ready / DO issued.',
+    ],
+  },
+  {
+    date: '2026-12-07',
+    // 17:26 SGT, decoded from the production deployment's own x-vercel-id
+    // epoch 1796635591478, captured the moment /api/version flipped to
+    // commit 8cceef3 (anyone as driver, Unassigned counts support crew,
+    // designer review fixes). Never the local clock (CLAUDE.md).
+    time: '17:26',
+    added: [
+      'Schedulers: tap "Show everyone" beside Drivers on a job to pick anyone as its driver.',
+    ],
+    improved: [
+      'The Unassigned list in My Jobs now skips jobs that already have support crew confirmed.',
+    ],
+    fixed: [
+      'Designers can no longer be changed on a completed job.',
+      'Client OK now asks for a designer or "None" if the job has neither.',
+    ],
+  },
+  {
+    date: '2026-12-05',
+    // 10:46 SGT, decoded from the production deployment's own x-vercel-id
+    // epoch 1796438780474, captured the moment /api/version flipped to
+    // commit 4215545 (designer or None, Unassigned tab, phone-size My Jobs
+    // panel; 945e022 designers-at-every-stage rode along). Never the local
+    // clock (CLAUDE.md).
+    time: '10:46',
+    headsUp: [
+      'Every job now needs a designer picked, or "None", before it can move to Ongoing or onto the schedule. Older jobs will ask once the next time they are pushed.',
+    ],
+    added: [
+      'Schedulers: a new "Unassigned" list in My Jobs shows scheduled jobs with no driver, under each sales person.',
+      'Designers can be picked at any stage, including Drafts. They are told once the job is Ongoing.',
+    ],
+    improved: [
+      'The design brief description is no longer required.',
+      'My Jobs on a phone now fills the screen, with bigger text and buttons.',
+    ],
+  },
+  {
     date: '2026-11-19',
     // 12:44 SGT, decoded from the production deployment's own x-vercel-id
     // epoch 1795063458526, captured the moment /api/version flipped to

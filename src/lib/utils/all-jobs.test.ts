@@ -4,7 +4,7 @@
  * Exits 1 on any failure.
  */
 import {
-  parseDay, jobCoversDay, weekOf, shiftDay, toAllJobsCard, sortAllJobs,
+  parseDay, jobCoversDay, weekOf, shiftDay, toAllJobsCard, sortAllJobs, byTeam,
   ALL_JOBS_CARD_KEYS, dayChipTone, type AllJobsRow, type AllJobsCard,
 } from './all-jobs'
 import { EMPTY_CREW, type Crew } from './installer-crew'
@@ -75,6 +75,15 @@ console.log('dayChipTone')
 check('the chosen day is on', dayChipTone('2026-11-10', '2026-11-10', '2026-11-10'), 'on')
 check('today, while another day is chosen, is marked', dayChipTone('2026-11-10', '2026-11-12', '2026-11-10'), 'today')
 check('any other day is plain', dayChipTone('2026-11-11', '2026-11-12', '2026-11-10'), 'plain')
+
+console.log('byTeam')
+const crewCard = (id: string, drivers: string[], externals: string[] = []): AllJobsCard => toAllJobsCard({ ...row, id }, {
+  drivers: drivers.map(name => ({ name, you: false })), support: [], externals: externals.map(name => ({ name, you: false })),
+})
+check('under each team, first-seen order, two drivers together, no driver last',
+  byTeam([crewCard('a', []), crewCard('b', ['CK']), crewCard('c', ['Rintu', 'CK']), crewCard('d', ['CK']), crewCard('e', [], ['Fu']), crewCard('f', ['CK', 'Rintu'])])
+    .map(g => [g.team, g.solo, g.cards.map(c => c.id)]),
+  [['CK', true, ['b', 'd']], ['CK + Rintu', false, ['c', 'f']], ['Fu', false, ['e']], ['', false, ['a']]])
 
 if (failures) { console.error(`\n${failures} failing`); process.exit(1) }
 console.log('\nall passing')

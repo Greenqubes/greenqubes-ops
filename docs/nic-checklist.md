@@ -57,9 +57,33 @@ _Last updated: 2026-11-13 (feat-jobs — **six things went live over four days.*
 
 _Last updated: 2026-11-17 (feat-jobs — **the Greenqubes Jobs sheet now comes out in your scheduler's layout.** Each day: jobs with two or more drivers first, then each driver's jobs in their colour, outside installers, jobs with no driver yet, then MC / On leave / On course / PH in red. Strict times are a red cell; Production and DO get a ✓. Column K is wider and the year sits in L2. Live 16 Nov 7:56 PM and 17 Nov 7:24 PM. It shows on the sheet once you paste the new script.)_
 
+_Last updated: 2026-12-05 (feat-jobs — **every job now needs a designer picked, or "None", before it moves to Ongoing or onto the schedule.** Schedulers have an Unassigned list in My Jobs: scheduled jobs with no driver, under each sales person. On a phone, My Jobs fills the screen with bigger text. Live 5 Dec 10:46 AM. "What's new" tells the team once the entry is pushed.)_
+_Last updated: 2026-12-07 (feat-jobs — **schedulers can pick anyone as a job's driver, and the Unassigned list is no longer flooded.** "Show everyone" beside Drivers on a job lists every user. A job leaves Unassigned once anyone is confirmed on it, driver or support crew. Two gaps from a review of the designer work are closed. Live 7 Dec 5:26 PM. One decision is waiting for you: whether the 4pm Telegram should follow the new Unassigned rule.)_
+_Last updated: 2026-12-10 (feat-jobs — **Person-in-Charge is now required before a job leaves Drafts, and it starts blank for the scheduler.** It moved, with Sub POC / Coordinators, into Job Details just above the Production ready / DO issued tickboxes. A Draft can still be saved without it. Live 10 Dec 5:47 PM. **To do:** ask the scheduler to make one new job and check he is asked for the sales person.)_
+
+_Last updated: 2026-12-11 (ux-schedule — **seven changes live at 6:47 PM.** My Jobs has a Group by client tick. Month view shows job titles, and tapping a day lists its jobs. Sales and coordinators have Show my jobs in Month view. Drivers and Week show the date. Installers have a Tomorrow tab and a Drivers view on All Jobs. "What's new" tells the team once the entry is pushed.)_
+
 ## Pending — Next Session
 
 _Tidied with Nic 2026-09-28: ~85 items went through one by one and came down to about 25 plus a Someday list. Dropped items and the full reasoning behind every kept one are in [nic-checklist-archive-20260928.md](nic-checklist-archive-20260928.md)._
+
+### Calendar, My Jobs and installer views — ✅ LIVE on production 2026-12-11
+
+- [ ] **Check Month view on a phone with a real busy day:** the day boxes are narrow, so titles show about 8 to 10 letters. Tell Claude if that is too little.
+- [ ] **Ask an installer to open All Jobs → Drivers** and say whether it shows them who to join next.
+- [ ] **Decide: should a job that runs several days show under the installer's Today and Tomorrow on every day it runs?** Today it shows on its first day only.
+- [ ] **Decide: should "Show my jobs" and the folded company headings be remembered?** Both reset on reload for now.
+
+### Person-in-Charge required — ✅ LIVE on production 2026-12-10
+
+- [ ] **Ask the scheduler to create one new job** and check Person-in-Charge starts blank and Save as Ongoing asks for it.
+- [ ] **Decide: fix the old jobs that still carry the scheduler's name?** Nothing was changed on existing jobs.
+- [ ] **Decide: should jobs the scheduler creates through the assistant chat also start blank?** Not checked this session.
+
+### Anyone as driver + Unassigned tab — ✅ LIVE on production 2026-12-07
+
+- [ ] **Decide: should the 4pm "jobs still to arrange" Telegram follow the new rule?** It still lists jobs that have support crew but no driver; the Unassigned tab no longer does.
+- [ ] **Ask the scheduler to try "Show everyone"** on a real job and check the driver board shows it under that person's name.
 
 ### Old jobsheet in the scheduler's layout — ✅ LIVE on production 2026-11-16 → 17
 _Nothing changes on the sheet until you paste the new script._
@@ -152,6 +176,10 @@ _Checklist page (your ticks and notes are saved there): https://claude.ai/artifa
 - [x] **[Nic] Test external contacts — nothing left to delete.** Only two contacts remain, CK and Fu, both real contractors on real completed jobs (Fossil Westgate 4 Sept, Sunglass Hut Tangs 17 Sept).
 
 ### To build
+- [ ] **Designer or None: three small things left open** (2026-12-05)
+  - To arrange "Client OK" does not ask for a designer or None. Jobs already in To arrange can reach the schedule without the choice.
+  - On a phone, the bug and assistant round buttons float over the open My Jobs panel.
+  - The installer's look-only designer row has no "None" card.
 - [ ] **"Client approved: go ahead" button for sales on the Design brief card** (raised this session, not yet answered) — sends a Telegram to the designers on the job. Today sales has to message designers outside the app, and the "Design completed" tick tells nobody. Kept separate from "Design completed", since "the designer finished" and "the client said yes, make it" are different moments.
   - Settle first: should production (e.g. Printing) get the message too? Does the wording change between print and fabricate?
 - [ ] **Auto-fixer page in Admin** (asked 2026-11-04) — see the fixer's work without reading anything technical
@@ -209,6 +237,38 @@ _Checklist page (your ticks and notes are saved there): https://claude.ai/artifa
 - FCFS extra views (Week / Month / By Project / By Installer)
 - Schedule page visual overhaul
 - Smarter automatic corner-finding for the DO scanner (only if dragging becomes a complaint)
+
+## Done This Session ✓ (2026-12-11, ux-schedule — Group by Client, Month View Titles, Show My Jobs, Installer Tomorrow + Drivers View, LIVE)
+
+- [x] **[Nic] Asked for a Group by client tick on My Jobs,** kept the stage sections, gave it to everyone, then asked for the headings to fold. Built.
+- [x] **[Nic] Asked for job titles in Month view, a day pop-up that opens a job, and Show my jobs for sales and coordinators,** then moved the tick beside the view buttons. Built.
+- [x] **[Nic] Asked for the installer's Up next to become Tomorrow, and a Drivers view for installers.** Built.
+- [x] **[Nic] Asked for the List view's date heading on Drivers and Week.** Built.
+- [x] **[Nic] Tested on the test link, pushed to dev four times, then to main.** Live 11 Dec 6:47 PM.
+- [x] **[Nic] AI importance question skipped** this session (your call).
+
+## Done This Session ✓ (2026-12-10, feat-jobs — Person-in-Charge Required, Moved into Job Details, Blank for Schedulers, LIVE)
+
+- [x] **[Nic] Asked for Person-in-Charge to be more visible, blank for the scheduler, and required.** Built.
+- [x] **[Nic] Added Sub POC / Coordinators to the move,** then placed both between Punctuality and the Production ready / DO issued tickboxes.
+- [x] **[Nic] Pushed to dev twice, then to main.** Live 10 Dec 5:47 PM.
+- [x] **[Nic] AI importance question skipped** this session (your call).
+
+## Done This Session ✓ (2026-12-07, feat-jobs — Anyone as Driver, Unassigned Tab Counts Support Crew, Designer Review Fixes, LIVE)
+
+- [x] **[Nic] Asked for a review of the designer work.** Three findings; two fixed, one tidy-up left.
+- [x] **[Nic] Passed on the scheduler's two asks:** pick anyone as driver, and stop support-crew jobs flooding Unassigned. Both built.
+- [x] **[Nic] Approved the review fixes** (designer save check, Client OK needs a designer or None).
+- [x] **[Nic] Pushed to dev, then to main.** Live 7 Dec 5:26 PM.
+- [x] **[Nic] AI importance question skipped** this session (your call).
+
+## Done This Session ✓ (2026-12-04 → 05, feat-jobs — Designer or None Required, Unassigned Tab, Phone-Size My Jobs Panel, LIVE)
+
+- [x] **[Nic] Chose a required designer choice** ("enforce this is better"): a designer or None before a job moves on.
+- [x] **[Nic] Tested on the phone over three rounds** and found the gap where a job moved back to Ongoing and pushed again was not asked. Fixed.
+- [x] **[Nic] Asked for the phone panel to fill the screen, bigger text, and three equal buttons.** Done, PC panel slightly wider.
+- [x] **[Nic] Merged to dev and pushed to main.** Live 5 Dec 10:46 AM.
+- [x] **[Nic] AI importance question skipped** this session (your call).
 
 ## Done This Session ✓ (2026-12-01, infra-config — Warehouse Database Keep-Awake, LIVE)
 

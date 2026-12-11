@@ -10,7 +10,9 @@ import { CompanyBar } from '@/components/CompanyBar'
 import { CompletedSwitch } from '@/components/CompletedSwitch'
 import { BottomNav } from '@/components/BottomNav'
 import { fmtTime } from '@/features/schedule/utils'
-import { dayChipTone, shiftDay, weekOf, type AllJobsCard } from '@/lib/utils/all-jobs'
+import { useState } from 'react'
+import { byTeam, dayChipTone, shiftDay, weekOf, type AllJobsCard } from '@/lib/utils/all-jobs'
+import { driverTint } from '@/lib/utils/driver-board'
 import { TeamBox } from './TeamBox'
 
 // Day and month names are ALWAYS English (hard rule), and fixed tables keep
@@ -44,6 +46,8 @@ export function AllJobsShell({ cards, day, today, lang }: {
     poll:    { ms: 2 * 60 * 1000, fn: () => router.refresh() },
   })
 
+  // List or Drivers; kept while moving between days, reset on reload.
+  const [byDriver, setByDriver] = useState(false)
   const week = weekOf(day)
   const p = parts(day)
   const count = cards.length === 1 ? t(lang, 'allJobsOne') : `${cards.length} ${t(lang, 'allJobsMany')}`
@@ -96,13 +100,36 @@ export function AllJobsShell({ cards, day, today, lang }: {
           <span>{count}</span>
         </div>
 
+        <div className="flex w-fit rounded-lg border border-line bg-paper p-0.5">
+          {([[false, 'viewList'], [true, 'viewBoard']] as const).map(([on, key]) => (
+            <button key={key} type="button" onClick={() => setByDriver(on)} aria-pressed={byDriver === on}
+              className={cn('rounded-md px-3 py-1.5 text-xs font-medium transition-colors',
+                byDriver === on ? 'bg-ink text-paper' : 'text-muted hover:text-ink')}>
+              {t(lang, key)}
+            </button>
+          ))}
+        </div>
+
         {cards.length === 0 && (
           <p className="rounded-card border border-line bg-paper px-4 py-6 text-center text-sm text-muted">
             {t(lang, 'allJobsNone')}
           </p>
         )}
 
-        {cards.map(c => <AllJobsCardView key={c.id} card={c} lang={lang} />)}
+        {!byDriver && cards.map(c => <AllJobsCardView key={c.id} card={c} lang={lang} />)}
+        {/* Drivers (Nic, 2026-12-11): the same cards under the team running
+            them, in the driver's board colour, so an installer sees who to
+            join after their own job. */}
+        {byDriver && byTeam(cards).map(g => (
+          <section key={g.team} className="space-y-2 rounded-card border border-line p-2"
+            style={{ background: (g.solo && driverTint(g.team)) || undefined }}>
+            <h3 className="flex items-baseline justify-between px-1 text-sm font-bold text-ink">
+              <span>{g.team || t(lang, 'noDriverYet')}</span>
+              <span className="text-xs font-semibold text-ink2">{g.cards.length}</span>
+            </h3>
+            {g.cards.map(c => <AllJobsCardView key={c.id} card={c} lang={lang} />)}
+          </section>
+        ))}
       </div>
 
       {/* Nav drawer (CompanyBar) replaces this below lg — same as My Jobs */}
