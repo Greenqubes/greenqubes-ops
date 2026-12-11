@@ -82,7 +82,7 @@ export function InstallerShell({ jobs, lang, userName, leaves = [], holidays = [
   )
 
   const todayJobs = useMemo(() => scheduled.filter(j => j.date === today), [scheduled, today])
-  const nextJobs  = useMemo(() => scheduled.filter(j => j.date > today).slice(0, 5), [scheduled, today])
+  const nextJobs  = useMemo(() => scheduled.filter(j => j.date === shiftDate(today, 1)), [scheduled, today]) // Tomorrow (Nic, 2026-12-11; was "Up next")
   const weekJobs  = useMemo(() => scheduled.filter(j => j.date >= today && j.date <= weekEnd), [scheduled, today, weekEnd])
   // Same day-coverage rule as jobsByDate below: a multi-day job counts on every day it spans.
   const dayJobs   = useMemo(() => scheduled.filter(j =>

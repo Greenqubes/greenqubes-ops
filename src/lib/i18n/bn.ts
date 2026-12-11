@@ -94,7 +94,7 @@ export const bn: Partial<Translations> = {
   installerHi: 'হ্যালো',
   installerMyJobs: 'আমার কাজ',
   installerToday: 'আজকের কাজ',
-  installerUpNext: 'পরবর্তী',
+  installerUpNext: 'Tomorrow',
   installerThisWeek: 'এই সপ্তাহ',
   installerNothingToday: 'আজ কোনো কাজ নেই',
   installerHistoryTab: 'পুরানো',
