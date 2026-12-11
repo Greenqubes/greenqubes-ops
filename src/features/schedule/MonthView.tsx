@@ -21,9 +21,6 @@ interface MonthViewProps {
   leaveNamesByDate?: Record<string, string[]>
   holidayByDate?:    Record<string, string>
   awayByDate?:       Record<string, AwayTrip[]>
-  /** Sales / coordinator only: the "Show my jobs" tick (Nic, 2026-12-11). */
-  mineOnly?:     boolean
-  onMineOnly?:   (on: boolean) => void
   /** Where a job in the day pop-up opens; installers pass their own link. */
   jobHref?:      (id: string) => string
   onSelectDate: (date: string) => void
@@ -32,7 +29,7 @@ interface MonthViewProps {
 
 export function MonthView({
   monthCells, jobsByDate, selectedDate, today, lang,
-  leaveNamesByDate = {}, holidayByDate = {}, awayByDate = {}, mineOnly = false, onMineOnly, jobHref = id => `/jobs/${id}`, onSelectDate, onDrillDown,
+  leaveNamesByDate = {}, holidayByDate = {}, awayByDate = {}, jobHref = id => `/jobs/${id}`, onSelectDate, onDrillDown,
 }: MonthViewProps) {
   // Tapping a day with jobs lists them in a pop-up; a job there opens its
   // page (Nic, 2026-12-11). An empty day still goes straight to the list.
@@ -43,13 +40,6 @@ export function MonthView({
   // InstallerShell, both lg-gate BottomNav the same way.
   return (
     <div className="px-4 pb-8 lg:pb-24">
-      {onMineOnly && (
-        <label className="mb-2 inline-flex items-center gap-2 rounded-lg border border-line bg-paper px-3 py-2 text-sm font-medium text-ink cursor-pointer">
-          <input type="checkbox" checked={mineOnly} onChange={e => onMineOnly(e.target.checked)}
-            className="h-4 w-4 accent-[var(--terracotta)]" />
-          {t(lang, 'showMyJobs')}
-        </label>
-      )}
       {/* Day-of-week header */}
       <div className="grid grid-cols-7 gap-1 mb-1">
         {DAY_HEADERS.map((h, i) => (

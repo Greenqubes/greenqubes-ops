@@ -93,3 +93,20 @@ export function sortAllJobs(cards: AllJobsCard[]): AllJobsCard[] {
 export function dayChipTone(d: string, day: string, today: string): 'on' | 'today' | 'plain' {
   return d === day ? 'on' : d === today ? 'today' : 'plain'
 }
+
+/** All Jobs "Drivers" view (Nic, 2026-12-11): the day's cards under the team
+ *  running them, so an installer sees who to join next. A team is the job's
+ *  drivers (two or more are named together); with no driver, its outside
+ *  contractors; with neither, '' — "No driver yet", always last. Teams come in
+ *  the order of their first job; cards keep the order given (by time). */
+export function byTeam(cards: AllJobsCard[]): Array<{ team: string; solo: boolean; cards: AllJobsCard[] }> {
+  const out: Array<{ team: string; solo: boolean; cards: AllJobsCard[] }> = []
+  for (const card of cards) {
+    const who = card.crew.drivers.length ? card.crew.drivers : card.crew.externals
+    const team = who.map(p => p.name).sort().join(' + ')
+    let g = out.find(x => x.team === team)
+    if (!g) out.push(g = { team, solo: card.crew.drivers.length === 1, cards: [] })
+    g.cards.push(card)
+  }
+  return [...out.filter(g => g.team), ...out.filter(g => !g.team)]
+}

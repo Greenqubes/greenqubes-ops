@@ -317,7 +317,7 @@ export function ScheduleShell({ jobs, lang, role, navRole, pageMode = 'schedule'
 
   // ── Heading label ──
   const headingLabel = useMemo(() => {
-    if (viewMode === 'list') {
+    if (viewMode !== 'month') { // list, Drivers and Week share the date heading (Nic, 2026-12-11)
       return new Date(selectedDate + 'T00:00:00')
         .toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })
     }
@@ -427,7 +427,7 @@ export function ScheduleShell({ jobs, lang, role, navRole, pageMode = 'schedule'
               <ChevronLeft  size={22} strokeWidth={2.75} />
             </button>
             {/* Fixed min-width so the ‹ › arrows never shift with the label's text width */}
-            {viewMode === 'list' ? (
+            {viewMode !== 'month' ? (
               <button
                 onClick={() => setShowJump(s => !s)}
                 className="flex items-center justify-center gap-1 px-1 min-w-[176px] rounded-lg hover:bg-ink/5 transition-colors"
@@ -446,7 +446,7 @@ export function ScheduleShell({ jobs, lang, role, navRole, pageMode = 'schedule'
               <ChevronRight size={22} strokeWidth={2.75} />
             </button>
             {/* The board shows one day too, so it gets the way back (Nic, 2026-10-27). */}
-            {(viewMode === 'list' || viewMode === 'board') && selectedDate !== today && (
+            {viewMode !== 'month' && selectedDate !== today && (
               <button
                 onClick={() => setSelectedDate(today)}
                 className="ml-1 px-2.5 py-[6px] text-[10px] font-semibold rounded-full border border-brand-amber bg-brand-amber-soft text-brand-amber transition-colors shrink-0"
@@ -484,7 +484,7 @@ export function ScheduleShell({ jobs, lang, role, navRole, pageMode = 'schedule'
           )}
         </div>
 
-        {showJump && viewMode === 'list' && (
+        {showJump && viewMode !== 'month' && (
           <JumpCalendar
             selectedDate={selectedDate}
             today={today}
@@ -522,7 +522,7 @@ export function ScheduleShell({ jobs, lang, role, navRole, pageMode = 'schedule'
       )}
 
       {/* ── View toggle + filter chips ── */}
-      <div className="flex items-center gap-2 px-4 pb-2 overflow-x-auto scrollbar-none">
+      <div className="flex flex-wrap items-center gap-2 px-4 pb-2">
         <div data-tour="schedule-views" className="flex bg-paper border border-line rounded-lg p-0.5 shrink-0">
           {views.map(({ v, Icon, label }) => (
             <button
@@ -544,6 +544,13 @@ export function ScheduleShell({ jobs, lang, role, navRole, pageMode = 'schedule'
             choose (Nic, 2026-09-15). */}
         {viewMode === 'list' && (
           <ColumnToggle value={listColumns} onChange={chooseColumns} lang={lang} />
+        )}
+        {viewMode === 'month' && canMineOnly && (
+          <label className="shrink-0 inline-flex items-center gap-1.5 rounded-lg border border-line bg-paper px-2.5 py-1.5 text-[11px] font-medium text-ink cursor-pointer">
+            <input type="checkbox" checked={mineOnly} onChange={e => setMineOnly(e.target.checked)}
+              className="h-3.5 w-3.5 accent-[var(--terracotta)]" />
+            {tr(lang, 'showMyJobs')}
+          </label>
         )}
       </div>
 
@@ -630,8 +637,6 @@ export function ScheduleShell({ jobs, lang, role, navRole, pageMode = 'schedule'
         <MonthView
           monthCells={monthCells}
           jobsByDate={monthJobsByDate}
-          mineOnly={mineOnly}
-          onMineOnly={canMineOnly ? setMineOnly : undefined}
           selectedDate={selectedDate}
           today={today}
           lang={lang}
