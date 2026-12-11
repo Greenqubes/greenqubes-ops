@@ -6,7 +6,7 @@ import { AlignLeft, ChevronDown, ChevronLeft, ChevronRight, MapPin, Search, X } 
 import { cn } from '@/lib/utils/cn'
 import { oneLine, panelRowHead } from '@/lib/utils/panel-row'
 import { t, type LangCode } from '@/lib/i18n'
-import { myJobs, unassignedBySales, type MyJobsMode, type SalesPerson } from '@/lib/utils/my-jobs'
+import { byClient, myJobs, unassignedBySales, type MyJobsMode, type SalesPerson } from '@/lib/utils/my-jobs'
 import { matchesJobSearch, parseFolded, searchMyJobs, sectionOpen, type MyJobsGroup } from '@/lib/utils/my-jobs-search'
 import { scheduleJumpHref } from './job-jump'
 import { toISO } from './utils'
@@ -28,6 +28,7 @@ const KEY = 'gq-my-jobs-open'
 const TAB_KEY = 'gq-my-jobs-tab'
 // Sections folded shut on this device (Nic's screenshot, 2026-10-26).
 const FOLD_KEY = 'gq-my-jobs-folded'
+const CLIENT_KEY = 'gq-my-jobs-by-client'
 type SchedTab = 'mine' | 'unscheduled' | 'unassigned'
 const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']
 const DAYS   = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat']
@@ -155,6 +156,16 @@ export function MyJobsPanel({ jobs, userId, lang, mode = 'mine', salesPeople, on
     try { localStorage.setItem(FOLD_KEY, JSON.stringify(next)) } catch { /* ignore */ }
   }
 
+  // "Group by client" tick (Nic, 2026-12-11), per device — read after mount (#418).
+  const [grouped, setGrouped] = useState(false)
+  useEffect(() => {
+    try { setGrouped(localStorage.getItem(CLIENT_KEY) === 'on') } catch { /* private window */ }
+  }, [])
+  const chooseGrouped = (on: boolean) => {
+    setGrouped(on)
+    try { localStorage.setItem(CLIENT_KEY, on ? 'on' : 'off') } catch { /* ignore */ }
+  }
+
   const mineGroups  = useMemo(() => searchMyJobs(myJobs(jobs, userId, isScheduler ? 'mine' : mode), query), [jobs, userId, mode, isScheduler, query])
   const officeGroups = useMemo(() => isScheduler ? searchMyJobs(myJobs(jobs, userId, 'scheduler'), query) : null, [jobs, userId, isScheduler, query])
   const groups = !isScheduler || schedTab === 'mine' || !officeGroups ? mineGroups : officeGroups
@@ -212,6 +223,25 @@ export function MyJobsPanel({ jobs, userId, lang, mode = 'mine', salesPeople, on
     </li>
   )
 
+  // A section's rows: plain, or under company → client name when ticked.
+  const rows = (list: StageJob[], group: Group) => !grouped
+    ? <ul className="px-1 pb-2">{list.map(j => row(j, group))}</ul>
+    : (
+      <div className="pb-2">
+        {byClient(list).map(c => (
+          <div key={c.company.toLowerCase()}>
+            <h4 className="px-3 pt-2 text-sm lg:text-xs font-bold text-ink truncate">{c.company || t(lang, 'myJobsNoCompany')}</h4>
+            {c.clients.map(p => (
+              <div key={p.name.toLowerCase()} className="ml-3 border-l border-line">
+                <h5 className="px-2 pt-1 text-sm lg:text-[11px] font-semibold text-ink2 truncate">{p.name || t(lang, 'myJobsNoClient')}</h5>
+                <ul className="px-1">{p.jobs.map(j => row(j, group))}</ul>
+              </div>
+            ))}
+          </div>
+        ))}
+      </div>
+    )
+
   // One fold-down heading per sales person, shown even with nothing under it.
   const person = (g: { id: string | null; name: string | null; jobs: StageJob[] }) => {
     const key = g.id ?? ''
@@ -229,7 +259,7 @@ export function MyJobsPanel({ jobs, userId, lang, mode = 'mine', salesPeople, on
             <ChevronDown size={14} className={cn('shrink-0 text-ink2 transition-transform', !isOpen && '-rotate-90')} />
           </button>
         </h3>
-        {isOpen && g.jobs.length > 0 && <ul className="px-1 pb-2">{g.jobs.map(j => row(j, 'scheduled'))}</ul>}
+        {isOpen && g.jobs.length > 0 && rows(g.jobs, 'scheduled')}
       </div>
     )
   }
@@ -251,11 +281,7 @@ export function MyJobsPanel({ jobs, userId, lang, mode = 'mine', salesPeople, on
             <ChevronDown size={14} className={cn('text-ink2 transition-transform', !isOpen && '-rotate-90')} />
           </button>
         </h3>
-        {isOpen && (
-          <ul className="px-1 pb-2">
-            {list.map(j => row(j, group))}
-          </ul>
-        )}
+        {isOpen && rows(list, group)}
       </div>
     )
   }
@@ -289,6 +315,11 @@ export function MyJobsPanel({ jobs, userId, lang, mode = 'mine', salesPeople, on
           <div className="px-3 py-3 border-b border-line">
             <div className="flex items-center justify-between">
               <h2 className="font-display text-xl lg:text-sm font-semibold text-ink">{t(lang, 'myJobsTitle')}</h2>
+              <label className="ml-auto mr-3 lg:mr-0 flex items-center gap-1.5 text-sm lg:text-[11px] text-ink2 cursor-pointer">
+                <input type="checkbox" checked={grouped} onChange={e => chooseGrouped(e.target.checked)}
+                  className="h-4 w-4 lg:h-3.5 lg:w-3.5 accent-[var(--terracotta)]" />
+                {t(lang, 'myJobsByClient')}
+              </label>
               <button type="button" onClick={() => toggle(false)} aria-label={t(lang, 'myJobsHide')}
                 className="lg:hidden -m-2 p-2 text-ink2 hover:text-ink">
                 <X size={24} />

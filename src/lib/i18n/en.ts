@@ -711,6 +711,9 @@ export const en = {
   designerChoiceNeeded: 'Pick a designer, or None, in the Design brief first',
   myJobsTabUnassigned: 'Unassigned',
   myJobsNoPic: 'No person-in-charge',
+  myJobsByClient: 'Group by client',
+  myJobsNoCompany: 'No company',
+  myJobsNoClient: 'No client name',
   // Away — courses & business trips (2026-10-09)
   awayLabel: 'Away',
   awayChip: 'Away',

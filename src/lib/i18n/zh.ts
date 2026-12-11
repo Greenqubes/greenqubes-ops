@@ -602,6 +602,9 @@ export const zh: Partial<Translations> = {
   designerChoiceNeeded: '请先在设计说明中选择设计师或"无"',
   myJobsTabUnassigned: '未分配',
   myJobsNoPic: '无负责人',
+  myJobsByClient: '按客户分组',
+  myJobsNoCompany: '无公司',
+  myJobsNoClient: '无客户姓名',
   // 外出 — 培训与出差 (2026-10-09)
   awayLabel: '外出',
   awayChip: '外出',

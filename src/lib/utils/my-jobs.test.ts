@@ -3,7 +3,7 @@
  * Run: npx tsx src/lib/utils/my-jobs.test.ts
  * Exits 1 on any failure.
  */
-import { myJobs, unassignedBySales } from './my-jobs'
+import { byClient, myJobs, unassignedBySales } from './my-jobs'
 
 let failures = 0
 function check(name: string, actual: unknown, expected: unknown) {
@@ -115,6 +115,17 @@ check('every sales person has a heading, even with no jobs; other PICs after the
 check('only scheduled jobs with no crew, from today on, soonest first', ids(ug[0].jobs), ['running', 'soon', 'late'])
 check('a sales person with nothing is still listed', ug[1].jobs, [])
 check('no person-in-charge gets its own group', ids(ug[3].jobs), ['no-pic'])
+
+console.log('group by client:')
+const bc = byClient([
+  { id: 'a', client: 'Fossil',  client_poc_name: 'Cynthia' },
+  { id: 'b', client: 'Sunglass Hut', client_poc_name: null },
+  { id: 'c', client: 'fossil ', client_poc_name: 'David' },
+  { id: 'd', client: 'Fossil',  client_poc_name: ' cynthia' },
+])
+check('company then client name, ignoring capitals and spacing, first-seen order',
+  bc.map(c => [c.company, c.clients.map(p => [p.name, ids(p.jobs)])]),
+  [['Fossil', [['Cynthia', ['a', 'd']], ['David', ['c']]]], ['Sunglass Hut', [['', ['b']]]]])
 
 if (failures) { console.error(`\n${failures} failure(s)`); process.exit(1) }
 console.log('\nall my-jobs checks passed')

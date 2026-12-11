@@ -58,6 +58,26 @@ export function myJobs<T extends MyJobInput>(
   return out
 }
 
+/** The panel's "Group by client" tick (Nic, 2026-12-11): a list split under
+ *  company, then client name. Names match ignoring capitals and spacing; groups
+ *  come in the order their first job appears, so the list's date order holds.
+ *  A blank company or name is its own group ('' — the panel labels it). */
+export function byClient<T extends { client: string | null; client_poc_name?: string | null }>(
+  jobs: T[],
+): Array<{ company: string; clients: Array<{ name: string; jobs: T[] }> }> {
+  const clean = (s: string | null | undefined) => (s ?? '').replace(/\s+/g, ' ').trim()
+  const out: Array<{ company: string; clients: Array<{ name: string; jobs: T[] }> }> = []
+  for (const job of jobs) {
+    const company = clean(job.client), name = clean(job.client_poc_name)
+    let c = out.find(x => x.company.toLowerCase() === company.toLowerCase())
+    if (!c) out.push(c = { company, clients: [] })
+    let p = c.clients.find(x => x.name.toLowerCase() === name.toLowerCase())
+    if (!p) c.clients.push(p = { name, jobs: [] })
+    p.jobs.push(job)
+  }
+  return out
+}
+
 /** The scheduler's "Unassigned" list (Nic, 2026-12-04): jobs on the schedule
  *  with nobody confirmed on them yet, driver or support (2026-12-07) — from
  *  today on, under their sales person-in-charge. Every sales person gets a
