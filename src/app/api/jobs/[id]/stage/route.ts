@@ -86,7 +86,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
   //    is written on the service key — the session read above and
   //    canMoveStage already authorised it (the handover route's pattern).
   const { data: updated, error: updErr } = stageWriteVia(from, to) === 'service'
-    ? await createServiceClient().from('jobs').update(patch as never).eq('id', jobId).select('id')
+    ? await createServiceClient(profile.id).from('jobs').update(patch as never).eq('id', jobId).select('id')
     : await supabase.from('jobs').update(patch as never).eq('id', jobId).select('id')
   if (updErr || !updated?.length) return NextResponse.json({ error: 'not_permitted' }, { status: 403 })
 
@@ -95,7 +95,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
   //    outside-contractor rows (0039), so on the caller's client these writes
   //    would silently do nothing — and an installer could then see a Ongoing
   //    job. Every write is checked; on failure the move is undone.
-  const svc = createServiceClient()
+  const svc = createServiceClient(profile.id)
   let removed: Array<{ user_id: string; is_sub_installer: boolean }> = []
   try {
     if (postponing) {

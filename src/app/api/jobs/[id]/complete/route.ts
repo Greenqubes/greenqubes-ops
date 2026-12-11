@@ -37,7 +37,7 @@ export async function POST(
     return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
   }
 
-  const service = createServiceClient()
+  const service = createServiceClient(profile.id)
 
   type JobRow = {
     id: string; status: string; sales_poc_id: string | null

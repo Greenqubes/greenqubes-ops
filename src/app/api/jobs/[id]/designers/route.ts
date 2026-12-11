@@ -62,12 +62,12 @@ export async function POST(
   // "None" (0074): this job needs no designer. Never true alongside a
   // designer. Older callers send no flag and leave it as it was.
   if (typeof none === 'boolean') {
-    const { error } = await createServiceClient().from('jobs')
+    const { error } = await createServiceClient(profile.id).from('jobs')
       .update({ no_designer: none && userIds.length === 0 } as never).eq('id', jobId)
     if (error) return NextResponse.json({ error: 'not_saved' }, { status: 500 })
   }
 
-  const { added } = await setJobDesigners(jobId, userIds)
+  const { added } = await setJobDesigners(jobId, userIds, profile.id)
 
   // On a Draft the pick is silent — the designer cannot see the job yet
   // (0062). They are told when it leaves Drafts (/stage, /submit).

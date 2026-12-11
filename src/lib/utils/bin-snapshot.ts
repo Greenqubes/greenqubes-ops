@@ -12,7 +12,7 @@
 export const BIN_CHILD_TABLES = [
   'job_financials', 'job_assignees', 'job_coordinators', 'job_designers',
   'job_external_contacts', 'attachment_buckets', 'files', 'messages',
-  'job_tasks', 'design_scores', 'job_chat_state',
+  'job_tasks', 'design_scores', 'job_chat_state', 'job_history',
 ] as const
 export type ChildTable = typeof BIN_CHILD_TABLES[number]
 export type Row = Record<string, unknown>

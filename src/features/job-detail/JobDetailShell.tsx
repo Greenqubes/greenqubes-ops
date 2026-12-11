@@ -25,6 +25,7 @@ import { DesignBriefSection } from './DesignBriefSection'
 import { useBriefNudge } from './useBriefNudge'
 import { designerChoiceMade } from '@/lib/utils/design-brief-rules'
 import { JobFormLayout } from './JobFormLayout'
+import { JobHistory } from './JobHistory'
 import { CollapseCard } from './CollapseCard'
 import { useRequiredFields } from './useRequiredFields'
 import { pendingPicHandover, toDbDate } from '@/lib/utils/job-form-rules'
@@ -1948,6 +1949,9 @@ export function JobDetailShell({
           />
         }
       />
+
+      <JobHistory jobId={job.id} lang={lang} createdAt={job.created_at} createdBy={createdByName}
+        refreshKey={`${job.updated_at}|${saving}`} />
 
       {/* ── Action bar (sticky bottom) ─────────────────────────────
           Read-only office roles (hr) get no bar at all: nothing in it is

@@ -37,7 +37,7 @@ export async function POST(
   if (!profile) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
   const effectiveRole = await getEffectiveRole(profile.role)
-  const svc = createServiceClient()
+  const svc = createServiceClient(profile.id)
 
   type JobRow = { id: string; design_complexity: number | null; design_completed_at: string | null }
   const { data: job } = await svc

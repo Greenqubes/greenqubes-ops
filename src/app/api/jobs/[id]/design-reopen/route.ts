@@ -37,7 +37,7 @@ export async function POST(
   if (!profile) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
   const role = await getEffectiveRole(profile.role)
-  const service = createServiceClient()
+  const service = createServiceClient(profile.id)
 
   const isOverride = ['scheduler', 'admin', 'sales', 'coordinator'].includes(role)
   type DesignerRow = { assigned_at: string }

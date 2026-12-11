@@ -823,4 +823,9 @@ export const zh: Partial<Translations> = {
   groupAddedOne: "已把 1 份工作加入分组",
   groupRemovedOne: "已把 1 份工作移出分组",
   groupFailed: "无法更改分组，请再试。",
+  jobHistoryTitle: "更改记录",
+  jobHistorySystem: "系统",
+  jobHistoryCreated: "创建工作",
+  jobHistoryShowAll: "显示全部",
+  jobHistoryShowLess: "收起",
 }

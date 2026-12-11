@@ -932,6 +932,11 @@ export const en = {
   groupAddedOne: "Added 1 job to the group",
   groupRemovedOne: "Took 1 job out of its group",
   groupFailed: "Couldn’t change the group. Try again.",
+  jobHistoryTitle: "History",
+  jobHistorySystem: "System",
+  jobHistoryCreated: "Job created",
+  jobHistoryShowAll: "Show all",
+  jobHistoryShowLess: "Show less",
 }
 
 export type Translations = typeof en

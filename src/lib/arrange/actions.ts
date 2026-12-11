@@ -76,7 +76,7 @@ const salesTarget = (j: ArrangeJobRow) =>
  *  as a re-sent guide would otherwise slip through). False = someone else
  *  moved it first. */
 async function writeIf(ctx: ArrangeCtx, patch: Record<string, unknown>): Promise<boolean> {
-  const svc = createServiceClient()
+  const svc = createServiceClient(ctx.viewer.id)
   const base = svc.from('jobs').update(patch as never)
     .eq('id', ctx.job.id)
     .eq('status', 'awaiting_date') // raw status — see job-stage.ts
@@ -240,7 +240,7 @@ async function clientOk(ctx: ArrangeCtx): Promise<ArrangeResult> {
   // Same gate as Ready: the designers may have been cleared since.
   if (!designerChoiceMade(ctx.job.job_designers.length, ctx.job.no_designer)) return fail(422, 'designer_choice')
 
-  const svc = createServiceClient()
+  const svc = createServiceClient(ctx.viewer.id)
   const clashes = await computeCrewClashes(svc, {
     jobId: ctx.job.id, date: o.date, dateEnd: o.dateEnd, timeStart: o.timeStart, timeEnd: o.timeEnd,
     punctuality: ctx.job.punctuality, driverIds: o.driverIds, supportIds: o.supportIds,
