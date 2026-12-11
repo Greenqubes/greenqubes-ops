@@ -12,9 +12,10 @@ import { CrashLogTab }  from '@/features/admin/CrashLogTab'
 import { BugReportsTab } from '@/features/admin/BugReportsTab'
 import { AIScoresTab }   from '@/features/admin/AIScoresTab'
 import { SettingsTab }   from '@/features/admin/SettingsTab'
+import { StorageTab }    from '@/features/admin/StorageTab'
 import type { LangCode, Role } from '@/lib/supabase/types'
 
-type Tab = 'users' | 'digest' | 'health' | 'crashes' | 'bugs' | 'ai-scores' | 'settings'
+type Tab = 'users' | 'digest' | 'health' | 'crashes' | 'bugs' | 'ai-scores' | 'storage' | 'settings'
 
 const TABS: { id: Tab; label: string }[] = [
   { id: 'users',     label: 'Users'    },
@@ -23,6 +24,7 @@ const TABS: { id: Tab; label: string }[] = [
   { id: 'crashes',   label: 'Crashes'  },
   { id: 'bugs',      label: 'Bugs'     },
   { id: 'ai-scores', label: 'AI Scores' },
+  { id: 'storage',   label: 'Storage'   },
   { id: 'settings',  label: 'Settings'  },
 ]
 
@@ -117,6 +119,7 @@ export function AdminShell({ userName, role, lang }: Props) {
           {tab === 'crashes'   && <CrashLogTab />}
           {tab === 'bugs'      && <BugReportsTab />}
           {tab === 'ai-scores' && <AIScoresTab />}
+          {tab === 'storage'   && <StorageTab />}
           {tab === 'settings'  && <SettingsTab />}
         </main>
       </div>
