@@ -62,10 +62,18 @@ _Last updated: 2026-12-07 (feat-jobs — **schedulers can pick anyone as a job's
 _Last updated: 2026-12-10 (feat-jobs — **Person-in-Charge is now required before a job leaves Drafts, and it starts blank for the scheduler.** It moved, with Sub POC / Coordinators, into Job Details just above the Production ready / DO issued tickboxes. A Draft can still be saved without it. Live 10 Dec 5:47 PM. **To do:** ask the scheduler to make one new job and check he is asked for the sales person.)_
 
 _Last updated: 2026-12-11 (ux-schedule — **seven changes live at 6:47 PM.** My Jobs has a Group by client tick. Month view shows job titles, and tapping a day lists its jobs. Sales and coordinators have Show my jobs in Month view. Drivers and Week show the date. Installers have a Tomorrow tab and a Drivers view on All Jobs. "What's new" tells the team once the entry is pushed.)_
+_Last updated: 2026-12-11 (feat-jobs — **every job now has a History list at the very bottom. Live at 7:48 PM.** It shows who changed what and when, in small grey text, to everyone who can open the job. Crew added or removed is included. Prices are never recorded. It records from this evening (11 Dec) onwards; earlier changes cannot be recovered. "What's new" has the line.)_
 
 ## Pending — Next Session
 
 _Tidied with Nic 2026-09-28: ~85 items went through one by one and came down to about 25 plus a Someday list. Dropped items and the full reasoning behind every kept one are in [nic-checklist-archive-20260928.md](nic-checklist-archive-20260928.md)._
+
+### Job History — ✅ LIVE on production 2026-12-11
+
+- [ ] **Open a job on the live app and scroll to the bottom.** Tell Claude if the grey text is too faint or too small, on PC and on a phone.
+- [ ] **Delete a TEST job, then restore it from the Bin.** Its History should come back, with a "Restored from the Bin" line on top.
+- [ ] **If a line ever says "System" for something a person did,** tell Claude which job and what they did.
+- [ ] **Decide: should the History lines be translated to Chinese?** Today only the heading and buttons are; the lines are English.
 
 ### Calendar, My Jobs and installer views — ✅ LIVE on production 2026-12-11
 
@@ -200,11 +208,6 @@ _Checklist page (your ticks and notes are saved there): https://claude.ai/artifa
   - Option A: Supabase Branching — a fresh test database per branch; needs the Pro plan + a small hourly charge per branch
   - Option B: a second free Supabase project kept as "staging"; changes applied to it by hand
   - Both start EMPTY (no real jobs or users) and need Google sign-in + test accounts set up — check current pricing first
-- [ ] **Change history (changelog) on every job** (asked 2026-11-13) — a record of every change to every job: who, when, which field, and old → new. Today a job keeps only its created time and its last-changed time, so "entered wrong, or did the system move it?" needs a dig through the database's request log. The 13 Nov "Nex event" check took that dig: Wei Qing entered it at 9:48am, nobody touched it again until your 7:33pm fix.
-  - Records every way a job changes, not just the job form: stage buttons, schedule drags, crew changes, the assistant
-  - Shows as a History list on the job — settle: who can see it (everyone who can see the job, or office only)?
-  - Records from the day it goes live; changes before that cannot be recovered
-  - Not the same as the "What's new" popup changelog — that one is app updates for the team
 
 ### Quiet-session cleanups
 - [ ] Remove unused database columns: `job_external_contacts.status`, `users.years_experience`, `users.skills`
@@ -237,6 +240,13 @@ _Checklist page (your ticks and notes are saved there): https://claude.ai/artifa
 - FCFS extra views (Week / Month / By Project / By Installer)
 - Schedule page visual overhaul
 - Smarter automatic corner-finding for the DO scanner (only if dragging becomes a complaint)
+
+## Done This Session ✓ (2026-12-11, feat-jobs — Change History on Every Job, LIVE)
+
+- [x] **[Nic] Asked for a record of who changed what on every job,** at the very bottom in small faint grey text, for all roles. Chose the full list and to include crew changes. Built.
+- [x] **[Nic] Database change 0075 applied** on your "apply", before the code.
+- [x] **[Nic] Pushed to dev, then to main.** Live 11 Dec 7:48 PM. "What's new" line added to today's entry and pushed.
+- [x] **[Nic] AI importance question skipped** this session (your call).
 
 ## Done This Session ✓ (2026-12-11, ux-schedule — Group by Client, Month View Titles, Show My Jobs, Installer Tomorrow + Drivers View, LIVE)
 
