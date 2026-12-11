@@ -63,10 +63,18 @@ _Last updated: 2026-12-10 (feat-jobs — **Person-in-Charge is now required befo
 
 _Last updated: 2026-12-11 (ux-schedule — **seven changes live at 6:47 PM.** My Jobs has a Group by client tick. Month view shows job titles, and tapping a day lists its jobs. Sales and coordinators have Show my jobs in Month view. Drivers and Week show the date. Installers have a Tomorrow tab and a Drivers view on All Jobs. "What's new" tells the team once the entry is pushed.)_
 _Last updated: 2026-12-11 (feat-jobs — **every job now has a History list at the very bottom. Live at 7:48 PM.** It shows who changed what and when, in small grey text, to everyone who can open the job. Crew added or removed is included. Prices are never recorded. It records from this evening (11 Dec) onwards; earlier changes cannot be recovered. "What's new" has the line.)_
+_Last updated: 2026-12-11 (feat-assistant — **Muse, your phone assistant, is connected to the app. Live at 7:59 PM.** It signs in as you and can look up the schedule, jobs, job details, who is free, clashes and company knowledge, and save a draft job. It cannot see prices, delete anything or put a job on the schedule. Only your email can approve a connection. You tested it on the live app and everything matched.)_
 
 ## Pending — Next Session
 
 _Tidied with Nic 2026-09-28: ~85 items went through one by one and came down to about 25 plus a Someday list. Dropped items and the full reasoning behind every kept one are in [nic-checklist-archive-20260928.md](nic-checklist-archive-20260928.md)._
+
+### Muse connector — ✅ LIVE on production 2026-12-11
+
+- [ ] **If Muse stops answering:** sign in again inside Muse first. If that fails, tell Claude what Muse says, word for word.
+- [ ] **Decide later: open it to anyone else on the team?** Today only your email can connect. Each extra person's assistant would send the client details it looks up to that assistant's company.
+- [ ] **Decide later: a database-level block on prices for outside assistants.** Today Muse is limited to the seven tools, which never include prices; this would add a second lock. Needs a small database change.
+- [ ] **To cut Muse off at any time:** Supabase → Authentication → OAuth Apps → delete "Muse".
 
 ### Job History — ✅ LIVE on production 2026-12-11
 
@@ -231,6 +239,7 @@ _Checklist page (your ticks and notes are saved there): https://claude.ai/artifa
 - [ ] **Customer database:** a page to keep client details (companies, contacts, addresses). This is waiting on your old customer program's Export button, which was broken on 27 Oct. Once you have the export file, we pick up the design from there. Nothing is built yet.
 
 ### Someday ideas
+
 - Assistant chat: accept Office files for filing, and later for reading
 - Instant promotion of digest notes into the assistant's knowledge base
 - Desktop apps (Windows / Mac)
@@ -240,6 +249,17 @@ _Checklist page (your ticks and notes are saved there): https://claude.ai/artifa
 - FCFS extra views (Week / Month / By Project / By Installer)
 - Schedule page visual overhaul
 - Smarter automatic corner-finding for the DO scanner (only if dragging becomes a complaint)
+
+## Done This Session ✓ (2026-12-11, feat-assistant — Muse Connected to the App, LIVE)
+
+- [x] **[Nic] Asked whether Muse, your phone assistant, could be connected to the app.** Yes: built the same day.
+- [x] **[Nic] Chose "just me for now", with create draft job included.**
+- [x] **[Nic] Pushed to dev, then to main.** Live 11 Dec 7:59 PM.
+- [x] **[Nic] Supabase set up by you:** OAuth server on, Site URL changed to the live app, Muse added by hand, self-registration off.
+- [x] **[Nic] Vercel setting `MCP_ALLOWED_EMAILS` added by you,** then redeployed.
+- [x] **[Nic] Tested on the live app:** look-ups match, prices refused, TEST draft created, normal login still works.
+- [x] **[Nic] AI importance question skipped** this session (your call).
+- **No "What's new" entry:** nothing changed for the team.
 
 ## Done This Session ✓ (2026-12-11, feat-jobs — Change History on Every Job, LIVE)
 
