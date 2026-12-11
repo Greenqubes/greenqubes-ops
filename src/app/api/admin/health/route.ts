@@ -96,6 +96,7 @@ export async function GET(req: NextRequest) {
       checkLastCron('Overdue cron', 'overdue_check',     16, 'runs twice daily, 9am + 6pm SGT'),
       checkLastCron('Design cron',  'design_daily_cron', 26, 'runs daily, 8:30am SGT'),
       checkLastCron('Bin cron',     'bin_empty_cron',    26, 'runs daily, 4am SGT'),
+      checkLastCron('Old job files cron', 'job_files_cleanup_cron', 26, 'runs daily, 4:30am SGT'),
     ]),
     getUsageSummary(windowSince(window)),
     getUnusualActivity(7),

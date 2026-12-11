@@ -42,10 +42,17 @@ export function isKeepKey(v: unknown): v is KeepKey {
  * cleans nothing. The Storage page's "would remove" line uses this same rule.
  */
 export function isPastKeep(job: { status: string; completed_at: string | null }, keep: KeepKey, nowISO: string): boolean {
-  if (keep === 'never' || job.status !== 'completed' || !job.completed_at) return false
+  const cutoff = keepCutoffISO(keep, nowISO)
+  if (!cutoff || job.status !== 'completed' || !job.completed_at) return false
+  return new Date(job.completed_at).getTime() < new Date(cutoff).getTime()
+}
+
+/** Jobs completed before this moment are past the keep-for period; null = Never. */
+export function keepCutoffISO(keep: KeepKey, nowISO: string): string | null {
+  if (keep === 'never') return null
   const cutoff = new Date(nowISO)
   cutoff.setUTCFullYear(cutoff.getUTCFullYear() - parseInt(keep, 10))
-  return new Date(job.completed_at).getTime() < cutoff.getTime()
+  return cutoff.toISOString()
 }
 
 /** Admin may delete any file from the Storage page except the last

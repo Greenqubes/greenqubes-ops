@@ -131,16 +131,18 @@ export async function getObjectBase64(key: string, maxBytes: number): Promise<st
   }
 }
 
-// Full (paginated) listing under a prefix — used by the scratch-cleanup cron.
-export async function listObjects(prefix: string): Promise<{ key: string; lastModified: Date | null }[]> {
-  const out: { key: string; lastModified: Date | null }[] = []
+// Full (paginated) listing under a prefix — used by the clean-up crons and by
+// Admin → Storage, which passes no prefix to size the whole bucket.
+// shortcut: Admin → Storage lists the whole bucket per page open, cache the totals if this gets slow
+export async function listObjects(prefix = ''): Promise<{ key: string; size: number; lastModified: Date | null }[]> {
+  const out: { key: string; size: number; lastModified: Date | null }[] = []
   let token: string | undefined
   do {
     const res = await r2.send(new ListObjectsV2Command({
       Bucket: BUCKET, Prefix: prefix, ContinuationToken: token,
     }))
     for (const o of res.Contents ?? []) {
-      if (o.Key) out.push({ key: o.Key, lastModified: o.LastModified ?? null })
+      if (o.Key) out.push({ key: o.Key, size: o.Size ?? 0, lastModified: o.LastModified ?? null })
     }
     token = res.IsTruncated ? res.NextContinuationToken : undefined
   } while (token)
