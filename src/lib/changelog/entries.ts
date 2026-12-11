@@ -34,6 +34,25 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    date: '2026-12-11',
+    // 18:47 SGT, decoded from the production deployment's own x-vercel-id
+    // epoch 1796986022214, captured the moment /api/version flipped to
+    // commit b25ebd0 (Group by client, month view titles + day pop-up, Show
+    // my jobs, installer Tomorrow + Drivers view). Never the local clock
+    // (CLAUDE.md).
+    time: '18:47',
+    added: [
+      'My jobs panel: tick "Group by client" to list jobs under company and client name.',
+      'Month view shows job titles. Tap a day for its jobs, then a job to open it.',
+      'Sales and coordinators: tick "Show my jobs" in Month view to see only yours.',
+      'Installers: All Jobs has a Drivers view, grouping the day\'s jobs by team.',
+    ],
+    improved: [
+      'Installers: "Up next" is now "Tomorrow" and lists tomorrow\'s jobs.',
+      'Drivers and Week views show the date, with the jump calendar and Today button.',
+    ],
+  },
+  {
     date: '2026-12-10',
     // 17:47 SGT, decoded from the production deployment's own x-vercel-id
     // epoch 1796896076224, captured the moment /api/version flipped to

@@ -61,9 +61,18 @@ _Last updated: 2026-12-05 (feat-jobs — **every job now needs a designer picked
 _Last updated: 2026-12-07 (feat-jobs — **schedulers can pick anyone as a job's driver, and the Unassigned list is no longer flooded.** "Show everyone" beside Drivers on a job lists every user. A job leaves Unassigned once anyone is confirmed on it, driver or support crew. Two gaps from a review of the designer work are closed. Live 7 Dec 5:26 PM. One decision is waiting for you: whether the 4pm Telegram should follow the new Unassigned rule.)_
 _Last updated: 2026-12-10 (feat-jobs — **Person-in-Charge is now required before a job leaves Drafts, and it starts blank for the scheduler.** It moved, with Sub POC / Coordinators, into Job Details just above the Production ready / DO issued tickboxes. A Draft can still be saved without it. Live 10 Dec 5:47 PM. **To do:** ask the scheduler to make one new job and check he is asked for the sales person.)_
 
+_Last updated: 2026-12-11 (ux-schedule — **seven changes live at 6:47 PM.** My Jobs has a Group by client tick. Month view shows job titles, and tapping a day lists its jobs. Sales and coordinators have Show my jobs in Month view. Drivers and Week show the date. Installers have a Tomorrow tab and a Drivers view on All Jobs. "What's new" tells the team once the entry is pushed.)_
+
 ## Pending — Next Session
 
 _Tidied with Nic 2026-09-28: ~85 items went through one by one and came down to about 25 plus a Someday list. Dropped items and the full reasoning behind every kept one are in [nic-checklist-archive-20260928.md](nic-checklist-archive-20260928.md)._
+
+### Calendar, My Jobs and installer views — ✅ LIVE on production 2026-12-11
+
+- [ ] **Check Month view on a phone with a real busy day:** the day boxes are narrow, so titles show about 8 to 10 letters. Tell Claude if that is too little.
+- [ ] **Ask an installer to open All Jobs → Drivers** and say whether it shows them who to join next.
+- [ ] **Decide: should a job that runs several days show under the installer's Today and Tomorrow on every day it runs?** Today it shows on its first day only.
+- [ ] **Decide: should "Show my jobs" and the folded company headings be remembered?** Both reset on reload for now.
 
 ### Person-in-Charge required — ✅ LIVE on production 2026-12-10
 
@@ -228,6 +237,15 @@ _Checklist page (your ticks and notes are saved there): https://claude.ai/artifa
 - FCFS extra views (Week / Month / By Project / By Installer)
 - Schedule page visual overhaul
 - Smarter automatic corner-finding for the DO scanner (only if dragging becomes a complaint)
+
+## Done This Session ✓ (2026-12-11, ux-schedule — Group by Client, Month View Titles, Show My Jobs, Installer Tomorrow + Drivers View, LIVE)
+
+- [x] **[Nic] Asked for a Group by client tick on My Jobs,** kept the stage sections, gave it to everyone, then asked for the headings to fold. Built.
+- [x] **[Nic] Asked for job titles in Month view, a day pop-up that opens a job, and Show my jobs for sales and coordinators,** then moved the tick beside the view buttons. Built.
+- [x] **[Nic] Asked for the installer's Up next to become Tomorrow, and a Drivers view for installers.** Built.
+- [x] **[Nic] Asked for the List view's date heading on Drivers and Week.** Built.
+- [x] **[Nic] Tested on the test link, pushed to dev four times, then to main.** Live 11 Dec 6:47 PM.
+- [x] **[Nic] AI importance question skipped** this session (your call).
 
 ## Done This Session ✓ (2026-12-10, feat-jobs — Person-in-Charge Required, Moved into Job Details, Blank for Schedulers, LIVE)
 
