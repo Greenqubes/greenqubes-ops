@@ -182,6 +182,7 @@ export function MyJobsPanel({ jobs, userId, lang, mode = 'mine', salesPeople, on
   const showUnassigned = schedTab === 'unassigned' && !!unassigned
   // People folded shut in the Unassigned tab — this visit only.
   const [foldedPeople, setFoldedPeople] = useState<string[]>([])
+  const [foldedClients, setFoldedClients] = useState<string[]>([])
   // While searching, the tab counts are the matches, so a job in the other
   // list is still findable.
   const count = (g: typeof groups) => g.draft.length + g.ongoing.length + g.arrange.length + g.scheduled.length
@@ -224,21 +225,47 @@ export function MyJobsPanel({ jobs, userId, lang, mode = 'mine', salesPeople, on
   )
 
   // A section's rows: plain, or under company → client name when ticked.
-  const rows = (list: StageJob[], group: Group) => !grouped
+  // Company and client headings fold too (Nic, 2026-12-11) — this visit only,
+  // and never while searching, like the sections. `scope` keeps one section's
+  // folds from closing the same company in another.
+  const subHead = (key: string, text: string, n: number, cls: string) => {
+    const isOpen = sectionOpen(foldedClients.includes(key), searching)
+    return [isOpen, (
+      <button type="button" disabled={searching} aria-expanded={isOpen}
+        aria-label={`${text} — ${t(lang, isOpen ? 'myJobsFold' : 'myJobsUnfold')}`}
+        onClick={() => setFoldedClients(prev => prev.includes(key) ? prev.filter(k => k !== key) : [...prev, key])}
+        className={cn('flex w-full items-center gap-1.5 text-left disabled:cursor-default', cls)}>
+        <span className="truncate">{text}</span>
+        <span className="text-ink2 font-normal">{n}</span>
+        <ChevronDown size={12} className={cn('shrink-0 text-ink2 transition-transform', !isOpen && '-rotate-90')} />
+      </button>
+    )] as const
+  }
+  const rows = (list: StageJob[], group: Group, scope: string = group) => !grouped
     ? <ul className="px-1 pb-2">{list.map(j => row(j, group))}</ul>
     : (
       <div className="pb-2">
-        {byClient(list).map(c => (
-          <div key={c.company.toLowerCase()}>
-            <h4 className="px-3 pt-2 text-sm lg:text-xs font-bold text-ink truncate">{c.company || t(lang, 'myJobsNoCompany')}</h4>
-            {c.clients.map(p => (
-              <div key={p.name.toLowerCase()} className="ml-3 border-l border-line">
-                <h5 className="px-2 pt-1 text-sm lg:text-[11px] font-semibold text-ink2 truncate">{p.name || t(lang, 'myJobsNoClient')}</h5>
-                <ul className="px-1">{p.jobs.map(j => row(j, group))}</ul>
-              </div>
-            ))}
-          </div>
-        ))}
+        {byClient(list).map(c => {
+          const cKey = `${scope}|${c.company.toLowerCase()}`
+          const [cOpen, cHead] = subHead(cKey, c.company || t(lang, 'myJobsNoCompany'),
+            c.clients.reduce((n, p) => n + p.jobs.length, 0), 'px-3 pt-2 text-sm lg:text-xs font-bold text-ink')
+          return (
+            <div key={cKey}>
+              {cHead}
+              {cOpen && c.clients.map(p => {
+                const pKey = `${cKey}|${p.name.toLowerCase()}`
+                const [pOpen, pHead] = subHead(pKey, p.name || t(lang, 'myJobsNoClient'), p.jobs.length,
+                  'px-2 pt-1 text-sm lg:text-[11px] font-semibold text-ink2')
+                return (
+                  <div key={pKey} className="ml-3 border-l border-line">
+                    {pHead}
+                    {pOpen && <ul className="px-1">{p.jobs.map(j => row(j, group))}</ul>}
+                  </div>
+                )
+              })}
+            </div>
+          )
+        })}
       </div>
     )
 
@@ -259,7 +286,7 @@ export function MyJobsPanel({ jobs, userId, lang, mode = 'mine', salesPeople, on
             <ChevronDown size={14} className={cn('shrink-0 text-ink2 transition-transform', !isOpen && '-rotate-90')} />
           </button>
         </h3>
-        {isOpen && g.jobs.length > 0 && rows(g.jobs, 'scheduled')}
+        {isOpen && g.jobs.length > 0 && rows(g.jobs, 'scheduled', `person:${key}`)}
       </div>
     )
   }

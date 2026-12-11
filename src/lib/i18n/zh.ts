@@ -603,6 +603,8 @@ export const zh: Partial<Translations> = {
   myJobsTabUnassigned: '未分配',
   myJobsNoPic: '无负责人',
   myJobsByClient: '按客户分组',
+  showMyJobs: '只显示我的工作',
+  monthOpenDay: '在列表中打开这一天',
   myJobsNoCompany: '无公司',
   myJobsNoClient: '无客户姓名',
   // 外出 — 培训与出差 (2026-10-09)

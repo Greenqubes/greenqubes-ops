@@ -712,6 +712,8 @@ export const en = {
   myJobsTabUnassigned: 'Unassigned',
   myJobsNoPic: 'No person-in-charge',
   myJobsByClient: 'Group by client',
+  showMyJobs: 'Show my jobs',
+  monthOpenDay: 'Open this day in the list',
   myJobsNoCompany: 'No company',
   myJobsNoClient: 'No client name',
   // Away — courses & business trips (2026-10-09)

@@ -397,6 +397,7 @@ export function InstallerShell({ jobs, lang, userName, leaves = [], holidays = [
           leaveNamesByDate={leaveNamesByDate}
           holidayByDate={holidayByDate}
           awayByDate={awayByDate}
+          jobHref={id => `/jobs/${id}?from=installer`}
           onSelectDate={setSelectedDate}
           onDrillDown={drillDown}
         />

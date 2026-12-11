@@ -32,7 +32,7 @@ import { MyJobsPanel } from './MyJobsPanel'
 import { ScheduleSearchResults } from './ScheduleSearchResults'
 import { scheduleSearchResults } from '@/lib/utils/schedule-search'
 import { viewAfterPick, blinkJobCards, parseScheduleJump } from './job-jump'
-import type { MyJobsMode, SalesPerson } from '@/lib/utils/my-jobs'
+import { myJobs, type MyJobsMode, type SalesPerson } from '@/lib/utils/my-jobs'
 import type { Holiday, CompanyEvent } from '@/lib/supabase/queries/leave'
 import type { LeaveRecord } from '@/lib/utils/leave-overlap'
 import { buildAwayByDate, type AwayTrip } from '@/lib/utils/away-overlap'
@@ -225,6 +225,17 @@ export function ScheduleShell({ jobs, lang, role, navRole, pageMode = 'schedule'
     }, {}),
     [filtered]
   )
+
+  // Month view's "Show my jobs" tick, sales + coordinator (Nic, 2026-12-11):
+  // the same "mine" as the My Jobs panel. Not remembered — a forgotten tick
+  // would read as jobs missing from the calendar.
+  const [mineOnly, setMineOnly] = useState(false)
+  const canMineOnly = pageMode === 'schedule' && (role === 'sales' || role === 'coordinator') && !!userId && !!myJobsSource
+  const monthJobsByDate = useMemo(() => {
+    if (!mineOnly || !canMineOnly) return jobsByDate
+    const mine = new Set(myJobs(myJobsSource!, userId!).scheduled.map(j => j.id))
+    return Object.fromEntries(Object.entries(jobsByDate).map(([d, js]) => [d, js.filter(j => mine.has(j.id))]))
+  }, [mineOnly, canMineOnly, jobsByDate, myJobsSource, userId])
 
   // A leave range expands to every date it covers, same as multi-day jobs.
   // The 62-day guard mirrors leave-overlap's, against bad data.
@@ -618,7 +629,9 @@ export function ScheduleShell({ jobs, lang, role, navRole, pageMode = 'schedule'
       {!searching && viewMode === 'month' && (
         <MonthView
           monthCells={monthCells}
-          jobsByDate={jobsByDate}
+          jobsByDate={monthJobsByDate}
+          mineOnly={mineOnly}
+          onMineOnly={canMineOnly ? setMineOnly : undefined}
           selectedDate={selectedDate}
           today={today}
           lang={lang}
