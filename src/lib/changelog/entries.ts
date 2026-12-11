@@ -40,8 +40,11 @@ export const CHANGELOG: ChangelogEntry[] = [
     // commit b25ebd0 (Group by client, month view titles + day pop-up, Show
     // my jobs, installer Tomorrow + Drivers view). Never the local clock
     // (CLAUDE.md).
-    time: '18:47',
+    // Bumped to 19:48 SGT for commit aff8c1b (job history), x-vercel-id
+    // epoch 1796989729642.
+    time: '19:48',
     added: [
+      'Every job has a History list at the bottom: who changed what, and when.',
       'My jobs panel: tick "Group by client" to list jobs under company and client name.',
       'Month view shows job titles. Tap a day for its jobs, then a job to open it.',
       'Sales and coordinators: tick "Show my jobs" in Month view to see only yours.',
