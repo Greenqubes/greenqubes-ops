@@ -50,7 +50,16 @@ Before closing off:
    - If a change would confuse someone who doesn't read it, it belongs in `headsUp`, not `improved`.
    - Nothing reached `main`? Skip this step silently — do not write an entry for work that only sits on `dev`.
    - **Auto-fix lines are NOT written here.** Fixes Nic puts live from the bug bot carry their own one-line `whats_new_line` in the database, and the popup merges them in by date (major: the day it went live; minor: the following Monday). Do not copy them into `entries.ts`; a session's own entry for the same date combines with them automatically.
-5. Read `docs/session-naming.md`, pick the best prefix + topic, and propose a filepath in the format `docs/{prefix}/{prefix}-{topic}-{YYYYMMDD}-{n}-note.md` — check the relevant `docs/{prefix}/` folder for existing files with the same topic+date and increment `{n}` accordingly — **confirm with Nic before creating the file**
+5. **Cross-check the handover book** (Nic, 2026-12-14). `docs/handover.md` is what someone else follows when Nic is away or has left, so it must match the system as it is today. Look back over what this session changed and update the book if any of these moved:
+   - **Accounts and access** — a service added or dropped, a login moved to another email, who holds a password, who is an admin in the app, anyone added to or removed from GitHub or a team list.
+   - **Billing** — a new paid service, a price change, or which card pays.
+   - **What runs by itself** — any change to the timed jobs in `vercel.json`, the server PC's nightly tasks, or the jobsheet script.
+   - **Secrets** — a key added, renamed, rotated or removed (names only; the book never holds a value).
+   - **Recovery** — anything that changes the "app is down" steps, the roll-back steps, the backup, or where an Admin screen the book points to has moved.
+   - **Gaps** — one closed, one opened, or a deferred one decided.
+
+   When the book changes: edit `docs/handover.md`, add a line to its record of changes, make the same edit in `scripts/handover-booklet.js` and rebuild the Word booklet (`docs/Greenqubes Ops - Handover Book.docx`; the script's header says how). Tell Nic in one line what changed in the book. Nothing changed? Say "handover book checked, no change" and move on. **The book holds no passwords and no key values, ever.** Nic's own career, pay or promotion papers never go in this repo.
+6. Read `docs/session-naming.md`, pick the best prefix + topic, and propose a filepath in the format `docs/{prefix}/{prefix}-{topic}-{YYYYMMDD}-{n}-note.md` — check the relevant `docs/{prefix}/` folder for existing files with the same topic+date and increment `{n}` accordingly — **confirm with Nic before creating the file**
 
 ---
 
