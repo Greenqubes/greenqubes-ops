@@ -13,7 +13,9 @@ export const maxDuration = 300
 
 export async function GET(req: NextRequest) {
   const secret = process.env.CRON_SECRET
-  if (secret && req.headers.get('authorization') !== `Bearer ${secret}`) {
+  // Fails CLOSED, unlike the older crons: this one deletes files, so with no
+  // secret configured it refuses to run at all rather than run for anyone.
+  if (!secret || req.headers.get('authorization') !== `Bearer ${secret}`) {
     return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
   }
   const svc = createServiceClient()
