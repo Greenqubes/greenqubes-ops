@@ -53,7 +53,7 @@ export function segmentHeightPx(daysToDue: number | null): number {
 }
 
 export const URGENCY_META: Record<UrgencyLevel, { label: string; barClass: string }> = {
-  0: { label: 'Not scored', barClass: 'bg-muted/40' },
+  0: { label: 'Not scored', barClass: 'bg-[color-mix(in_srgb,var(--muted)_40%,transparent)]' }, // was bg-muted/40, never compiled (bare var() tokens): unscored bars were invisible
   1: { label: 'Relaxed',    barClass: 'bg-brand-blue' },
   2: { label: 'Low',        barClass: 'bg-brand-green' },
   3: { label: 'Medium',     barClass: 'bg-yellow-500' },
