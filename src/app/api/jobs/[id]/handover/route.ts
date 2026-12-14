@@ -39,7 +39,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
 
   const body = await req.json().catch(() => ({})) as { salesPocId?: string | null }
   const to = body.salesPocId || null
-  const svc = createServiceClient()
+  const svc = createServiceClient(profile.id)
   if (to) {
     const { data: target } = await svc.from('users').select('id, deleted_at').eq('id', to)
       .maybeSingle() as { data: { id: string; deleted_at: string | null } | null; error: unknown }

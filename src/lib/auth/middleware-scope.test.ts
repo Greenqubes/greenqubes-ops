@@ -29,6 +29,7 @@ check('any other API route',             classifyPath('/api/jobs/1/messages'),  
 check('external installer page',         classifyPath('/ext/some-token'),                   'skip')
 check('external installer API',          classifyPath('/api/ext/some-token/respond'),       'skip')
 check('OAuth callback',                  classifyPath('/auth/callback'),                    'skip')
+check('assistant sign-in discovery',     classifyPath('/.well-known/oauth-protected-resource'), 'skip')
 check('static mockups',                  classifyPath('/mockups/workflow-v2/index.html'),   'skip')
 
 console.log('login — the sign-in page itself')
@@ -40,6 +41,7 @@ check('schedule',                        classifyPath('/schedule'),             
 check('admin',                           classifyPath('/admin'),                            'page')
 check('job form',                        classifyPath('/jobs/123'),                         'page')
 check('unknown page',                    classifyPath('/this-page-does-not-exist'),         'page')
+check('connector consent page',         classifyPath('/oauth/consent'),                    'page')
 check('prefix lookalike: /extra',        classifyPath('/extra'),                            'page')
 check('prefix lookalike: /apiary',       classifyPath('/apiary'),                           'page')
 check('prefix lookalike: /loginx',       classifyPath('/loginx'),                           'page')

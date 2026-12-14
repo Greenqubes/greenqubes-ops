@@ -34,14 +34,26 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    date: '2026-12-14',
+    // 16:13 SGT, decoded from the production deployment's own x-vercel-id
+    // epoch 1797235994801, captured when /api/version flipped to 7089a60.
+    time: '16:13',
+    fixed: [
+      'Design Load: jobs with no due date show as grey bars, not a blank gap.',
+    ],
+  },
+  {
     date: '2026-12-11',
     // 18:47 SGT, decoded from the production deployment's own x-vercel-id
     // epoch 1796986022214, captured the moment /api/version flipped to
     // commit b25ebd0 (Group by client, month view titles + day pop-up, Show
     // my jobs, installer Tomorrow + Drivers view). Never the local clock
     // (CLAUDE.md).
-    time: '18:47',
+    // Bumped to 19:48 SGT for commit aff8c1b (job history), x-vercel-id
+    // epoch 1796989729642.
+    time: '19:48',
     added: [
+      'Every job has a History list at the bottom: who changed what, and when.',
       'My jobs panel: tick "Group by client" to list jobs under company and client name.',
       'Month view shows job titles. Tap a day for its jobs, then a job to open it.',
       'Sales and coordinators: tick "Show my jobs" in Month view to see only yours.',

@@ -47,8 +47,9 @@ export async function getJobDesigners(
 export async function setJobDesigners(
   jobId: string,
   userIds: string[],
+  actorId?: string,
 ): Promise<{ added: string[] }> {
-  const supabase = createServiceClient()
+  const supabase = createServiceClient(actorId)
 
   const { data: existing, error: fetchError } = await supabase
     .from('job_designers')

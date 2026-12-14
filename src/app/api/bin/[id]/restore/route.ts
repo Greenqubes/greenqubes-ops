@@ -11,7 +11,7 @@ export async function POST(_req: NextRequest, { params }: { params: Promise<{ id
   const { id } = await params
   const viewer = await getBinViewer()
   if (!viewer) return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
-  const svc = createServiceClient()
+  const svc = createServiceClient(viewer.id)
 
   const { data } = await svc.from('job_bin' as never)
     .select('id, job_id, status_at_delete, deleted_by, sharer_ids, snapshot').eq('id', id).maybeSingle()
