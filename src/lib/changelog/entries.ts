@@ -37,8 +37,11 @@ export const CHANGELOG: ChangelogEntry[] = [
     date: '2026-12-14',
     // 16:13 SGT, decoded from the production deployment's own x-vercel-id
     // epoch 1797235994801, captured when /api/version flipped to 7089a60.
-    time: '16:13',
+    // Bumped to 18:45 SGT for commit 64506c5 (pick-lists float), x-vercel-id
+    // epoch 1797245103260.
+    time: '18:45',
     fixed: [
+      'Job form: the Person-in-Charge and Add coordinator lists are no longer cut off.',
       'Design Load: jobs with no due date show as grey bars, not a blank gap.',
     ],
   },

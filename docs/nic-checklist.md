@@ -70,7 +70,7 @@ _Last updated: 2026-12-14 (chore-admin — **there is now a handover book, and B
 
 _Tidied with Nic 2026-09-28: ~85 items went through one by one and came down to about 25 plus a Someday list. Dropped items and the full reasoning behind every kept one are in [nic-checklist-archive-20260928.md](nic-checklist-archive-20260928.md)._
 
-### Handover book — on the test branch 2026-12-14 (not on the main site's branch yet)
+### Handover book — on dev and main 2026-12-14 (reached main with the pick-list fix)
 
 _The booklet: `docs/Greenqubes Ops - Handover Book.docx`. Its section 7 lists these gaps._
 - [ ] **Change the database password.** It is written in an old guide inside the project. Do it at the server PC: change it in Supabase, update it on the server PC the same day, run the backup once to test. Then tell Claude, who clears it from the files.
@@ -85,6 +85,13 @@ _The booklet: `docs/Greenqubes Ops - Handover Book.docx`. Its section 7 lists th
 - [ ] **Tell Benny where the booklet is** before your leave. Section 2 covers the days you are away.
 - [ ] **Later:** a second admin in the app, and a named backup person, when there is someone suitable.
 - [ ] **Decide: put the handover book on the main branch too?** It is on the test branch only.
+
+### Person-in-Charge and coordinator lists — ✅ LIVE on production 2026-12-14, NOT YET TESTED
+
+- [ ] **Open Person-in-Charge on a New Job and on an existing job, phone and PC:** all names show, the list scrolls, and tapping a name picks it.
+- [ ] **Same for Add coordinator, and for Company / Client Name** including "Add new".
+- [ ] **Search and the role buttons work, and tapping outside closes the list.**
+- [ ] **Decide: mark bug-bot reports 31 and 32 as fixed?** They still show as waiting for a session; Claude can close them once you have checked the lists.
 
 ### Design Load blank gap — ✅ LIVE on production 2026-12-14
 
@@ -272,6 +279,11 @@ _Checklist page (your ticks and notes are saved there): https://claude.ai/artifa
 - FCFS extra views (Week / Month / By Project / By Installer)
 - Schedule page visual overhaul
 - Smarter automatic corner-finding for the DO scanner (only if dragging becomes a complaint)
+
+## Done This Session ✓ (2026-12-14, fix-jobs — Person-in-Charge and Coordinator Lists No Longer Cut Off, LIVE)
+
+- [x] **[Nic] Asked for the Person-in-Charge list cut-off to be fixed** (bug-bot reports 31 and 32).
+- [x] **[Nic] Pushed to dev, then to main.** Live 14 Dec 6:45 PM. Went live without a preview check; the test list is at the top of Pending.
 
 ## Done This Session ✓ (2026-12-14, chore-admin — Handover Book, Bryan Removed)
 
