@@ -34,6 +34,15 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    date: '2026-12-14',
+    // 16:13 SGT, decoded from the production deployment's own x-vercel-id
+    // epoch 1797235994801, captured when /api/version flipped to 7089a60.
+    time: '16:13',
+    fixed: [
+      'Design Load: jobs with no due date show as grey bars, not a blank gap.',
+    ],
+  },
+  {
     date: '2026-12-11',
     // 18:47 SGT, decoded from the production deployment's own x-vercel-id
     // epoch 1796986022214, captured the moment /api/version flipped to

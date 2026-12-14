@@ -69,6 +69,12 @@ _Last updated: 2026-12-11 (feat-assistant — **Muse, your phone assistant, is c
 
 _Tidied with Nic 2026-09-28: ~85 items went through one by one and came down to about 25 plus a Someday list. Dropped items and the full reasoning behind every kept one are in [nic-checklist-archive-20260928.md](nic-checklist-archive-20260928.md)._
 
+### Design Load blank gap — ✅ LIVE on production 2026-12-14
+
+- [ ] **Open Design Load on the live app:** no blank gaps in any column; jobs with no due date are light grey bars.
+- [ ] **Glance at the Greenqubes Jobs sheet:** it should still fill as normal. The removal of the old plain sheet layout went live with this fix.
+- [ ] **Decide: fix the same faint-grey problem** on the empty-designer box and the "low" bug-severity tag? Both are barely noticeable.
+
 ### Muse connector — ✅ LIVE on production 2026-12-11
 
 - [ ] **If Muse stops answering:** sign in again inside Muse first. If that fails, tell Claude what Muse says, word for word.
@@ -249,6 +255,12 @@ _Checklist page (your ticks and notes are saved there): https://claude.ai/artifa
 - FCFS extra views (Week / Month / By Project / By Installer)
 - Schedule page visual overhaul
 - Smarter automatic corner-finding for the DO scanner (only if dragging becomes a complaint)
+
+## Done This Session ✓ (2026-12-14, fix-design — Design Load Blank Gap Fixed, LIVE)
+
+- [x] **[Nic] Reported the blank gap** in a designer's column on the Design Load board, with a screenshot.
+- [x] **[Nic] Pushed to dev, then to main.** Live 14 Dec 4:13 PM. Jobs with no due date now show as light grey bars.
+- [x] **[Nic] AI importance question skipped** this session (your call).
 
 ## Done This Session ✓ (2026-12-11, feat-assistant — Muse Connected to the App, LIVE)
 
