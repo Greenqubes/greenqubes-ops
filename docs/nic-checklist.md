@@ -86,12 +86,12 @@ _The booklet: `docs/Greenqubes Ops - Handover Book.docx`. Its section 7 lists th
 - [ ] **Later:** a second admin in the app, and a named backup person, when there is someone suitable.
 - [ ] **Decide: put the handover book on the main branch too?** It is on the test branch only.
 
-### Person-in-Charge and coordinator lists — ✅ LIVE on production 2026-12-14, NOT YET TESTED
+### Person-in-Charge and coordinator lists — ✅ LIVE on production 2026-12-14, checked by Nic
 
-- [ ] **Open Person-in-Charge on a New Job and on an existing job, phone and PC:** all names show, the list scrolls, and tapping a name picks it.
-- [ ] **Same for Add coordinator, and for Company / Client Name** including "Add new".
-- [ ] **Search and the role buttons work, and tapping outside closes the list.**
-- [ ] **Decide: mark bug-bot reports 31 and 32 as fixed?** They still show as waiting for a session; Claude can close them once you have checked the lists.
+- [x] **[Nic]** **Open Person-in-Charge on a New Job and on an existing job, phone and PC:** all names show, the list scrolls, and tapping a name picks it.
+- [x] **[Nic]** **Same for Add coordinator, and for Company / Client Name** including "Add new".
+- [x] **[Nic]** **Search and the role buttons work, and tapping outside closes the list.**
+- [x] **[Nic]** **Bug-bot reports 31 and 32 marked fixed** (14 Dec), after you checked the lists on the live app.
 
 ### Design Load blank gap — ✅ LIVE on production 2026-12-14
 
