@@ -1,7 +1,7 @@
 # Job form: Person-in-Charge and Add coordinator lists float above the card
 
 **Date:** 2026-12-14
-**Status:** LIVE on production 2026-12-14 18:45 SGT (`64506c5`). What's new line added to the 14 Dec entry. **Not tested on a screen by anyone before or after going live.**
+**Status:** LIVE on production 2026-12-14 18:45 SGT (`64506c5`). What's new line added to the 14 Dec entry. Not tested before going live; Nic checked the lists on the live app afterwards ("lists look right").
 **Migration:** none.
 
 ## What Nic asked for
@@ -36,7 +36,7 @@ Reach: Person-in-Charge and Sub POC, coordinators, Company and Client Name, on b
 
 ## Left open
 
-- **Auto-fixer rows 31 and 32 still say `needs_session`** in `autofix_items`. Close them by hand once Nic has checked the lists.
+- Done after the note was first written: `autofix_items` 31 and 32 set to `closed` with a reason, and their two `bug_reports` rows set to `fixed` (Supabase REST, on Nic's word). `autofix_items` has no "fixed" status for work done in a session; `closed` is the one to use.
 - **The push to main carried the parallel session's commits** (`cca6add` Bryan removal, `8e31e9f` handover book, `efbb8d9` its session docs): docs, CLAUDE.md, `scripts/handover-booklet.js` and a small edit to `user-meta.test.ts`. No app behaviour.
 - If the list ever opens in the wrong place inside a modal with `scrollBody`, check that modal's layer: the list is `z-[80]`, and the highest overlay today is 90 (gallery DeleteDialog).
 - `UserMenu` is the one remaining absolutely-positioned menu; it is not inside a card, so it was left alone.
