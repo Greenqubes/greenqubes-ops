@@ -21,7 +21,7 @@ const ctx = vm.createContext({})
 // Loading must not touch SpreadsheetApp & co — they don't exist here.
 vm.runInContext(readFileSync(join(__dirname, 'jobsheet-sync.gs'), 'utf8'), ctx)
 const g = vm.runInContext(
-  '({ weekOfTab, tabNameFor, isSpaced, isRefreshable, weeksOfTabs, safeCell, needsTab, insertAt, usableWeek, cellIsDay, rowOfDay, startMode, rowsFromDay })',
+  '({ weekOfTab, tabNameFor, isSpaced, isRefreshable, weeksOfTabs, safeCell, needsTab, insertAt, usableWeek })',
   ctx,
 ) as {
   weekOfTab: (name: string, todayISO: string) => string | null
@@ -33,10 +33,6 @@ const g = vm.runInContext(
   needsTab: (monday: string, todayISO: string, hasJobs: boolean) => boolean
   insertAt: (existing: Array<{ monday: string; index: number }>, monday: string, total: number) => number
   usableWeek: (data: unknown) => boolean
-  cellIsDay: (text: unknown, iso: string) => boolean
-  rowOfDay: (cells: unknown[], iso: string) => number
-  startMode: (monday: string, startISO: string) => 'skip' | 'partial' | 'whole'
-  rowsFromDay: (rows: Array<{ values: string[] }>, iso: string) => Array<{ values: string[] }> | null
 }
 
 // ── Reading tab names (they carry no year) ───────────────────────────────────
@@ -140,25 +136,6 @@ const oddFont = copy(); oddFont.rows[3].fonts[0] = 'Arial;bold'
 check('a font name with odd characters → refused', g.usableWeek(oddFont), false)
 const numFont = copy(); numFont.rows[3].fonts[0] = 42
 check('a font that is not text → refused', g.usableWeek(numFont), false)
-
-// ── The one-time starting line (Nic, 2026-12-14) ───────────────────────────
-const S = '2026-12-15'
-check('reads typed and app dates', ['15-Dec', '15 Dec', '15-Dec-2026', 'Tue 15 Dec', 'Tuesday, 15 December 2026', 'Dec 15', '15/12', '15/12/26', '15/12/2026', ' 15-dec ']
-  .map(t => g.cellIsDay(t, S)), Array(10).fill(true))
-check('other days and non-dates refused', ['14-Dec', '15-Nov', '15/12/2025', '15-Dec-25', '', 'Date', '15', '5-Dec', '15-Dec 9am', null]
-  .map(t => g.cellIsDay(t, S)), Array(10).fill(false))
-check('first matching row', g.rowOfDay(['Date', '14-Dec', '', '', '15-Dec', '16-Dec'], S), 4)
-check('day not on the tab', g.rowOfDay(['Date', '14-Dec', ''], S), -1)
-check('week before the line → never touched', g.startMode('2026-12-07', S), 'skip')
-check('week holding the line → keep what is above', g.startMode('2026-12-14', S), 'partial')
-check('week after the line → whole', g.startMode('2026-12-21', S), 'whole')
-check('line on a Monday → whole', g.startMode('2026-12-14', '2026-12-14'), 'whole')
-check('no line → whole', g.startMode('2026-12-07', ''), 'whole')
-const from = g.rowsFromDay(painted.rows, '2026-11-11')!
-check('app rows from a day start at its gap row', [from[0].values[0], from[1].values[0], from[1].values[1]], ['', '11-Nov', 'Wed'])
-check('…and run to the end of the week', from[from.length - 1] === painted.rows[painted.rows.length - 1], true)
-check('Monday carries no earlier day', g.rowsFromDay(painted.rows, '2026-11-09')!.length, painted.rows.length - 2)
-check('a day outside the week → nothing', g.rowsFromDay(painted.rows, '2026-11-20'), null)
 
 // ── Cells that Google would turn into formulas ─────────────────────────────
 check('+65 number kept as text', g.safeCell('+65 9123 4567'), "'+65 9123 4567")

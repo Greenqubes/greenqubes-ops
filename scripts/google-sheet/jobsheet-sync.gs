@@ -1,8 +1,7 @@
 /**
  * Greenqubes: the "Greenqubes Jobs" sheet, filled entirely by the app.
- * Version 2.2 — the scheduler's layout (Nic, 2026-11-16), each cell's font
- * and size (2026-11-17: the year in L2, Arial 20 bold), and a one-time
- * starting line (Nic, 2026-12-14): the app fills from START_FROM onwards.
+ * Version 2.1 — the scheduler's layout (Nic, 2026-11-16), plus each cell's
+ * font and size (2026-11-17: the year in L2, Arial 20 bold).
  *
  * Setup (once): in the app, Admin -> Settings -> Old jobsheet: Make link, then
  * Copy script. In the sheet: Extensions -> Apps Script. If the editor only
@@ -25,10 +24,6 @@
  *     and for a later week once it has a job. Named like "16/11 to22/11".
  *   - past weeks are never touched: they stay as the record. Tabs that aren't
  *     week tabs (no "d/m to d/m" name) are never touched either.
- * The starting line (START_FROM below): in the ONE week that contains it,
- * everything above that day's row in column A is kept as typed, and only
- * that day downwards is rewritten. If the day can't be found in column A,
- * the tab is left alone. Weeks after it are rewritten whole, as above.
  * If the app doesn't answer, sends something incomplete, or two tabs are
  * named for the same week, that week's tab is left exactly as it was; its
  * title row shows when it last updated. (If Google itself stops part-way
@@ -42,9 +37,6 @@
 
 const MAX_WEEKS_AHEAD = 10    // weeks further out are not filled yet
 const LAYOUT = 2              // the answer this script understands
-// The first day the app fills (Nic, 2026-12-14). Days before it keep what was
-// typed in the sheet. '' = no starting line, every tab is rewritten whole.
-const START_FROM = '2026-12-15'
 
 // ── Pure helpers (tested in the repo) ────────────────────────────────────────
 
@@ -147,51 +139,6 @@ function safeCell(v) {
   return /^[=+\-@]/.test(s) ? "'" + s : s
 }
 
-const MONTH_NAMES = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec']
-
-/** Does a column-A cell read as this day? Takes what a person types and what
- *  the app writes: "15-Dec", "15 Dec 2026", "Tue 15 Dec", "Dec 15", "15/12",
- *  "15/12/26". Day first, as in Singapore. A year, when written, must match. */
-function cellIsDay(text, iso) {
-  const want = utcOf(iso)
-  const s = String(text == null ? '' : text).trim().toLowerCase()
-  let m, day, month, year
-  if ((m = /^(?:[a-z]{3,9},?\s+)?(\d{1,2})[\s\-\/.]+([a-z]{3,9})(?:[\s\-\/.,]+(\d{4}|\d{2}))?$/.exec(s))) {
-    day = Number(m[1]); month = MONTH_NAMES.indexOf(m[2].slice(0, 3)) + 1; year = m[3]
-  } else if ((m = /^([a-z]{3,9})\s+(\d{1,2})(?:,?\s+(\d{4}))?$/.exec(s))) {
-    day = Number(m[2]); month = MONTH_NAMES.indexOf(m[1].slice(0, 3)) + 1; year = m[3]
-  } else if ((m = /^(\d{1,2})[\/.\-](\d{1,2})(?:[\/.\-](\d{4}|\d{2}))?$/.exec(s))) {
-    day = Number(m[1]); month = Number(m[2]); year = m[3]
-  } else return false
-  if (day !== want.getUTCDate() || month !== want.getUTCMonth() + 1) return false
-  if (year === undefined) return true
-  return (year.length === 2 ? 2000 + Number(year) : Number(year)) === want.getUTCFullYear()
-}
-
-/** The first cell (0-based) that reads as this day, or -1. */
-function rowOfDay(cells, iso) {
-  for (let i = 0; i < cells.length; i++) if (cellIsDay(cells[i], iso)) return i
-  return -1
-}
-
-/** What the starting line means for one week: 'skip' = wholly before it, never
- *  touched; 'partial' = it falls inside, keep what is above it; 'whole' = at
- *  or after it (or no line set), rewritten whole. */
-function startMode(monday, startISO) {
-  if (!startISO) return 'whole'
-  if (addDaysISO(monday, 6) < startISO) return 'skip'
-  return monday >= startISO ? 'whole' : 'partial'
-}
-
-/** The app's rows from this day down, led by the day's grey gap row. null
- *  when the day isn't in the answer. */
-function rowsFromDay(rows, iso) {
-  const at = rowOfDay(rows.map(function (r) { return r.values[0] }), iso)
-  if (at < 0) return null
-  const gap = at > 0 && rows[at - 1].values.every(function (v) { return v === '' })
-  return rows.slice(gap ? at - 1 : at)
-}
-
 function sized_(a, n, ok) { return Array.isArray(a) && a.length === n && a.every(ok) }
 function isColour_(v) { return typeof v === 'string' && /^#[0-9A-Fa-f]{6}$/.test(v) }
 function isFont_(v) { return typeof v === 'string' && /^[A-Za-z][A-Za-z0-9 ]{0,39}$/.test(v) }
@@ -277,8 +224,6 @@ function refreshAll() {
     let done = 0, made = 0, skipped = 0
     for (let k = 0; k <= MAX_WEEKS_AHEAD; k++) {
       const monday = addDaysISO(thisMonday, 7 * k)
-      const mode = startMode(monday, START_FROM)
-      if (mode === 'skip') continue                    // before the starting line: never touched
       const byWeek = weeksOfTabs(ss.getSheets().map(function (s) { return s.getName() }), today)
       const names = byWeek[monday] || []
       if (names.length > 1) {
@@ -298,8 +243,7 @@ function refreshAll() {
         catch (e) { skipped++; console.log('Could not make the tab for ' + monday + ': ' + e); continue }
       }
       try {
-        if (mode === 'partial' && !fresh) writeTabFrom_(sheet, data, START_FROM)
-        else writeTab_(sheet, data)
+        writeTab_(sheet, data)
         done++
       } catch (e) {
         skipped++
@@ -369,56 +313,7 @@ function writeTab_(sheet, data) {
   if (maxRows < height) sheet.insertRowsAfter(maxRows, height - maxRows)
   data.widths.forEach(function (w, i) { sheet.setColumnWidth(i + 1, w) })
 
-  paint_(sheet, 1, rows, width)
-  sheet.setFrozenRows(data.frozen)
-}
-
-/** The week that holds the starting line: everything above that day's row in
- *  column A stays as typed; that day downwards is wiped and filled with the
- *  app's rows for those days. The row is found afresh every run (the typed
- *  part can grow or shrink). Throws BEFORE changing anything when the day
- *  isn't in column A or a merged cell straddles the line, so the tab is then
- *  left as it was. */
-function writeTabFrom_(sheet, data, startISO) {
-  const lastRow = sheet.getLastRow()
-  if (lastRow === 0) { writeTab_(sheet, data); return }      // an empty tab: nothing typed to keep
-  const rows = rowsFromDay(data.rows, startISO)
-  if (!rows) throw new Error("the app's answer has no row for " + startISO)
-  const width = data.widths.length
-
-  const props = PropertiesService.getScriptProperties()
-  const key = 'START_ROW_' + sheet.getSheetId()
-  const colA = sheet.getRange(1, 1, lastRow, 1).getDisplayValues().map(function (r) { return r[0] })
-  let at = rowOfDay(colA, startISO) + 1                      // 1-based; 0 = not found
-  if (at > 1) {
-    // An empty, unmerged row just above is the day's gap row: start there.
-    const above = sheet.getRange(at - 1, 1, 1, sheet.getLastColumn())
-    if (above.getDisplayValues()[0].every(function (v) { return v === '' }) && above.getMergedRanges().length === 0) at--
-  }
-  // Not found: a run that stopped between the wipe and the write left the
-  // lower part blank. Use the row remembered from the last good find.
-  if (!at) at = Number(props.getProperty(key)) || 0
-  if (!at) throw new Error('no row for ' + startISO + ' in column A')
-
-  if (sheet.getMaxColumns() < width) sheet.insertColumnsAfter(sheet.getMaxColumns(), width - sheet.getMaxColumns())
-  const need = at + rows.length - 1
-  if (sheet.getMaxRows() < need) sheet.insertRowsAfter(sheet.getMaxRows(), need - sheet.getMaxRows())
-  const maxRows = sheet.getMaxRows()
-  const below = sheet.getRange(at, 1, maxRows - at + 1, sheet.getMaxColumns())
-  below.breakApart()                                         // throws if a merge straddles the line
-  props.setProperty(key, String(at))
-  below.clear()
-  below.clearDataValidations()
-  below.clearNote()
-  sheet.showRows(at, maxRows - at + 1)
-  data.widths.forEach(function (w, i) { sheet.setColumnWidth(i + 1, w) })
-  paint_(sheet, at, rows, width)
-}
-
-/** Writes painted rows from row `top` down, every cell as the app sent it. */
-function paint_(sheet, top, rows, width) {
-  const height = rows.length
-  const block = sheet.getRange(top, 1, height, width)
+  const block = sheet.getRange(1, 1, height, width)
   // Plain text, or Google turns "11-Nov" into a date and "4:00 PM" into a time.
   block.setNumberFormat('@')
   block.setValues(rows.map(function (r) { return r.values.map(safeCell) }))
@@ -432,5 +327,6 @@ function paint_(sheet, top, rows, width) {
   block.setWraps(rows.map(function (r) { return r.values.map(function () { return r.wrap }) }))
   // Rows sized by hand on the old tabs keep their height through clear();
   // fit every written row to its text instead.
-  sheet.autoResizeRows(top, height)
+  sheet.autoResizeRows(1, height)
+  sheet.setFrozenRows(data.frozen)
 }
