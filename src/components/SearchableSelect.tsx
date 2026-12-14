@@ -3,6 +3,8 @@
 import { useState, useRef, useEffect } from 'react'
 import { ChevronDown, Search, Plus, X } from 'lucide-react'
 import { cn } from '@/lib/utils/cn'
+import { createPortal } from 'react-dom'
+import { useAnchoredDropdown, dropdownStyle } from '@/components/useAnchoredDropdown'
 import { RoleFilter } from '@/components/RoleFilter'
 import { rolesPresent, filterPickerOptions } from '@/lib/utils/user-meta'
 
@@ -35,9 +37,16 @@ export function SearchableSelect({
   const [roleFilter, setRoleFilter] = useState('all')
   const [loading, setLoading] = useState(false)
   const wrapRef = useRef<HTMLDivElement>(null)
+  const listRef = useRef<HTMLDivElement>(null)
+  // Floated on top of the page: job-form cards are overflow-hidden and cut
+  // off anything left inside them (same fix as TimeSelect / LocationInput).
+  const pos = useAnchoredDropdown(open && !disabled, wrapRef, 224, listRef)
 
   useEffect(() => {
     function handleClick(e: MouseEvent) {
+      // The list is portalled to <body>, so it is not inside wrapRef: test it
+      // too, or a tap on a name closes the list before the click lands.
+      if (listRef.current?.contains(e.target as Node)) return
       if (wrapRef.current && !wrapRef.current.contains(e.target as Node)) {
         setOpen(false)
         setQuery('')
@@ -101,7 +110,7 @@ export function SearchableSelect({
           disabled
             ? 'opacity-45 cursor-not-allowed bg-bg border-line'
             : 'cursor-pointer bg-bg border-line hover:border-ink2',
-          open && !disabled && 'border-terracotta bg-paper rounded-b-none',
+          open && !disabled && 'border-terracotta bg-paper',
           hasValue ? 'text-ink' : 'text-muted',
         )}
       >
@@ -125,8 +134,8 @@ export function SearchableSelect({
       </div>
 
       {/* Dropdown */}
-      {open && !disabled && (
-        <div className="absolute left-0 right-0 top-full z-50 bg-paper border border-terracotta border-t-0 rounded-b-lg shadow-lg max-h-56 flex flex-col">
+      {open && !disabled && pos && typeof document !== 'undefined' && createPortal(
+        <div ref={listRef} style={dropdownStyle(pos)} className="z-[80] bg-paper border border-terracotta rounded-lg shadow-lg flex flex-col">
           {/* Search bar */}
           <div className="flex items-center gap-2 px-3 py-2 border-b border-line shrink-0">
             <Search size={13} className="text-muted shrink-0" />
@@ -186,7 +195,8 @@ export function SearchableSelect({
               </li>
             )}
           </ul>
-        </div>
+        </div>,
+        document.body,
       )}
     </div>
   )

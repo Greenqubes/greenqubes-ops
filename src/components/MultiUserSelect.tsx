@@ -3,6 +3,8 @@
 import { useState, useRef, useEffect } from 'react'
 import { Search, Plus, X } from 'lucide-react'
 import { cn } from '@/lib/utils/cn'
+import { createPortal } from 'react-dom'
+import { useAnchoredDropdown, dropdownStyle } from '@/components/useAnchoredDropdown'
 import { RoleFilter } from '@/components/RoleFilter'
 import { rolesPresent, filterPickerOptions } from '@/lib/utils/user-meta'
 
@@ -19,10 +21,17 @@ export function MultiUserSelect({ options, value, onChange, disabled = false, pl
   const [query, setQuery] = useState('')
   const [roleFilter, setRoleFilter] = useState('all')
   const wrapRef = useRef<HTMLDivElement>(null)
+  const listRef = useRef<HTMLDivElement>(null)
+  // Floated on top of the page: job-form cards are overflow-hidden and cut
+  // off anything left inside them (same fix as TimeSelect / LocationInput).
+  const pos = useAnchoredDropdown(open && !disabled, wrapRef, 224, listRef)
 
   // Close dropdown on outside click
   useEffect(() => {
     function handleClick(e: MouseEvent) {
+      // The list is portalled to <body>, so it is not inside wrapRef: test it
+      // too, or a tap on a name closes the list before the click lands.
+      if (listRef.current?.contains(e.target as Node)) return
       if (wrapRef.current && !wrapRef.current.contains(e.target as Node)) {
         setOpen(false)
         setQuery('')
@@ -128,8 +137,8 @@ export function MultiUserSelect({ options, value, onChange, disabled = false, pl
       </div>
 
       {/* Dropdown */}
-      {open && !disabled && (
-        <div className="absolute left-0 top-full mt-1 z-50 w-56 bg-paper border border-line rounded-lg shadow-lg max-h-56 flex flex-col">
+      {open && !disabled && pos && typeof document !== 'undefined' && createPortal(
+        <div ref={listRef} style={{ ...dropdownStyle(pos), width: Math.min(224, pos.width) }} className="z-[80] bg-paper border border-line rounded-lg shadow-lg flex flex-col">
 
           {/* Search bar */}
           <div className="flex items-center gap-2 px-3 py-2 border-b border-line shrink-0">
@@ -166,7 +175,8 @@ export function MultiUserSelect({ options, value, onChange, disabled = false, pl
               </li>
             )}
           </ul>
-        </div>
+        </div>,
+        document.body,
       )}
     </div>
   )
