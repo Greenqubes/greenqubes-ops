@@ -42,9 +42,8 @@ async function namesById(svc: Svc, ids: string[]): Promise<Map<string, string>> 
 }
 
 /**
- * One week of the sheet's data. Serves both answers: the jobs and leaves are
- * supersets of what the older layout (`buildWeekRows`) reads, and the rest is
- * for the scheduler's layout (`buildPaintedWeek`, Nic 2026-11-16).
+ * One week of the sheet's data, for the scheduler's layout
+ * (`buildPaintedWeek`, Nic 2026-11-16).
  *
  * Leave TYPE is read (MC vs On leave, Nic's call knowing the sheet is shared
  * with the team) — `user_leave_details.note` never is.

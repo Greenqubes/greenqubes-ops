@@ -103,10 +103,10 @@ _Tidied with Nic 2026-09-28: ~85 items went through one by one and came down to 
 
 ### Old jobsheet in the scheduler's layout — ✅ LIVE on production 2026-11-16 → 17
 _Nothing changes on the sheet until you paste the new script._
-- [ ] **Paste the new script into the real sheet:** Admin → Settings → Old jobsheet → Copy script. In the sheet: Extensions → Apps Script, select all, paste over, Save, then Greenqubes → Refresh now. Your app link and hourly refresh stay as they are.
+- [x] **[Nic] Paste the new script into the real sheet (done, confirmed 14 Dec):** Admin → Settings → Old jobsheet → Copy script. In the sheet: Extensions → Apps Script, select all, paste over, Save, then Greenqubes → Refresh now. Your app link and hourly refresh stay as they are.
 - [ ] **Check this week's tab:** drivers in their colours, strict times red, ✓ in Production and DO, the year in L2. If something looks off, tell Claude which row.
 - [ ] **Tell the team (your call):** the bottom of each day now names who is on MC, on leave or on course, and anyone with the sheet can see it.
-- [ ] **Once the real sheet runs the new script, tell Claude** — the app still keeps the old layout for the old script, and that can then be removed.
+- [x] **[Nic] Once the real sheet runs the new script, tell Claude** — told 14 Dec; the old layout is removed from the app (on dev, not yet on the main site).
 
 ### Gallery, groups, jobsheet, installer All Jobs — ✅ LIVE on production 2026-11-11 → 13
 _You tried groups on the test site ("dragging works so far") and the sheet script on a copy before they went live._
