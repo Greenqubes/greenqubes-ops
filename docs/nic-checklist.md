@@ -64,10 +64,27 @@ _Last updated: 2026-12-10 (feat-jobs — **Person-in-Charge is now required befo
 _Last updated: 2026-12-11 (ux-schedule — **seven changes live at 6:47 PM.** My Jobs has a Group by client tick. Month view shows job titles, and tapping a day lists its jobs. Sales and coordinators have Show my jobs in Month view. Drivers and Week show the date. Installers have a Tomorrow tab and a Drivers view on All Jobs. "What's new" tells the team once the entry is pushed.)_
 _Last updated: 2026-12-11 (feat-jobs — **every job now has a History list at the very bottom. Live at 7:48 PM.** It shows who changed what and when, in small grey text, to everyone who can open the job. Crew added or removed is included. Prices are never recorded. It records from this evening (11 Dec) onwards; earlier changes cannot be recovered. "What's new" has the line.)_
 _Last updated: 2026-12-11 (feat-assistant — **Muse, your phone assistant, is connected to the app. Live at 7:59 PM.** It signs in as you and can look up the schedule, jobs, job details, who is free, clashes and company knowledge, and save a draft job. It cannot see prices, delete anything or put a job on the schedule. Only your email can approve a connection. You tested it on the live app and everything matched.)_
+_Last updated: 2026-12-14 (chore-admin — **there is now a handover book, and Bryan is fully removed.** The book says what to do if you are away, if the app goes down, who holds each account and what is still open. It is in the project as a Word booklet (11 pages) and holds no passwords. Claude now checks it at the end of every session. Nothing changed in the app. The open gaps are at the top of Pending.)_
 
 ## Pending — Next Session
 
 _Tidied with Nic 2026-09-28: ~85 items went through one by one and came down to about 25 plus a Someday list. Dropped items and the full reasoning behind every kept one are in [nic-checklist-archive-20260928.md](nic-checklist-archive-20260928.md)._
+
+### Handover book — on the test branch 2026-12-14 (not on the main site's branch yet)
+
+_The booklet: `docs/Greenqubes Ops - Handover Book.docx`. Its section 7 lists these gaps._
+- [ ] **Change the database password.** It is written in an old guide inside the project. Do it at the server PC: change it in Supabase, update it on the server PC the same day, run the backup once to test. Then tell Claude, who clears it from the files.
+- [ ] **Move the bills to a company card.** Claude plan, Vercel, Cloudflare and the Anthropic top-ups charge your own card. Voyage and Google Cloud are free but hold your card.
+- [ ] **Claude subscription:** agree with your boss that your work mailbox is kept or forwarded if you ever leave. The account cannot be moved to another email.
+- [ ] **Telegram bots:** decide who receives the four bots. BotFather: /mybots → pick the bot → Transfer Ownership.
+- [ ] **Check sign-in codes:** if the GreenqubesAI mailbox or any service sends a code to a phone, note whose phone. If it is yours, Benny cannot get in without you.
+- [ ] **One safe place** for the service passwords and a copy of the secrets file.
+- [ ] **Practice restore:** bring one backup back once and write down the steps.
+- [ ] **Check the assistant still answers** on the live app, now that the Anthropic account has the GreenqubesAI email.
+- [ ] **Three sign-in records have no user attached.** One Gmail tried to sign in on 12 Dec. Find out who, then tell Claude to add or delete them.
+- [ ] **Tell Benny where the booklet is** before your leave. Section 2 covers the days you are away.
+- [ ] **Later:** a second admin in the app, and a named backup person, when there is someone suitable.
+- [ ] **Decide: put the handover book on the main branch too?** It is on the test branch only.
 
 ### Design Load blank gap — ✅ LIVE on production 2026-12-14
 
@@ -255,6 +272,16 @@ _Checklist page (your ticks and notes are saved there): https://claude.ai/artifa
 - FCFS extra views (Week / Month / By Project / By Installer)
 - Schedule page visual overhaul
 - Smarter automatic corner-finding for the DO scanner (only if dragging becomes a complaint)
+
+## Done This Session ✓ (2026-12-14, chore-admin — Handover Book, Bryan Removed)
+
+- [x] **[Nic] Asked whether someone could pick the system up without you.** A handover book was written: plain-text and an 11-page Word booklet.
+- [x] **[Nic] Gave the facts for it:** who holds each account and password, the monthly costs, that you claim the bills back, that Benny holds the mailbox password.
+- [x] **[Nic] Opened the Anthropic API account to the GreenqubesAI email.**
+- [x] **[Nic] Removed Bryan from the app and from GitHub.** Claude deleted his leftover sign-in account, his folder and his branch.
+- [x] **[Nic] Asked for a rule:** Claude checks the handover book at the end of every session.
+- [x] **[Nic] Pushed to dev.** Nothing went to the main site.
+- [x] **[Nic] AI importance question skipped** this session (your call).
 
 ## Done This Session ✓ (2026-12-14, fix-design — Design Load Blank Gap Fixed, LIVE)
 
