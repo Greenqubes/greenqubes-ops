@@ -102,7 +102,7 @@ const crew = [
   { id: 'ck',  name: 'CK',         role: 'installer'   },
   { id: 'ali', name: 'Ali B',      role: 'production'  },
   { id: 'bt',  name: 'Benny Teo',  role: 'scheduler'   },
-  { id: 'br',  name: 'Bryan',      role: 'admin'       },
+  { id: 'ad',  name: 'Admin One',  role: 'admin'       },
   { id: 'co',  name: 'Charles Ow', role: 'sales'       },
   { id: 'wj',  name: 'Wan Jun',    role: 'designer'    },
   { id: 'hr',  name: 'Hana',       role: 'hr'          },
@@ -114,7 +114,7 @@ const ids = (role: string, keep: string[] = []) => supportCrewPool(crew, role, n
 eq('dispatchable roles, in pill order — designer back, after scheduler',
    SUPPORT_CREW_ROLES, ['scheduler', 'designer', 'coordinator', 'installer', 'production'])
 eq('a designer shows under the Designer pill', ids('designer'), ['wj'])
-// THE REQUEST: before this, sales/admin/designer (Charles Ow, Bryan) sat in the list.
+// THE REQUEST: before this, sales/admin/designer (Charles Ow, an admin) sat in the list.
 eq('All drops sales, hr and admin — keeps designer', ids('all'), ['ck', 'ali', 'bt', 'wj', 'cd'])
 eq('a role button narrows to that role',      ids('production'), ['ali'])
 eq('scheduler button',                        ids('scheduler'), ['bt'])
