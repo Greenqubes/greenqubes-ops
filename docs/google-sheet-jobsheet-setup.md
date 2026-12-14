@@ -18,6 +18,9 @@ The **Greenqubes Jobs** Google Sheet is filled entirely by the app. Nobody types
   - This week's and next week's tabs are made by the app if they're missing.
   - A later week gets a tab once it has a job.
   - New tabs are named like yours ("16/11 to22/11") and placed in date order.
+- **Starting line: 15 Dec 2026** (script version 2.2, Nic 2026-12-14). In the week of 14 Dec, everything above the 15 Dec row stays as typed; 15 Dec downwards is filled by the app. Later weeks are rewritten whole.
+  - The script finds the line by looking for 15 Dec in column A. If it isn't there, that tab is left alone.
+  - The date is `START_FROM` at the top of the script.
 - **Past weeks are never touched.** Your old tabs stay as the record, including last year's tabs with the same dates (told apart by weekday).
 - **Other tabs are never touched.** Only tabs named like a week ("d/m to d/m") are written.
 - **One way only.** Jobs typed into the sheet do **not** go into the app, and they are wiped on the next refresh. Add jobs in the app.
