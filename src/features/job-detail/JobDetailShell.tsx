@@ -37,6 +37,7 @@ import { ProductionReadySection } from './ProductionReadySection'
 import { InstallerGrid, type InstallerCardState } from './InstallerGrid'
 import { DesignerGrid } from './DesignerGrid'
 import { SubInstallerBucket } from './SubInstallerBucket'
+import { useTranslateText } from './useTranslateText'
 import { TaskListSection } from './TaskListSection'
 import { ExternalPOCBucket } from './ExternalPOCBucket'
 import { ClashResolutionModal } from '@/features/approvals/ClashResolutionModal'
@@ -427,6 +428,8 @@ export function JobDetailShell({
   } = useForm<FormValues>({
     defaultValues: formValuesFromJob(job),
   })
+
+  const notesTranslate = useTranslateText(watch('notes') ?? '', lang)
 
   // Who is away for the dates currently IN THE FORM — recomputed as the user
   // edits them, so moving a job's date re-flags the crew before they save.
@@ -1776,18 +1779,21 @@ export function JobDetailShell({
 
             {/* Notes — label shares its row with the Suggest button */}
             {isInstaller ? (
-              <Field label={t(lang, 'notes')}>
+              <Field label={t(lang, 'notes')} action={notesTranslate.button}>
                 <div className="w-full rounded-lg border border-line bg-bg px-3 py-2 text-sm text-ink2 min-h-[3rem] leading-relaxed">
                   {watch('notes') || <span className="italic text-muted">No notes</span>}
                 </div>
+                {notesTranslate.panel}
               </Field>
             ) : (
+              <div>
                 <SuggestField
                   label={t(lang, 'notes')}
                   value={watch('notes')}
                   onAccept={s => setValue('notes', s, { shouldDirty: true })}
                   readOnly={readOnly || !canEditCore}
                   field="Notes"
+                  extraAction={notesTranslate.button}
                 >
                   <textarea
                     {...register('notes')}
@@ -1796,6 +1802,8 @@ export function JobDetailShell({
                     className={TEXTAREA}
                   />
                 </SuggestField>
+                {notesTranslate.panel}
+              </div>
             )}
 
           </div>

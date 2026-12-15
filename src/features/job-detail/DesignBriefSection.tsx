@@ -8,6 +8,7 @@ import { Btn } from '@/components/Btn'
 import { CollapseCard } from './CollapseCard'
 import { useCardCollapse } from './useCardCollapse'
 import { DesignerGrid, type DesignerOption } from './DesignerGrid'
+import { useTranslateText } from './useTranslateText'
 import { t } from '@/lib/i18n'
 import { cn } from '@/lib/utils/cn'
 import { Paperclip, Trash2, Lock, PenTool, Sparkles, ChevronDown } from 'lucide-react'
@@ -67,6 +68,7 @@ export const DesignBriefSection = forwardRef<HTMLDivElement, DesignBriefSectionP
     const fileRef = useRef<HTMLInputElement>(null)
     const [uploading, setUploading] = useState(false)
 
+    const briefTranslate = useTranslateText(briefText, lang)
     const textLocked = readOnly || !canManage
     const dueLocked  = readOnly || !canManage
     // Designers subsection collapse — per-device memory via the same
@@ -153,6 +155,9 @@ export const DesignBriefSection = forwardRef<HTMLDivElement, DesignBriefSectionP
 
             {/* 1. Brief text */}
             <div>
+              {/* No label of its own — the card title names this box. The row keeps
+                  its height so the box never jumps as the button appears. */}
+              <div className="flex items-center justify-end min-h-[1.75rem] mb-1.5">{briefTranslate.button}</div>
               <textarea
                 value={briefText}
                 onChange={e => onBriefText(e.target.value)}
@@ -161,6 +166,7 @@ export const DesignBriefSection = forwardRef<HTMLDivElement, DesignBriefSectionP
                 rows={3}
                 className={cn(FIELD_BASE, 'resize-none', fieldBorder(false))}
               />
+              {briefTranslate.panel}
             </div>
 
             {/* 2. Attachments */}

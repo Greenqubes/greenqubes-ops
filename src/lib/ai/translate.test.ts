@@ -22,8 +22,8 @@ function check(name: string, actual: unknown, expected: unknown) {
 // The profile language decides the target (Nic, 2026-09-28).
 check('Chinese profile → Simplified Chinese', translateTarget('zh'), 'Simplified Chinese')
 check('Bengali profile → Bengali (content, not UI text — the bn freeze does not apply)', translateTarget('bn'), 'Bengali')
-// "english not necessary for translation" — no button, and the route refuses.
-check('English profile → nothing to translate into', translateTarget('en'), null)
+// The office types in English and wants to see the Chinese (Nic, 2026-12-15).
+check('English profile → Simplified Chinese', translateTarget('en'), 'Simplified Chinese')
 check('missing profile language → nothing', translateTarget(null), null)
 check('undefined → nothing', translateTarget(undefined), null)
 check('unknown code → nothing', translateTarget('fr'), null)
@@ -32,6 +32,7 @@ const zh = translateSystemPrompt('Simplified Chinese')
 check('prompt names the target language', zh.includes('Simplified Chinese'), true)
 check('prompt keeps dates/times/numbers as written', /dates.*times.*numbers/i.test(zh), true)
 check('prompt keeps names and addresses as written', /names.*addresses/i.test(zh), true)
+check('prompt says the text is not a message to answer', /never answer it/i.test(zh), true)
 check('prompt asks for the translation only', /only the translation/i.test(zh), true)
 
 console.log(failures === 0 ? '\nAll checks passed.' : `\n${failures} check(s) FAILED.`)

@@ -21,6 +21,7 @@ import { checkUpload, bytesToMb } from '@/lib/storage/upload-rules'
 import { canDeleteJobFile, canFixAfterCompletion } from '@/lib/storage/job-file-permissions'
 import { ScanModal, type ScanSource } from '@/features/scan/ScanModal'
 import { uploadJobFile } from './upload-job-file'
+import { useTranslateText } from './useTranslateText'
 
 const TEXTAREA = 'w-full rounded-lg border border-line bg-paper px-3 py-2 text-sm text-ink placeholder:text-muted focus:outline-none focus:ring-2 focus:border-terracotta focus:ring-terracotta/20 disabled:opacity-50 disabled:cursor-not-allowed transition-colors duration-150 resize-none'
 
@@ -253,6 +254,7 @@ function UploadSection({ label, kind, files, canUpload, jobId, userId, lang, acc
 export function ProductionReadySection({ register, watch, setValue, readOnly, role, lang, jobId, userId, files, jobStatus, completedAt, jobTitle = null, bare = false }: Props) {
   const isInstaller         = role === 'installer'
   const isDesigner          = role === 'designer'
+  const instructionsTranslate = useTranslateText(watch?.('production_instructions') ?? '', lang)
   // Designer is view-only; installer reads instructions but cannot edit them.
   const instructionsLocked  = readOnly || isInstaller || isDesigner
   // Production team (and office roles) manage production photos; installer/designer cannot.
@@ -299,18 +301,21 @@ export function ProductionReadySection({ register, watch, setValue, readOnly, ro
 
       {/* Production Instructions — label shares its row with the Suggest button */}
       {isInstaller ? (
-        <Field label={t(lang, 'productionInstructions')}>
+        <Field label={t(lang, 'productionInstructions')} action={instructionsTranslate.button}>
           <div className="w-full rounded-lg border border-line bg-bg px-3 py-2 text-sm text-ink2 min-h-[3rem] leading-relaxed">
             {watch?.('production_instructions') || <span className="italic text-muted">None</span>}
           </div>
+          {instructionsTranslate.panel}
         </Field>
       ) : (
+        <div>
         <SuggestField
           label={t(lang, 'productionInstructions')}
           value={watch?.('production_instructions') ?? ''}
           onAccept={s => setValue?.('production_instructions', s, { shouldDirty: true })}
           readOnly={instructionsLocked}
           field="Production Instructions"
+          extraAction={instructionsTranslate.button}
         >
           <textarea
             {...register('production_instructions')}
@@ -319,6 +324,8 @@ export function ProductionReadySection({ register, watch, setValue, readOnly, ro
             className={TEXTAREA}
           />
         </SuggestField>
+        {instructionsTranslate.panel}
+        </div>
       )}
 
       {/* Production Photos (kind='production_instructions' — existing kind reused for backwards compat) */}

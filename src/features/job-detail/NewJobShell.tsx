@@ -13,6 +13,7 @@ import { SearchableSelect } from '@/components/SearchableSelect'
 import { CoreSection } from './CoreSection'
 import { InstallerGrid } from './InstallerGrid'
 import { SubInstallerBucket } from './SubInstallerBucket'
+import { useTranslateText } from './useTranslateText'
 import { DesignBriefSection } from './DesignBriefSection'
 import { useBriefNudge } from './useBriefNudge'
 import { NewJobAttachments, discardPendingUploads, type PendingAttachment } from './NewJobAttachments'
@@ -150,6 +151,9 @@ export function NewJobShell({ userId, lang, salesPocOptions, allInstallers, supp
     selectedCoordIds.length > 0 || selectedDesignerIds.length > 0 || noDesigner ||
     pendingFiles.length > 0,
   )
+
+  const instructionsTranslate = useTranslateText(watch('production_instructions') ?? '', lang)
+  const notesTranslate        = useTranslateText(watch('notes') ?? '', lang)
 
   // Who is away for the dates currently in the form — recomputed as the user
   // picks them, so the flag is right before the job even exists.
@@ -519,11 +523,13 @@ export function NewJobShell({ userId, lang, salesPocOptions, allInstallers, supp
             {/* Production — instructions now, photos/DO after the job is saved */}
             <CollapseCard title={t(lang, 'productionReadyInstructions')} storageKey="gq-jobcard-production">
               <div className="space-y-3">
+                <div>
                 <SuggestField
                   label={t(lang, 'productionInstructions')}
                   value={watch('production_instructions')}
                   onAccept={s => setValue('production_instructions', s, { shouldDirty: true })}
                   field="Production Instructions"
+                  extraAction={instructionsTranslate.button}
                 >
                   <textarea
                     {...register('production_instructions')}
@@ -531,6 +537,8 @@ export function NewJobShell({ userId, lang, salesPocOptions, allInstallers, supp
                     className="w-full rounded-lg border border-line bg-paper px-3 py-2 text-sm text-ink placeholder:text-muted focus:outline-none focus:ring-2 focus:border-terracotta focus:ring-terracotta/20 transition-colors duration-150 resize-none"
                   />
                 </SuggestField>
+                {instructionsTranslate.panel}
+                </div>
                 <div className="flex items-center gap-2 text-muted text-xs">
                   <Lock size={12} />
                   Save the job first to add production photos and DO.
@@ -566,12 +574,13 @@ export function NewJobShell({ userId, lang, salesPocOptions, allInstallers, supp
             onToggleNoDesigner={() => { setNoDesigner(v => !v); setSelectedDesignerIds([]) }}
           />
           <CollapseCard title={t(lang, 'tabTeam')} storageKey="gq-jobcard-team" bodyClassName="p-0">
-            <div className="p-4 space-y-4">
+            <div className="p-4">
               <SuggestField
                 label={t(lang, 'notes')}
                 value={watch('notes')}
                 onAccept={s => setValue('notes', s, { shouldDirty: true })}
                 field="Notes"
+                extraAction={notesTranslate.button}
               >
                 <textarea
                   {...register('notes')}
@@ -579,6 +588,7 @@ export function NewJobShell({ userId, lang, salesPocOptions, allInstallers, supp
                   className="w-full rounded-lg border border-line bg-paper px-3 py-2 text-sm text-ink placeholder:text-muted focus:outline-none focus:ring-2 focus:border-terracotta focus:ring-terracotta/20 transition-colors duration-150 resize-none"
                 />
               </SuggestField>
+              {notesTranslate.panel}
             </div>
 
             {/* Drivers — same sub-section framing as the edit page (Nic,

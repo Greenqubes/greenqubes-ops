@@ -101,8 +101,9 @@ export function CoreSection({
   const requiredMsg = (field: RequiredJobField) =>
     isMissing(field) ? t(lang, 'requiredField') : undefined
 
-  // Translate the description into the viewer's profile language — every
-  // role, read-only views included; never written back (Nic, 2026-09-28).
+  // Translate the title and description for the viewer — every role,
+  // read-only views included; never written back (Nic, 2026-09-28).
+  const titleTranslate       = useTranslateText(watch('project_title') ?? '', lang)
   const descriptionTranslate = useTranslateText(watch('description') ?? '', lang)
 
   // Designer / production see the core fields but cannot edit them.
@@ -315,7 +316,10 @@ export function CoreSection({
         {/* Project Title — the label shares its row with the Suggest button
             (Nic, 2026-09-10), so SuggestField draws its own label here. */}
         {installerView ? (
-          <Field label={t(lang, 'projectTitle')}>{roBox(watch('project_title'))}</Field>
+          <Field label={t(lang, 'projectTitle')} action={titleTranslate.button}>
+            {roBox(watch('project_title'))}
+            {titleTranslate.panel}
+          </Field>
         ) : (
           <div data-required-field="project_title">
             <SuggestField
@@ -325,6 +329,7 @@ export function CoreSection({
               onAccept={s => setValue('project_title', s, { shouldDirty: true })}
               readOnly={coreLocked}
               field="Project Title"
+              extraAction={titleTranslate.button}
             >
               <Input
                 {...register('project_title')}
@@ -333,6 +338,7 @@ export function CoreSection({
                 error={isMissing('project_title')}
               />
             </SuggestField>
+            {titleTranslate.panel}
           </div>
         )}
 

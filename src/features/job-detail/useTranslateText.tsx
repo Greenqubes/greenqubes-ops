@@ -15,7 +15,7 @@ export function useTranslateText(value: string, lang: LangCode): { button: React
   const { error: showError } = useToast()
   const [loading, setLoading] = useState(false)
   const [open,    setOpen]    = useState(false)
-  // Remember what was translated, so an edited description never shows a
+  // Remember what was translated, so edited text never shows a
   // translation of the old wording.
   const [result,  setResult]  = useState<{ source: string; text: string } | null>(null)
 

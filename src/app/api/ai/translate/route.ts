@@ -4,7 +4,8 @@ import { createClient } from '@/lib/supabase/server'
 import { logApiUsage } from '@/lib/supabase/queries/admin'
 import { translateTarget, translateSystemPrompt } from '@/lib/ai/translate'
 
-// Translates a job description into the CALLER's profile language — read from
+// Translates one job-form text box into the CALLER's profile language (English
+// profiles get Chinese — src/lib/ai/translate.ts) — read from
 // their own users row here, not taken from the request, so the screen cannot
 // ask for anything else. Nothing is saved; see src/lib/ai/translate.ts.
 
