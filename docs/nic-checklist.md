@@ -89,7 +89,7 @@ _The booklet: `docs/Greenqubes Ops - Handover Book.docx`. Its section 7 lists th
 
 ### Jobsheet note + Translate buttons — ✅ LIVE on production 2026-12-15
 
-- [ ] **Tell Claude which Google account now runs the hourly refresh.** It should be GreenqubesAI, not yours.
+- [x] **[Nic] The hourly refresh runs from the Greenqubes account** (confirmed 15 Dec), not yours.
 - [ ] **Check this week's tab tomorrow morning:** the top row should show a time within the last hour.
 - [ ] **Rename the 2027 tabs** so each name matches its week: 3/1 → 4/1 to 10/1, 10/1 → 11/1 to 17/1, and so on through 21/2 → 22/2 to 28/2. The full list is in the session note.
 - [ ] **Tell the scheduler about the note box:** bottom of the Team card, "Note for jobsheet". Everyone with the sheet can read it.

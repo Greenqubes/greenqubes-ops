@@ -8,7 +8,7 @@ Jobsheet refresh fixed, the scheduler's red note, and Translate on five boxes. A
 - **Likely cause, not confirmed:** Nic's manager took away Nic's editor rights on 14 Dec. The hourly timer runs with the rights of the account that set it up, and a locked tab refuses that account. Nobody has seen the lock list or the error itself.
 - Script **v2.2** (`1e4be7b`): finishes the other tabs, then names any it couldn't make or fill, and any duplicate tabs.
 - Script **v2.3** (`90e5a07`): the red note, and **Stop hourly refresh**. An account can only remove its own timer.
-- Nic pasted the script and reports the sheet fixed. The plan was to run the timer from GreenqubesAI; **which account runs it now has not been confirmed.**
+- Nic pasted the script and reports the sheet fixed. Nic confirmed the hourly refresh now runs from the Greenqubes account.
 
 ## 2. Note for jobsheet
 
@@ -45,7 +45,6 @@ The names start on Sunday, the weeks inside on Monday. The contents are right. R
 
 ## Open
 
-- Confirm GreenqubesAI runs the hourly refresh.
 - Check this week's tab on the morning of 16 Dec.
 - Rename the 2027 tabs.
 - Ask a Chinese-speaking colleague to check a few translations.
