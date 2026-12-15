@@ -121,7 +121,9 @@ All times are Singapore time.
 | 9:00 AM Mondays | Weekly digest of assistant conversations |
 | 4:00 PM daily | "Jobs still to arrange" Telegram to schedulers |
 | 6:00 PM daily | Each crew member's summary for tomorrow |
-| Every hour | The Greenqubes Jobs Google Sheet refreshes itself (this one runs inside the sheet) |
+| Every hour | The Greenqubes Jobs Google Sheet refreshes itself (this one runs inside the sheet, under the Google account that set it up) |
+
+**If the Greenqubes Jobs sheet stops refreshing:** sign in to Google as GreenqubesAI, open the sheet and choose Greenqubes → Refresh now. A red message names any tab it could not fill. Then choose Greenqubes → Set up hourly refresh. The refresh should always run from GreenqubesAI: if it runs from a person's account and that person loses edit rights, it stops.
 
 **Run by the server PC in the office (not by the app):**
 

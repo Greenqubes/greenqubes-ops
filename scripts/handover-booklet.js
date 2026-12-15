@@ -262,8 +262,9 @@ add(h1('5.  What runs by itself'), rule(),
     ['9:00 AM Mondays', 'Weekly digest of assistant conversations'],
     ['4:00 PM daily', '\u201CJobs still to arrange\u201D Telegram to schedulers'],
     ['6:00 PM daily', 'Each crew member\u2019s summary for tomorrow'],
-    ['Every hour', 'The Greenqubes Jobs Google Sheet refreshes itself. This one runs inside the sheet.'],
+    ['Every hour', 'The Greenqubes Jobs Google Sheet refreshes itself. This one runs inside the sheet, under the Google account that set it up.'],
   ]),
+  p('**If the Greenqubes Jobs sheet stops refreshing:** sign in to Google as GreenqubesAI, open the sheet and choose Greenqubes \u2192 Refresh now. A red message names any tab it could not fill. Then choose Greenqubes \u2192 Set up hourly refresh. The refresh should always run from GreenqubesAI: if it runs from a person\u2019s account and that person loses edit rights, it stops.', { para: { spacing: { before: 120, after: 120, line: 300 } } }),
   gap(160),
   h2('Run by the server PC in the office'),
   table([3000, 6638], ['When', 'What'], [
@@ -340,7 +341,8 @@ add(h1('Record of changes to this book'), rule(),
   p('Add a line whenever an account, a password holder or a machine changes.'),
   table([2000, 5438, 2200], ['Date', 'What changed', 'By'], [
     ['14 Dec 2026', 'First version. Anthropic API account opened to the GreenqubesAI email.', 'Nicholas'],
-    ...Array.from({ length: 12 }, () => [' ', ' ', ' ']),
+    ['15 Dec 2026', 'What to do if the Greenqubes Jobs sheet stops refreshing.', 'Nicholas'],
+    ...Array.from({ length: 11 }, () => [' ', ' ', ' ']),
   ]),
 );
 
@@ -372,7 +374,7 @@ const doc = new Document({
       default: new Footer({ children: [new Paragraph({
         alignment: AlignmentType.CENTER,
         children: [new TextRun({ text: 'Page ', font: FONT, size: 16, color: '7A8289' }), new TextRun({ children: [PageNumber.CURRENT], font: FONT, size: 16, color: '7A8289' }),
-          new TextRun({ text: '   \u00B7   Holds no passwords   \u00B7   14 December 2026', font: FONT, size: 16, color: '7A8289' })],
+          new TextRun({ text: '   \u00B7   Holds no passwords   \u00B7   15 December 2026', font: FONT, size: 16, color: '7A8289' })],
       })] }),
       first: new Footer({ children: [new Paragraph({ children: [] })] }),
     },

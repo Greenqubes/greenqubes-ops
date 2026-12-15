@@ -34,6 +34,20 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    date: '2026-12-15',
+    // Decoded from the production deployment's own x-vercel-id right after
+    // /api/version flipped: 14:54 SGT for commit 90e5a07 (jobsheet note),
+    // bumped to 16:35 SGT for commit 5fb6a16 (Translate buttons).
+    time: '16:35',
+    added: [
+      'Job form: Translate now also works on Project Title, Production instructions, Design Brief and Notes.',
+      'Schedulers: "Note for jobsheet" on the Team card shows in red on the Google Sheet.',
+    ],
+    improved: [
+      'Using the app in English? Translate now shows you the Chinese.',
+    ],
+  },
+  {
     date: '2026-12-14',
     // 16:13 SGT, decoded from the production deployment's own x-vercel-id
     // epoch 1797235994801, captured when /api/version flipped to 7089a60.

@@ -65,6 +65,7 @@ _Last updated: 2026-12-11 (ux-schedule — **seven changes live at 6:47 PM.** My
 _Last updated: 2026-12-11 (feat-jobs — **every job now has a History list at the very bottom. Live at 7:48 PM.** It shows who changed what and when, in small grey text, to everyone who can open the job. Crew added or removed is included. Prices are never recorded. It records from this evening (11 Dec) onwards; earlier changes cannot be recovered. "What's new" has the line.)_
 _Last updated: 2026-12-11 (feat-assistant — **Muse, your phone assistant, is connected to the app. Live at 7:59 PM.** It signs in as you and can look up the schedule, jobs, job details, who is free, clashes and company knowledge, and save a draft job. It cannot see prices, delete anything or put a job on the schedule. Only your email can approve a connection. You tested it on the live app and everything matched.)_
 _Last updated: 2026-12-14 (chore-admin — **there is now a handover book, and Bryan is fully removed.** The book says what to do if you are away, if the app goes down, who holds each account and what is still open. It is in the project as a Word booklet (11 pages) and holds no passwords. Claude now checks it at the end of every session. Nothing changed in the app. The open gaps are at the top of Pending.)_
+_Last updated: 2026-12-15 (feat-jobs — **the jobsheet refreshes again, schedulers can put a red note on it, and Translate is on five boxes. All live.** The app was never the problem; the likely cause was your editor rights being taken away while the refresh ran under your account. The new script tells you which tab it couldn't fill. The Translate buttons show Chinese when your app is in English.)_
 
 ## Pending — Next Session
 
@@ -85,6 +86,14 @@ _The booklet: `docs/Greenqubes Ops - Handover Book.docx`. Its section 7 lists th
 - [ ] **Tell Benny where the booklet is** before your leave. Section 2 covers the days you are away.
 - [ ] **Later:** a second admin in the app, and a named backup person, when there is someone suitable.
 - [ ] **Decide: put the handover book on the main branch too?** It is on the test branch only.
+
+### Jobsheet note + Translate buttons — ✅ LIVE on production 2026-12-15
+
+- [ ] **Tell Claude which Google account now runs the hourly refresh.** It should be GreenqubesAI, not yours.
+- [ ] **Check this week's tab tomorrow morning:** the top row should show a time within the last hour.
+- [ ] **Rename the 2027 tabs** so each name matches its week: 3/1 → 4/1 to 10/1, 10/1 → 11/1 to 17/1, and so on through 21/2 → 22/2 to 28/2. The full list is in the session note.
+- [ ] **Tell the scheduler about the note box:** bottom of the Team card, "Note for jobsheet". Everyone with the sheet can read it.
+- [ ] **Ask a Chinese-speaking colleague to check a few translations.** "Paddle" came out closer to a boat paddle. Send Claude any word to change.
 
 ### Person-in-Charge and coordinator lists — ✅ LIVE on production 2026-12-14, checked by Nic
 
@@ -279,6 +288,12 @@ _Checklist page (your ticks and notes are saved there): https://claude.ai/artifa
 - FCFS extra views (Week / Month / By Project / By Installer)
 - Schedule page visual overhaul
 - Smarter automatic corner-finding for the DO scanner (only if dragging becomes a complaint)
+
+## Done This Session ✓ (2026-12-15, feat-jobs — Jobsheet Refresh, Scheduler's Red Note, Translate Buttons, LIVE)
+
+- [x] **[Nic] New script pasted into the real sheet;** you confirmed the sheet is fixed.
+- [x] **[Nic] Note for jobsheet:** scheduler and admin only, blank on a duplicated job. You confirmed it works on the real sheet.
+- [x] **[Nic] Translate button** on Project Title, Job Description, Production instructions, Design Brief and Notes. English users get Chinese.
 
 ## Done This Session ✓ (2026-12-14, fix-jobs — Person-in-Charge and Coordinator Lists No Longer Cut Off, LIVE)
 
