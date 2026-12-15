@@ -88,7 +88,7 @@ const job: LayoutJob = {
   project_title: 'OWL', client: 'Luxottica', description: null, location: 'KAP MALL', client_poc_name: 'Li Min',
   client_poc_phone: '+65 9123 4567', salesName: 'Nicholas',
   crew: { drivers: [{ name: 'CK', you: false }], support: [], externals: [] },
-  production_ready: true, do_issued: false,
+  production_ready: true, do_issued: false, sheet_note: null,
 }
 const painted = buildPaintedWeek({
   monday: '2026-11-09', now: new Date('2026-11-11T07:00:00Z'), jobs: [job],
@@ -137,6 +137,13 @@ check('a font name with odd characters → refused', g.usableWeek(oddFont), fals
 const numFont = copy(); numFont.rows[3].fonts[0] = 42
 check('a font that is not text → refused', g.usableWeek(numFont), false)
 
+// The scheduler's note: the end of one cell in its own colour (2026-12-15).
+const tailed = (tail: unknown) => { const c = copy(); c.rows[3].values[10] = 'CK\n(note)'; c.rows[3].tail = tail; return g.usableWeek(c) }
+check('a coloured ending → usable', tailed({ col: 10, at: 3, fg: '#FF0000', weight: 'bold' }), true)
+check('an ending past the text → refused', tailed({ col: 10, at: 99, fg: '#FF0000', weight: 'bold' }), false)
+check('an ending in a missing column → refused', tailed({ col: 50, at: 1, fg: '#FF0000', weight: 'bold' }), false)
+check('an ending in an unknown colour → refused', tailed({ col: 10, at: 3, fg: 'red', weight: 'bold' }), false)
+
 // ── Cells that Google would turn into formulas ─────────────────────────────
 check('+65 number kept as text', g.safeCell('+65 9123 4567'), "'+65 9123 4567")
 check('= kept as text',          g.safeCell('=SUM(1)'), "'=SUM(1)")
@@ -147,7 +154,8 @@ check('empty untouched',         g.safeCell(''), '')
 
 // ── A tab that can't be filled is reported, never skipped quietly ───────────
 // (Nic, 2026-12-15: this week's tab stopped refreshing and nothing said why.)
-function runRefresh(tabs: Array<{ name: string; locked?: boolean }>) {
+function runRefresh(tabs: Array<{ name: string; locked?: boolean }>, tail?: unknown) {
+  const styled: string[] = []
   const written: string[] = []
   // Any call on a tab works and returns another such object; a locked tab
   // refuses the first change, as Google does.
@@ -165,11 +173,26 @@ function runRefresh(tabs: Array<{ name: string; locked?: boolean }>) {
     },
   })
   const all = tabs.map(tab)
+  const answer = { ...copy(), hasJobs: false }
+  const jobRow = answer.rows.find((r: { values: string[] }) => r.values[10] === 'CK')
+  if (tail) { jobRow.values[10] = 'CK\n(note)'; jobRow.tail = tail }
+  const textStyle = () => {
+    const s = { fg: '', bold: false }
+    const b = { setForegroundColor: (c: string) => { s.fg = c; return b }, setBold: (v: boolean) => { s.bold = v; return b }, setFontSize: () => b, build: () => s }
+    return b
+  }
+  const richText = () => {
+    let text = ''
+    const b = { setText: (x: string) => { text = x; return b },
+      setTextStyle: (from: number, to: number, s: { fg: string; bold: boolean }) => { styled.push(`${text.slice(from, to)}|${s.fg}|${s.bold}`); return b },
+      build: () => null }
+    return b
+  }
   let released = false
   const toasts: string[] = []
   const c = vm.createContext({
     console: { log() {} },
-    SpreadsheetApp: { getActiveSpreadsheet: () => ({
+    SpreadsheetApp: { newTextStyle: textStyle, newRichTextValue: richText, getActiveSpreadsheet: () => ({
       getSheets: () => all,
       getSheetByName: (n: string) => all[tabs.findIndex(t => t.name === n)],
       toast: (m: string) => toasts.push(m),
@@ -177,15 +200,17 @@ function runRefresh(tabs: Array<{ name: string; locked?: boolean }>) {
     LockService: { getScriptLock: () => ({ tryLock: () => true, releaseLock: () => { released = true } }) },
     PropertiesService: { getScriptProperties: () => ({ getProperty: () => 'https://app/api/sheet/jobs?key=k' }) },
     Utilities: { formatDate: () => '2026-12-15' },
-    UrlFetchApp: { fetch: () => ({ getResponseCode: () => 200, getContentText: () => JSON.stringify({ ...copy(), hasJobs: false }) }) },
+    UrlFetchApp: { fetch: () => ({ getResponseCode: () => 200, getContentText: () => JSON.stringify(answer) }) },
   })
   vm.runInContext(readFileSync(join(__dirname, 'jobsheet-sync.gs'), 'utf8'), c)
   let error = ''
   try { vm.runInContext('refreshAll()', c) } catch (e) { error = (e as Error).message }
-  return { written, error, released, toasts }
+  return { written, error, released, toasts, styled }
 }
 const fine = runRefresh([{ name: '14/12 to20/12' }, { name: '21/12 to27/12' }])
 check('all tabs fine → no error', [fine.written, fine.error, fine.toasts.length], [['14/12 to20/12', '21/12 to27/12'], '', 1])
+const red = runRefresh([{ name: '14/12 to20/12' }, { name: '21/12 to27/12' }], { col: 10, at: 3, fg: '#FF0000', weight: 'bold' })
+check('names stay black, the note is red and bold', [red.styled.slice(0, 2), red.error], [['CK\n|#000000|false', '(note)|#FF0000|true'], ''])
 const lockedRun = runRefresh([{ name: '14/12 to20/12', locked: true }, { name: '21/12 to27/12' }])
 check('a locked tab → the others still fill', lockedRun.written, ['21/12 to27/12'])
 check('a locked tab → the error names it and why', /14\/12 to20\/12.*protected/.test(lockedRun.error), true)

@@ -1,8 +1,9 @@
 /**
  * Greenqubes: the "Greenqubes Jobs" sheet, filled entirely by the app.
- * Version 2.2 — the scheduler's layout (Nic, 2026-11-16), plus each cell's
+ * Version 2.3 — the scheduler's layout (Nic, 2026-11-16), plus each cell's
  * font and size (2026-11-17: the year in L2, Arial 20 bold)
- * and an error naming any tab that couldn't be filled (2026-12-15).
+ * and an error naming any tab that couldn't be filled, the scheduler's red note under
+ * the names, and Stop hourly refresh (2026-12-15).
  *
  * Setup (once): in the app, Admin -> Settings -> Old jobsheet: Make link, then
  * Copy script. In the sheet: Extensions -> Apps Script. If the editor only
@@ -146,6 +147,13 @@ function sized_(a, n, ok) { return Array.isArray(a) && a.length === n && a.every
 function isColour_(v) { return typeof v === 'string' && /^#[0-9A-Fa-f]{6}$/.test(v) }
 function isFont_(v) { return typeof v === 'string' && /^[A-Za-z][A-Za-z0-9 ]{0,39}$/.test(v) }
 
+/** The end of one cell in its own colour: the scheduler's note under the names. */
+function isTail_(t, values) {
+  return !!t && Number.isInteger(t.col) && t.col >= 0 && t.col < values.length
+    && Number.isInteger(t.at) && t.at > 0 && t.at < values[t.col].length
+    && isColour_(t.fg) && (t.weight === 'bold' || t.weight === 'normal')
+}
+
 /** Is the app's answer whole? Checked BEFORE a tab is wiped, so a bad or
  *  half answer never leaves a tab empty. Every row must carry exactly one
  *  value, fill, text colour, weight, alignment, font size and font (null =
@@ -171,6 +179,7 @@ function usableWeek(data) {
       && sized_(r.aligns, n, function (v) { return v === 'left' || v === 'center' })
       && sized_(r.sizes, n, function (v) { return Number.isInteger(v) && v >= 6 && v <= 72 })
       && sized_(r.fonts, n, function (v) { return v === null || isFont_(v) })
+      && (r.tail === undefined || isTail_(r.tail, r.values))
   })
 }
 
@@ -181,6 +190,7 @@ function onOpen() {
     .addItem('Set app link', 'setAppLink')
     .addItem('Refresh now', 'refreshAll')
     .addItem('Set up hourly refresh', 'setUpHourly')
+    .addItem('Stop hourly refresh', 'stopHourly')
     .addToUi()
 }
 
@@ -200,11 +210,22 @@ function setAppLink() {
 /** Replaces only THIS script's hourly timer, so running it twice never
  *  doubles up and other timers in the project are left alone. */
 function setUpHourly() {
-  ScriptApp.getProjectTriggers()
-    .filter(function (t) { return t.getHandlerFunction() === 'refreshAll' })
-    .forEach(function (t) { ScriptApp.deleteTrigger(t) })
+  removeTimers_()
   ScriptApp.newTrigger('refreshAll').timeBased().everyHours(1).create()
   SpreadsheetApp.getUi().alert('Done. The sheet now refreshes itself every hour.')
+}
+
+/** For moving the timer to another account. Google only lets an account see
+ *  and delete its OWN timers, so the old account has to press this itself. */
+function stopHourly() {
+  const n = removeTimers_()
+  SpreadsheetApp.getUi().alert(n ? 'Done. Your hourly refresh is stopped.' : 'This account has no hourly refresh. Nothing to stop.')
+}
+
+function removeTimers_() {
+  const mine = ScriptApp.getProjectTriggers().filter(function (t) { return t.getHandlerFunction() === 'refreshAll' })
+  mine.forEach(function (t) { ScriptApp.deleteTrigger(t) })
+  return mine.length
 }
 
 function notify_(ss, msg) {
@@ -329,6 +350,16 @@ function writeTab_(sheet, data) {
   block.setHorizontalAlignments(rows.map(function (r) { return r.aligns }))
   block.setFontFamilies(rows.map(function (r) { return r.fonts }))   // null = the sheet's own font
   block.setFontSizes(rows.map(function (r) { return r.sizes }))
+  rows.forEach(function (r, i) {
+    if (!r.tail) return
+    const c = r.tail.col, text = r.values[c]
+    const style = function (fg, weight) {
+      return SpreadsheetApp.newTextStyle().setForegroundColor(fg).setBold(weight === 'bold').setFontSize(r.sizes[c]).build()
+    }
+    sheet.getRange(i + 1, c + 1).setRichTextValue(SpreadsheetApp.newRichTextValue().setText(text)
+      .setTextStyle(0, r.tail.at, style(r.fg[c], r.weights[c]))
+      .setTextStyle(r.tail.at, text.length, style(r.tail.fg, r.tail.weight)).build())
+  })
   block.setVerticalAlignment('middle')
   block.setWraps(rows.map(function (r) { return r.values.map(function () { return r.wrap }) }))
   // Rows sized by hand on the old tabs keep their height through clear();

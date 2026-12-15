@@ -187,6 +187,8 @@ export const zh: Partial<Translations> = {
   productionInstructions:       '施工说明',
   productionReadyInstructions:  '施工就绪指示',
   notes: '备注',
+  sheetNote: '工作表备注',
+  sheetNoteHint: '会以红字显示在 Google 工作表的人员名字下方',
   financials: '财务',
   quoteAmount: '报价金额（新币）',
   supplierCost: '供应商成本（新币）',

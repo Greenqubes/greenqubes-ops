@@ -66,6 +66,7 @@ export interface Database {
           punctuality:             Punctuality
           production_instructions: string | null
           notes:                   string | null
+          sheet_note:              string | null
           approved_by:             string | null
           approved_at:             string | null
           completed_at:            string | null

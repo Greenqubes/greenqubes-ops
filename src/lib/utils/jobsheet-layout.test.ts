@@ -31,7 +31,7 @@ const base: LayoutJob = {
   id: 'base', date: WED, date_end: null, time_start: '10:00:00', time_end: null, punctuality: 'flexible',
   project_title: 'TITLE', client: 'Luxottica', description: null, location: '9 KING ALBERT PARK #01-51/52 KAP MALL',
   client_poc_name: 'Li Min', client_poc_phone: '9123 4567', salesName: 'Nicholas', crew: crew(['CK']),
-  production_ready: true, do_issued: false,
+  production_ready: true, do_issued: false, sheet_note: null,
 }
 const job = (over: Partial<LayoutJob>): LayoutJob => ({ ...base, ...over })
 
@@ -113,6 +113,19 @@ check('widths follow the columns', LAYOUT_COLUMNS.map(c => c.width), table(week.
 check('every row has 12 of everything',
   rows.every(r => [r.values, r.bg, r.fg, r.weights, r.aligns, r.sizes, r.fonts].every(a => a.length === 12)), true)
 check('layout version', week.layout, 2)
+
+console.log('the scheduler note under the names (Nic, 2026-12-15):')
+const crewCell = (over: Partial<LayoutJob>) => {
+  const w = buildPaintedWeek({ ...input, jobs: [job({ id: 'n', project_title: 'NOTED', ...over })] })
+  const r = w.rows.find(x => x.values[6] === 'NOTED')!
+  return { text: r.values[10], fg: r.fg[10], weight: r.weights[10], tail: r.tail ?? null }
+}
+const noted = crewCell({ sheet_note: ' Sticker man\n+ lorry ' })
+check('names, then the note in brackets on its own line', noted.text, 'CK\n(Sticker man + lorry)')
+check('only the note is red and bold', [noted.fg, noted.weight, noted.tail], ['#000000', 'normal', { col: 10, at: 3, fg: RED, weight: 'bold' }])
+check('nobody assigned → just the red note', crewCell({ crew: crew([]), sheet_note: 'TBC' }), { text: '(TBC)', fg: RED, weight: 'bold', tail: null })
+check('no note → names only', crewCell({ sheet_note: null }), { text: 'CK', fg: '#000000', weight: 'normal', tail: null })
+check('blank note → names only', crewCell({ sheet_note: '  ' }).text, 'CK')
 
 console.log('the year in L2 (Nic, 2026-11-17):')
 check('L2 is the year',                 rows[1].values[11], '2026')

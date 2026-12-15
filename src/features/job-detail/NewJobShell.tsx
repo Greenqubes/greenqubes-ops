@@ -129,6 +129,7 @@ export function NewJobShell({ userId, lang, salesPocOptions, allInstallers, supp
       punctuality:             'strict',
       production_instructions: '',
       notes:                   '',
+      sheet_note:              '',
       quote_amount:            '',
       supplier_cost:           '',
       margin_notes:            '',
@@ -227,6 +228,7 @@ export function NewJobShell({ userId, lang, salesPocOptions, allInstallers, supp
           punctuality:             values.punctuality,
           production_instructions: values.production_instructions || null,
           notes:                   values.notes || null,
+          sheet_note:              values.sheet_note || null,
           design_brief:            briefText || null,
           design_due_date:         dueDate,
           design_due_manual:       dueManual,
@@ -631,6 +633,21 @@ export function NewJobShell({ userId, lang, salesPocOptions, allInstallers, supp
               defaultOpen={false}
               canEdit
             />
+
+            {/* The scheduler's note for the Google jobsheet (Nic, 2026-12-15). */}
+            {(isAdmin || role === 'scheduler' || role === 'admin') && (
+            <div className="border-t border-line p-4">
+              <Field label={t(lang, 'sheetNote')}>
+                <textarea
+                  {...register('sheet_note')}
+                  rows={2}
+                  maxLength={200}
+                  className="w-full rounded-lg border border-line bg-paper px-3 py-2 text-sm text-ink placeholder:text-muted focus:outline-none focus:ring-2 focus:border-terracotta focus:ring-terracotta/20 transition-colors duration-150 resize-none"
+                />
+              </Field>
+              <p className="text-xs text-muted mt-1">{t(lang, 'sheetNoteHint')}</p>
+            </div>
+            )}
 
             {/* Designers grid moved into the Design Brief card, Details tab
                 (edit 14, smoke feedback 2026-08-28) — see DesignBriefSection

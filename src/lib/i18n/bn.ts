@@ -40,6 +40,8 @@ export const bn: Partial<Translations> = {
   productionInstructions:       'উৎপাদন নির্দেশনা',
   productionReadyInstructions:  'প্রোডাকশন রেডি নির্দেশনা',
   notes: 'নোট',
+  sheetNote: 'Note for jobsheet',
+  sheetNoteHint: 'Shows in red under the names on the Google Sheet',
   financials: 'আর্থিক তথ্য',
   quoteAmount: 'উদ্ধৃতি পরিমাণ (SGD)',
   supplierCost: 'সরবরাহকারী খরচ (SGD)',

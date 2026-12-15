@@ -27,7 +27,7 @@ const LABEL: Record<string, string> = {
 }
 // Long free text: old → new would bury the list, so only say it was edited.
 const LONG: Record<string, string> = {
-  description: 'Description', notes: 'Notes',
+  description: 'Description', notes: 'Notes', sheet_note: 'Note for jobsheet',
   production_instructions: 'Production instructions', design_brief: 'Design brief',
 }
 const CREW: Record<string, string> = {

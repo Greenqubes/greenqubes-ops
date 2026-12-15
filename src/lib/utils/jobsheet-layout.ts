@@ -61,6 +61,8 @@ export type PaintedRow = {
   sizes:   number[]                   // font size, points
   fonts:   (string | null)[]          // null = the sheet's own font
   wrap:    boolean
+  /** The end of one cell, from character `at`, in its own colour and weight. */
+  tail?:   { col: number; at: number; fg: string; weight: 'bold' | 'normal' }
 }
 
 export type PaintedWeek = {
@@ -72,7 +74,7 @@ export type PaintedWeek = {
   rows:    PaintedRow[]
 }
 
-export type LayoutJob = SheetJob & { production_ready: boolean; do_issued: boolean }
+export type LayoutJob = SheetJob & { production_ready: boolean; do_issued: boolean; sheet_note: string | null }
 
 export type LayoutLeave = {
   name: string; date_start: string; date_end: string
@@ -148,9 +150,14 @@ function jobRow(j: LayoutJob, tint: string | null): PaintedRow {
   cells[C.address] = oneLine(j.location)
   cells[C.do]      = j.do_issued ? '✓' : ''
   cells[C.pic]     = j.salesName ?? ''
-  cells[C.crew]    = crewLine(j.crew)
+  const names = crewLine(j.crew)
+  const note  = oneLine(j.sheet_note) && `(${oneLine(j.sheet_note)})`
+  cells[C.crew]    = [names, note].filter(Boolean).join('\n')
   const r = row(cells, tint)
   for (const i of [C.prod, C.do]) { r.aligns[i] = 'center'; r.weights[i] = 'bold' }
+  // The scheduler's note is red under black names (Nic, 2026-12-15).
+  if (note && names) r.tail = { col: C.crew, at: names.length + 1, fg: HARD_RED, weight: 'bold' }
+  else if (note) { r.fg[C.crew] = HARD_RED; r.weights[C.crew] = 'bold' }
   // Only a real time turns red — an empty red cell would say nothing.
   if (j.punctuality === 'strict' && cells[C.time]) {
     r.bg[C.time] = HARD_RED; r.fg[C.time] = ON_RED; r.weights[C.time] = 'bold'

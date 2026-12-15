@@ -181,6 +181,8 @@ export type JobDetail = {
   punctuality:             Punctuality
   production_instructions: string | null
   notes:                   string | null
+  /** The scheduler's red note on the Google jobsheet (0076). */
+  sheet_note:              string | null
   approved_by:             string | null
   approved_at:             string | null
   completed_at:            string | null
@@ -251,7 +253,7 @@ export async function getJobById(id: string): Promise<JobDetail | null> {
       id, status, date, date_end, time_start, time_end,
       project_title, client, location, lat, lng, description, client_poc_name, client_poc_phone,
       sales_poc_id, production_ready, do_issued, punctuality,
-      production_instructions, notes, approved_by, approved_at,
+      production_instructions, notes, sheet_note, approved_by, approved_at,
       completed_at, completion_override,
       design_brief, design_due_date, design_due_manual, design_completed_at, no_designer,
       created_at, updated_at, created_by, arrange_state, arrangement,

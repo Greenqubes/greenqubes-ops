@@ -59,7 +59,7 @@ export async function getWeekSheet(svc: Svc, monday: string): Promise<Omit<Layou
   }
   const [jobRes, leaveRes, tripRes, holidayRes, driverRes] = await Promise.all([
     svc.from('jobs')
-      .select('id, date, date_end, time_start, time_end, punctuality, project_title, client, description, location, client_poc_name, client_poc_phone, sales_poc_id, production_ready, do_issued')
+      .select('id, date, date_end, time_start, time_end, punctuality, project_title, client, description, location, client_poc_name, client_poc_phone, sales_poc_id, production_ready, do_issued, sheet_note')
       .eq('status', 'scheduled')
       .lte('date', sunday)
       .or(`date_end.gte.${monday},date.gte.${monday}`),

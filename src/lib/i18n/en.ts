@@ -293,6 +293,8 @@ export const en = {
   productionInstructions:       'Production instructions',
   productionReadyInstructions:  'Production ready instructions',
   notes: 'Notes',
+  sheetNote: 'Note for jobsheet',
+  sheetNoteHint: 'Shows in red under the names on the Google Sheet',
 
   // ── Financials ─────────────────────────────────────────────────────────────
   financials: 'Financials',

@@ -11,7 +11,8 @@ The **Greenqubes Jobs** Google Sheet is filled entirely by the app. Nobody types
   - row 2: the column names (Date, Day, Production, Company, Client Name & Contact, Time & Punctuality, Jobs Description, Address, DO, Sales PIC, Driver & Installer), pinned at the top, with the week's year beside them in L2 (Arial 20, bold);
   - then each day, top to bottom: a grey gap; the date; jobs with two or more drivers; each driver's jobs in their colour (CK purple, Rintu green, Xiao Yi yellow), a white gap between drivers; jobs with only an outside installer; jobs with no driver yet; then in red text MC, On leave, courses and the public holiday;
   - a strict time is a solid red cell; Production and DO show a ✓ when ticked on the job;
-  - the job's title is the first line of Jobs Description.
+  - the job's title is the first line of Jobs Description;
+  - the scheduler's **Note for jobsheet** (job form, bottom of the Team card) shows in red brackets under the names in Driver & Installer.
   - Everything that was on the tab (typed rows, colours, merged cells) is replaced.
 - **The app decides the whole look.** The script only copies it, so a layout change later is made in the app and needs no new paste.
 - **Which weeks.** This week and up to 10 weeks ahead.
@@ -54,6 +55,6 @@ The **Greenqubes Jobs** Google Sheet is filled entirely by the app. Nobody types
   - two tabs are named for the same week (rename or delete one);
   - the tab is locked for the account that set up the hourly refresh.
 - **From script version 2.2, the last two are reported.** Refresh now shows an error naming the tab. For the hourly run, Google emails the account that set it up.
-- **Whose rights it uses.** The hourly refresh runs as the account that pressed **Set up hourly refresh**. If that account loses edit rights, or a tab is locked for it, the refresh can't write. Best set up from the account that owns the sheet, because locks never block the owner. If you move it, delete the old account's timer first (Apps Script → Triggers), or two will run.
+- **Whose rights it uses.** The hourly refresh runs as the account that pressed **Set up hourly refresh**. If that account loses edit rights, or a tab is locked for it, the refresh can't write. Best set up from the account that owns the sheet, because locks never block the owner. To move it, press **Greenqubes → Stop hourly refresh** from the old account first, or two will run.
 - **Who can see the link.** The link sits in the script's own settings, not in a cell, so people who only view the sheet can't see it.
 - **Done testing on a copy?** Delete the copy, or it keeps filling itself every hour too.

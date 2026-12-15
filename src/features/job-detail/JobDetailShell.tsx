@@ -78,6 +78,7 @@ export type FormValues = {
   punctuality:             Punctuality
   production_instructions: string
   notes:                   string
+  sheet_note:              string
   sales_poc_id:            string
   quote_amount:            string
   supplier_cost:           string
@@ -108,6 +109,7 @@ const formValuesFromJob = (job: JobDetail): FormValues => ({
   punctuality:             job.punctuality,
   production_instructions: job.production_instructions ?? '',
   notes:                   job.notes ?? '',
+  sheet_note:              job.sheet_note ?? '',
   sales_poc_id:            job.sales_poc_id ?? '',
   quote_amount:            job.job_financials?.quote_amount?.toString() ?? '',
   supplier_cost:           job.job_financials?.supplier_cost?.toString() ?? '',
@@ -188,6 +190,8 @@ export function JobDetailShell({
   // canAssign is defined below `status` — it also depends on the stage.
   // Who may edit the core / team fields (title, dates, POC, coordinators, notes).
   const canEditCore = (['sales', 'scheduler', 'coordinator', 'admin'] as Role[]).includes(role)
+  // The red note on the Google jobsheet is the scheduler's (Nic, 2026-12-15).
+  const canEditSheetNote = isAdmin || role === 'scheduler' || role === 'admin'
   // Edit 6: assigned designers may reopen a completed design themselves —
   // membership mirrors the design-reopen route's own job_designers check.
   // initialDesignerIds (not the possibly-edited selectedDesignerIds) is the
@@ -493,6 +497,8 @@ export function JobDetailShell({
       punctuality:             values.punctuality,
       production_instructions: values.production_instructions || null,
       notes:                   values.notes || null,
+      // Sent only by those who may edit it, so anyone else's older open page can't undo it.
+      ...(canEditSheetNote ? { sheet_note: values.sheet_note || null } : {}),
       sales_poc_id:            handover ? (job.sales_poc_id ?? null) : (values.sales_poc_id || null),
       lat:                     values.lat,
       lng:                     values.lng,
@@ -1875,6 +1881,20 @@ export function JobDetailShell({
           {!isInstaller && (
             <ExternalPOCBucket jobId={job.id} lang={lang} role={role} readOnly={formReadOnly} ongoing={stage === 'ongoing'} />
           )}
+
+          {/* The scheduler's note for the Google jobsheet (Nic, 2026-12-15). */}
+          <div className="border-t border-line p-4">
+            <Field label={t(lang, 'sheetNote')}>
+              <textarea
+                {...register('sheet_note')}
+                disabled={formReadOnly || !canEditSheetNote}
+                rows={2}
+                maxLength={200}
+                className={TEXTAREA}
+              />
+            </Field>
+            <p className="text-xs text-muted mt-1">{t(lang, 'sheetNoteHint')}</p>
+          </div>
         </CollapseCard>
 
         {/* ── Notifications placeholder (non-installer only) ────────  */}
