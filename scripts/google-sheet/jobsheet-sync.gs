@@ -1,7 +1,8 @@
 /**
  * Greenqubes: the "Greenqubes Jobs" sheet, filled entirely by the app.
- * Version 2.1 — the scheduler's layout (Nic, 2026-11-16), plus each cell's
- * font and size (2026-11-17: the year in L2, Arial 20 bold).
+ * Version 2.2 — the scheduler's layout (Nic, 2026-11-16), plus each cell's
+ * font and size (2026-11-17: the year in L2, Arial 20 bold)
+ * and an error naming any tab that couldn't be filled (2026-12-15).
  *
  * Setup (once): in the app, Admin -> Settings -> Old jobsheet: Make link, then
  * Copy script. In the sheet: Extensions -> Apps Script. If the editor only
@@ -26,7 +27,9 @@
  *     week tabs (no "d/m to d/m" name) are never touched either.
  * If the app doesn't answer, sends something incomplete, or two tabs are
  * named for the same week, that week's tab is left exactly as it was; its
- * title row shows when it last updated. (If Google itself stops part-way
+ * title row shows when it last updated. A locked tab or two tabs for one week
+ * also ends the run with an error saying which: Refresh now shows it on
+ * screen, and for the hourly run Google emails whoever set up the timer. (If Google itself stops part-way
  * through a write, the next hourly run fills the tab again.)
  *
  * Source of truth: scripts/google-sheet/jobsheet-sync.gs in the
@@ -222,13 +225,14 @@ function refreshAll() {
     const thisMonday = mondayOfISO(today)
 
     let done = 0, made = 0, skipped = 0
+    const problems = []   // what a person has to fix; the app not answering fixes itself next hour
     for (let k = 0; k <= MAX_WEEKS_AHEAD; k++) {
       const monday = addDaysISO(thisMonday, 7 * k)
       const byWeek = weeksOfTabs(ss.getSheets().map(function (s) { return s.getName() }), today)
       const names = byWeek[monday] || []
       if (names.length > 1) {
         skipped++
-        console.log('Two tabs for the week of ' + monday + ' (' + names.join(', ') + ') — both left alone')
+        problems.push('Two tabs for the same week: "' + names.join('" and "') + '". Rename or delete one.')
         continue
       }
       // Ask the app first: if it doesn't answer properly, the tab keeps what it had.
@@ -240,18 +244,20 @@ function refreshAll() {
       if (!sheet) {
         if (!needsTab(monday, today, data.hasJobs)) continue
         try { sheet = makeTab_(ss, monday, today); fresh = true; made++ }
-        catch (e) { skipped++; console.log('Could not make the tab for ' + monday + ': ' + e); continue }
+        catch (e) { skipped++; problems.push('Could not make the tab for ' + monday + ': ' + e); continue }
       }
       try {
         writeTab_(sheet, data)
         done++
       } catch (e) {
         skipped++
-        console.log('Tab "' + sheet.getName() + '" failed: ' + e)
+        problems.push('Tab "' + sheet.getName() + '" could not be filled: ' + e)
         if (fresh) { try { ss.deleteSheet(sheet) } catch (e2) { /* leave the empty tab */ } }
       }
     }
     notify_(ss, 'Updated ' + done + ' tab(s)' + (made ? ', ' + made + ' new' : '') + (skipped ? ', left ' + skipped + ' unchanged' : '') + '.')
+    // Thrown last, after every other tab is done: a quiet skip went unnoticed for a day.
+    if (problems.length) throw new Error(problems.join(' | '))
   } finally {
     lock.releaseLock()
   }

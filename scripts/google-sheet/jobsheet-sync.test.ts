@@ -145,5 +145,54 @@ check('@ kept as text',          g.safeCell('@home'), "'@home")
 check('plain text untouched',    g.safeCell('Li Min'), 'Li Min')
 check('empty untouched',         g.safeCell(''), '')
 
+// ── A tab that can't be filled is reported, never skipped quietly ───────────
+// (Nic, 2026-12-15: this week's tab stopped refreshing and nothing said why.)
+function runRefresh(tabs: Array<{ name: string; locked?: boolean }>) {
+  const written: string[] = []
+  // Any call on a tab works and returns another such object; a locked tab
+  // refuses the first change, as Google does.
+  const tab = (t: { name: string; locked?: boolean }): unknown => new Proxy(() => undefined, {
+    get: (_o, k) => {
+      if (k === 'getName') return () => t.name
+      if (k === 'getMaxRows' || k === 'getMaxColumns') return () => 500
+      if (k === 'getBandings') return () => []
+      if (k === 'getFilter') return () => null
+      if (k === 'setFrozenRows') return (n: number) => {
+        if (t.locked) throw new Error('You are trying to edit a protected cell or object.')
+        if (n > 0) written.push(t.name)
+      }
+      return () => tab(t)
+    },
+  })
+  const all = tabs.map(tab)
+  let released = false
+  const toasts: string[] = []
+  const c = vm.createContext({
+    console: { log() {} },
+    SpreadsheetApp: { getActiveSpreadsheet: () => ({
+      getSheets: () => all,
+      getSheetByName: (n: string) => all[tabs.findIndex(t => t.name === n)],
+      toast: (m: string) => toasts.push(m),
+    }) },
+    LockService: { getScriptLock: () => ({ tryLock: () => true, releaseLock: () => { released = true } }) },
+    PropertiesService: { getScriptProperties: () => ({ getProperty: () => 'https://app/api/sheet/jobs?key=k' }) },
+    Utilities: { formatDate: () => '2026-12-15' },
+    UrlFetchApp: { fetch: () => ({ getResponseCode: () => 200, getContentText: () => JSON.stringify({ ...copy(), hasJobs: false }) }) },
+  })
+  vm.runInContext(readFileSync(join(__dirname, 'jobsheet-sync.gs'), 'utf8'), c)
+  let error = ''
+  try { vm.runInContext('refreshAll()', c) } catch (e) { error = (e as Error).message }
+  return { written, error, released, toasts }
+}
+const fine = runRefresh([{ name: '14/12 to20/12' }, { name: '21/12 to27/12' }])
+check('all tabs fine → no error', [fine.written, fine.error, fine.toasts.length], [['14/12 to20/12', '21/12 to27/12'], '', 1])
+const lockedRun = runRefresh([{ name: '14/12 to20/12', locked: true }, { name: '21/12 to27/12' }])
+check('a locked tab → the others still fill', lockedRun.written, ['21/12 to27/12'])
+check('a locked tab → the error names it and why', /14\/12 to20\/12.*protected/.test(lockedRun.error), true)
+check('the run lock is let go after an error', lockedRun.released, true)
+const twins = runRefresh([{ name: '14/12 to20/12' }, { name: '14/12 to 20/12' }, { name: '21/12 to27/12' }])
+check('two tabs for one week → both left alone', twins.written, ['21/12 to27/12'])
+check('two tabs for one week → the error names both', /14\/12 to20\/12.*14\/12 to 20\/12/.test(twins.error), true)
+
 if (failures) { console.error(`\n${failures} failure(s)`); process.exit(1) }
 console.log('\nAll jobsheet-sync checks passed')

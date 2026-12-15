@@ -51,6 +51,9 @@ The **Greenqubes Jobs** Google Sheet is filled entirely by the app. Nobody types
   2. In the sheet, choose **Greenqubes → Set app link** and paste the new one.
 - **If a tab doesn't update,** it was left alone on purpose, and its title row shows when it last updated. That happens when:
   - the app didn't answer that hour (the next hour tries again);
-  - two tabs are named for the same week (rename or delete one).
+  - two tabs are named for the same week (rename or delete one);
+  - the tab is locked for the account that set up the hourly refresh.
+- **From script version 2.2, the last two are reported.** Refresh now shows an error naming the tab. For the hourly run, Google emails the account that set it up.
+- **Whose rights it uses.** The hourly refresh runs as the account that pressed **Set up hourly refresh**. If that account loses edit rights, or a tab is locked for it, the refresh can't write. Best set up from the account that owns the sheet, because locks never block the owner. If you move it, delete the old account's timer first (Apps Script → Triggers), or two will run.
 - **Who can see the link.** The link sits in the script's own settings, not in a cell, so people who only view the sheet can't see it.
 - **Done testing on a copy?** Delete the copy, or it keeps filling itself every hour too.
