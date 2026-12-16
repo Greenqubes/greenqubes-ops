@@ -18,6 +18,7 @@ export const bn: Partial<Translations> = {
   assistantEmpty: 'আপনার কাজ, সময়সূচি বা দল সম্পর্কে যেকোনো প্রশ্ন করুন।',
   assistantSources: 'উৎস',
   assistantError: 'কিছু ভুল হয়েছে — আবার চেষ্টা করুন।',
+  connectionProblem: 'Connection problem — please try again.',
   newChat: 'নতুন কথোপকথন',
   thinking: 'ভাবছি…',
   loading: 'লোড হচ্ছে…',

@@ -201,6 +201,7 @@ export const en = {
   assistantEmpty: 'Ask anything about your jobs, schedule, or team.',
   assistantSources: 'Sources',
   assistantError: 'Something went wrong — please try again.',
+  connectionProblem: 'Connection problem — please try again.',
   newChat: 'New chat',
   thinking: 'Thinking…',
   writeMessage: 'Write a message…',

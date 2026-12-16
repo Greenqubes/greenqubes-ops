@@ -67,6 +67,7 @@ export function BugReportButton() {
             method:  'POST',
             headers: { 'Content-Type': 'application/json' },
             body:    JSON.stringify({ filename: screenshot.name, contentType: screenshot.type }),
+            signal:  AbortSignal.timeout(15_000),
           })
           if (urlRes.ok) {
             const { url, key } = await urlRes.json() as { url: string; key: string }
@@ -74,6 +75,7 @@ export function BugReportButton() {
               method:  'PUT',
               headers: { 'Content-Type': screenshot.type },
               body:    screenshot,
+              signal:  AbortSignal.timeout(60_000),
             })
             if (putRes.ok) screenshotKey = key
           }
@@ -93,6 +95,7 @@ export function BugReportButton() {
           screen:        `${window.screen.width}×${window.screen.height}`,
           buildId:       process.env.NEXT_PUBLIC_BUILD_ID,
         }),
+        signal: AbortSignal.timeout(30_000),
       })
 
       if (res.ok) {
@@ -102,7 +105,7 @@ export function BugReportButton() {
         toast.error('Failed to submit bug report. Please try again.')
       }
     } catch {
-      toast.error('Failed to submit bug report. Please try again.')
+      toast.error('Connection problem — please try again.')
     } finally {
       setSubmitting(false)
     }

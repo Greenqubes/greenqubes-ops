@@ -212,6 +212,13 @@ export async function POST(req: NextRequest) {
         }
       }
 
+      // Long thinking or lookups send nothing to the browser; this comment line
+      // (ignored by both chat screens) tells it the connection is still alive.
+      const ping = setInterval(() => {
+        if (closed) return
+        try { controller.enqueue(encoder.encode(': ping\n\n')) } catch { closed = true }
+      }, 10_000)
+
       try {
         // The agentic loop: stream → on tool_use execute → append results →
         // continue. Cap MAX_TOOL_ROUNDS executions; the final round forces a
@@ -430,6 +437,7 @@ export async function POST(req: NextRequest) {
         }
       }
 
+      clearInterval(ping)
       try { controller.close() } catch { /* stream already closed by the client */ }
     },
   })

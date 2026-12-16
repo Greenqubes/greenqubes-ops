@@ -6,6 +6,7 @@ import Link from 'next/link'
 import { Bot, X, Send, Loader2, RotateCcw, User, ExternalLink, Sparkles, Maximize2, Square, ClipboardList } from 'lucide-react'
 import { cn } from '@/lib/utils/cn'
 import { useDraggableFab } from '@/lib/utils/useDraggableFab'
+import { stallGuard } from '@/lib/utils/stall-guard'
 import { t } from '@/lib/i18n'
 import { MarkdownMessage } from '@/components/MarkdownMessage'
 import { computeBubbleAnchor } from '@/components/bubble-anchor'
@@ -26,6 +27,10 @@ interface Message {
 interface Props {
   lang: LangCode
 }
+
+// The chat route pings every 10s while it works, so this much silence means
+// the connection is dead, not that the assistant is thinking.
+const STALL_MS = 30_000
 
 function uid() {
   return Math.random().toString(36).slice(2)
@@ -192,6 +197,7 @@ export function FloatingChatPanel({ lang }: Props) {
 
     const controller = new AbortController()
     abortRef.current = controller
+    const guard = stallGuard(controller, STALL_MS)
 
     try {
       const res = await fetch('/api/assistant/chat', {
@@ -209,6 +215,7 @@ export function FloatingChatPanel({ lang }: Props) {
       while (true) {
         const { done, value } = await reader.read()
         if (done) break
+        guard.beat()
 
         buffer += decoder.decode(value, { stream: true })
         const parts = buffer.split('\n\n')
@@ -255,7 +262,8 @@ export function FloatingChatPanel({ lang }: Props) {
     } catch (err) {
       if (rafId !== null) cancelAnimationFrame(rafId)
       flush()
-      const aborted = controller.signal.aborted || (err instanceof Error && err.name === 'AbortError')
+      const stalled = guard.stalled()
+      const aborted = !stalled && (controller.signal.aborted || (err instanceof Error && err.name === 'AbortError'))
       if (aborted) {
         setMessages(prev => prev
           .map(m => m.id === asstId ? { ...m, streaming: false, status: undefined } : m)
@@ -264,11 +272,12 @@ export function FloatingChatPanel({ lang }: Props) {
       } else {
         setMessages(prev => prev.map(m =>
           m.id === asstId
-            ? { ...m, content: t(lang, 'assistantError'), streaming: false, status: undefined, error: true }
+            ? { ...m, content: t(lang, stalled ? 'connectionProblem' : 'assistantError'), streaming: false, status: undefined, error: true }
             : m,
         ))
       }
     } finally {
+      guard.stop()
       abortRef.current = null
       setIsStreaming(false)
     }

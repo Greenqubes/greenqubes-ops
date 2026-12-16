@@ -91,6 +91,7 @@ export const zh: Partial<Translations> = {
   assistantEmpty: '询问任何关于工作、排程或团队的问题。',
   assistantSources: '来源',
   assistantError: '出错了 — 请重试。',
+  connectionProblem: '网络连接有问题 — 请重试。',
   newChat: '新对话',
   thinking: '思考中…',
   writeMessage: '写点什么…',
